@@ -7,6 +7,10 @@
     "derivs": {
       "command": "uv",
       "args": ["run", "python", "-m", "caimts.mcp_servers.derivs.server"]
+    },
+    "onchain": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "caimts.mcp_servers.onchain.server"]
     }
   }
 }

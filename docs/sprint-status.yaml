@@ -7,7 +7,7 @@ sprint_number: 2
 sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-23T19:00:00+07:00"
+last_updated: "2026-04-23T20:00:00+07:00"
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -38,9 +38,12 @@ epics:
         story_doc: "docs/stories/STORY-002.md"
       - id: "STORY-003"
         name: "On-Chain MCP Server"
-        status: "not-started"
+        status: "done"
         estimate: 5
         sprint: 2
+        completion_date: "2026-04-23"
+        actual_points: 5
+        notes: "Free-tier limitation: exchange_flows and whale_activity return null-with-reason='requires_pro_plan' (SANAPI FREE only permits daily_active_addresses for recent windows). OnChainProvider protocol designed so paid providers slot in without server changes."
       - id: "STORY-004"
         name: "Derivatives MCP Server"
         status: "done"
@@ -181,12 +184,13 @@ sprints:
     status: "not_started"
   - number: 2
     goal: "Remaining ccxt-based MCP servers + watchlist config"
-    start: "2026-05-07"
-    end: "2026-05-21"
+    start: "2026-04-23"
+    end: "2026-05-07"
     capacity: 10
     committed: 10
+    completed: 10
     stories: ["STORY-004", "STORY-006", "STORY-003"]
-    status: "not_started"
+    status: "done"
   - number: 3
     goal: "Complete data layer + analyst helpers ready"
     start: "2026-05-21"
@@ -271,8 +275,8 @@ metrics:
   total_epics: 5
   total_stories: 22
   total_points: 84
-  stories_completed: 5
+  stories_completed: 6
   stories_in_progress: 0
-  stories_not_started: 17
-  points_completed: 15
-  points_remaining: 69
+  stories_not_started: 16
+  points_completed: 20
+  points_remaining: 64
