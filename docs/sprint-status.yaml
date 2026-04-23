@@ -7,7 +7,7 @@ sprint_number: 1
 sprint_goal: "Project foundation + first MCP server (TA) working end-to-end"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-23T11:30:00+07:00"
+last_updated: "2026-04-23T13:45:00+07:00"
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -32,9 +32,10 @@ epics:
         sprint: 1
       - id: "STORY-002"
         name: "TA/Price MCP Server"
-        status: "not-started"
+        status: "done"
         estimate: 5
         sprint: 1
+        story_doc: "docs/stories/STORY-002.md"
       - id: "STORY-003"
         name: "On-Chain MCP Server"
         status: "not-started"
@@ -262,8 +263,8 @@ metrics:
   total_epics: 5
   total_stories: 22
   total_points: 84
-  stories_completed: 1
+  stories_completed: 2
   stories_in_progress: 0
-  stories_not_started: 21
-  points_completed: 3
-  points_remaining: 81
+  stories_not_started: 20
+  points_completed: 8
+  points_remaining: 76

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ta": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "caimts.mcp_servers.ta.server"]
+    }
+  }
+}
