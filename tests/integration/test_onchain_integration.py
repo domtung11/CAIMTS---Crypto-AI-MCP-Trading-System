@@ -3,8 +3,8 @@
 Covers three data sources:
 - **CoinMetrics Community (STORY-003c)** — keyless REST; runs whenever
   network is reachable. Validates real `get_network_metrics` returns.
-- **Bitquery (STORY-003c)** — authenticated GraphQL; skipped unless
-  `BITQUERY_API_KEY` is set in the environment.
+- **Alchemy (STORY-003d)** — authenticated JSON-RPC; skipped unless
+  `ALCHEMY_API_KEY` is set in the environment.
 - **DeFiLlama (STORY-003b)** — runs whenever network is reachable; no
   key required. Validates the three keyless tools against real chain data.
 
@@ -19,8 +19,8 @@ import pytest
 
 from caimts.mcp_servers.onchain import server as onchain_server
 
-_HAS_BITQUERY_KEY = bool(os.environ.get("BITQUERY_API_KEY"))
-_BITQUERY_SKIP_REASON = "BITQUERY_API_KEY not set"
+_HAS_ALCHEMY_KEY = bool(os.environ.get("ALCHEMY_API_KEY"))
+_ALCHEMY_SKIP_REASON = "ALCHEMY_API_KEY not set"
 
 
 @pytest.fixture(autouse=True)
@@ -58,20 +58,20 @@ def test_unknown_ticker_returns_unknown_slug() -> None:
     result = onchain_server.get_network_metrics("FAKECOIN/USDT")
     assert result["status"] == "ok"
     assert result["data"] is None
-    # Either CoinMetrics rejected the slug, or the Bitquery stub fired
+    # Either CoinMetrics rejected the slug, or the Alchemy stub fired
     # when the composite fell through — both acceptable failure modes.
     assert result["reason"] in {"unknown_slug", "auth_error"}
 
 
-# ---------- Bitquery (auth-gated, STORY-003c) -----------------------------
+# ---------- Alchemy (auth-gated, STORY-003d) ------------------------------
 
 
 @pytest.mark.network
-@pytest.mark.skipif(not _HAS_BITQUERY_KEY, reason=_BITQUERY_SKIP_REASON)
+@pytest.mark.skipif(not _HAS_ALCHEMY_KEY, reason=_ALCHEMY_SKIP_REASON)
 def test_exchange_flows_live_ethereum() -> None:
     result = onchain_server.get_exchange_flows("ETH/USDT", window_days=1)
     assert result["status"] == "ok"
-    assert result["provider"] == "bitquery"
+    assert result["provider"] == "alchemy"
     assert result["data"] is not None
     data = result["data"]
     assert "inflow_count" in data
@@ -80,16 +80,18 @@ def test_exchange_flows_live_ethereum() -> None:
     # Counts are non-negative integers.
     assert data["inflow_count"] >= 0
     assert data["outflow_count"] >= 0
+    # Ethereum has curated addresses → at least one address queried.
+    assert data["exchange_address_count"] > 0
 
 
 @pytest.mark.network
-@pytest.mark.skipif(not _HAS_BITQUERY_KEY, reason=_BITQUERY_SKIP_REASON)
+@pytest.mark.skipif(not _HAS_ALCHEMY_KEY, reason=_ALCHEMY_SKIP_REASON)
 def test_whale_activity_live_ethereum_1m_threshold() -> None:
     result = onchain_server.get_whale_activity(
         "ETH/USDT", threshold_usd=1_000_000, window_days=1
     )
     assert result["status"] == "ok"
-    assert result["provider"] == "bitquery"
+    assert result["provider"] == "alchemy"
     # May return `price_unavailable` if Binance is throttling — accept
     # either a real response shape or a structured miss.
     if result["data"] is not None:
@@ -108,14 +110,14 @@ def test_whale_activity_live_ethereum_1m_threshold() -> None:
 
 @pytest.mark.network
 def test_exchange_flows_btc_returns_chain_not_supported() -> None:
-    """Bitquery coverage excludes BTC. The composite tries CoinMetrics
-    (no_coverage) then Bitquery which returns `chain_not_supported` —
-    that's what surfaces as the composite's final reason.
+    """Alchemy's route map excludes BTC (native on Bitcoin, not EVM).
+    The composite tries CoinMetrics (no_coverage) then Alchemy which
+    returns `chain_not_supported` — that's what surfaces as the
+    composite's final reason. With no key, auth_error fires instead.
     """
     result = onchain_server.get_exchange_flows("BTC/USDT", window_days=1)
     assert result["status"] == "ok"
     assert result["data"] is None
-    # Without a key, auth_error fires before chain check; with key, chain check fires.
     assert result["reason"] in {"chain_not_supported", "auth_error"}
 
 

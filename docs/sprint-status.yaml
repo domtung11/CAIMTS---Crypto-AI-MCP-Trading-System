@@ -72,7 +72,15 @@ epics:
         sprint: 2
         completion_date: "2026-04-23"
         actual_points: 8
-        notes: "Replaces Santiment (free tier delivered ~1 useful metric) with CoinMetrics Community (keyless real-time network metrics for liquid majors) and Bitquery GraphQL (exchange flows + whale activity for EVM chains + Solana). Introduces CompositeOnChainProvider wiring so providers chain cleanly, and BitqueryAuthErrorProvider stub for graceful degradation when BITQUERY_API_KEY is unset. Deletes santiment.py and its tests. OnChainProvider Protocol preserved so a paid Santiment tier could slot back in as greenfield work."
+        notes: "Replaces Santiment (free tier delivered ~1 useful metric) with CoinMetrics Community (keyless real-time network metrics for liquid majors) and Bitquery GraphQL (exchange flows + whale activity for EVM chains + Solana). Introduces CompositeOnChainProvider wiring so providers chain cleanly, and BitqueryAuthErrorProvider stub for graceful degradation when BITQUERY_API_KEY is unset. Deletes santiment.py and its tests. OnChainProvider Protocol preserved so a paid Santiment tier could slot back in as greenfield work. Note: the Bitquery portion of this story was subsequently replaced by Alchemy in STORY-003d — Bitquery's free tier (1k-point trial, one-time) proved too tight and V1 API may not auto-provision for new signups."
+      - id: "STORY-003d"
+        name: "Swap Bitquery \u2192 Alchemy for On-Chain Flows/Whales (Sprint 2.8)"
+        status: "done"
+        estimate: 3
+        sprint: 2
+        completion_date: "2026-04-23"
+        actual_points: 3
+        notes: "Replaces Bitquery (unworkable free tier: 1k one-time trial, V2 OAuth push) with Alchemy (300M CU/month free, essentially unlimited at our scan cadence). AlchemyClient uses JSON-RPC `alchemy_getAssetTransfers` per-chain (ethereum, bsc, matic, avalanche). AlchemyProvider shares transfer-fetch code between exchange_flows and whale_activity so both tools in a scan reuse a single round trip per (address, direction, window). Semantic shift: whale_activity now measures movements *near curated CEX addresses* rather than chain-wide — arguably cleaner signal for swing trading. Solana coverage dropped (different RPC model) — future story if needed. OnChainProvider Protocol + composite + exchange-address map + coinmetrics + defillama all unchanged."
       - id: "STORY-006"
         name: "Watchlist Configuration"
         status: "done"
@@ -199,13 +207,13 @@ sprints:
     stories: ["STORY-001", "STORY-007", "STORY-002"]
     status: "not_started"
   - number: 2
-    goal: "Remaining ccxt-based MCP servers + watchlist config (plus STORY-003b/003c on-chain iteration)"
+    goal: "Remaining ccxt-based MCP servers + watchlist config (plus STORY-003b/003c/003d on-chain iteration)"
     start: "2026-04-23"
     end: "2026-05-07"
     capacity: 10
     committed: 10
-    completed: 21
-    stories: ["STORY-004", "STORY-006", "STORY-003", "STORY-003b", "STORY-003c"]
+    completed: 24
+    stories: ["STORY-004", "STORY-006", "STORY-003", "STORY-003b", "STORY-003c", "STORY-003d"]
     status: "done"
   - number: 3
     goal: "Complete data layer + analyst helpers ready"
@@ -289,10 +297,10 @@ velocity:
 # Sprint Metrics
 metrics:
   total_epics: 5
-  total_stories: 24  # 22 original + STORY-003b (Sprint 2.5) + STORY-003c (Sprint 2.7)
+  total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 8
+  stories_completed: 9
   stories_in_progress: 0
   stories_not_started: 16
-  points_completed: 31
-  points_remaining: 56
+  points_completed: 34
+  points_remaining: 53

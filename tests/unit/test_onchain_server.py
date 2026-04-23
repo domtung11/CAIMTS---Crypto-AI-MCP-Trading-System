@@ -103,21 +103,21 @@ def _install_defillama(
 def test_exchange_flows_ok_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
     fake = _FakeProvider()
     payload: dict[str, Any] = {"symbol": "ETH/USDT", "inflow_count": 10}
-    fake.set("flows", OnChainResult(value=payload, reason=None, provider="bitquery"))
+    fake.set("flows", OnChainResult(value=payload, reason=None, provider="alchemy"))
     _install(monkeypatch, fake)
     result = onchain_server.get_exchange_flows("ETH/USDT", window_days=1)
-    assert result == {"status": "ok", "data": payload, "provider": "bitquery"}
+    assert result == {"status": "ok", "data": payload, "provider": "alchemy"}
 
 
 def test_whale_activity_ok_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
     fake = _FakeProvider()
     payload = {"symbol": "ETH/USDT", "count": 5, "spot_price_usd": 2000.0}
-    fake.set("whales", OnChainResult(value=payload, reason=None, provider="bitquery"))
+    fake.set("whales", OnChainResult(value=payload, reason=None, provider="alchemy"))
     _install(monkeypatch, fake)
     result = onchain_server.get_whale_activity("ETH/USDT", threshold_usd=1_000_000)
     assert result["status"] == "ok"
     assert result["data"] == payload
-    assert result["provider"] == "bitquery"
+    assert result["provider"] == "alchemy"
 
 
 def test_network_metrics_ok_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -140,7 +140,7 @@ def test_exchange_flows_chain_not_supported_passes_through(
     fake = _FakeProvider()
     fake.set(
         "flows",
-        OnChainResult(value=None, reason="chain_not_supported", provider="bitquery"),
+        OnChainResult(value=None, reason="chain_not_supported", provider="alchemy"),
     )
     _install(monkeypatch, fake)
     result = onchain_server.get_exchange_flows("BTC/USDT", window_days=1)
@@ -148,7 +148,7 @@ def test_exchange_flows_chain_not_supported_passes_through(
         "status": "ok",
         "data": None,
         "reason": "chain_not_supported",
-        "provider": "bitquery",
+        "provider": "alchemy",
     }
 
 
@@ -158,7 +158,7 @@ def test_exchange_flows_no_address_coverage_reason(
     fake = _FakeProvider()
     fake.set(
         "flows",
-        OnChainResult(value=None, reason="no_address_coverage", provider="bitquery"),
+        OnChainResult(value=None, reason="no_address_coverage", provider="alchemy"),
     )
     _install(monkeypatch, fake)
     result = onchain_server.get_exchange_flows("ARB/USDT", window_days=1)
@@ -171,7 +171,7 @@ def test_whale_activity_price_unavailable_reason(
     fake = _FakeProvider()
     fake.set(
         "whales",
-        OnChainResult(value=None, reason="price_unavailable", provider="bitquery"),
+        OnChainResult(value=None, reason="price_unavailable", provider="alchemy"),
     )
     _install(monkeypatch, fake)
     result = onchain_server.get_whale_activity("ETH/USDT", threshold_usd=1_000_000)
@@ -213,33 +213,33 @@ def test_whale_threshold_too_low_is_error(monkeypatch: pytest.MonkeyPatch) -> No
 # ---------- composite-wiring integration (no api key) --------------------
 
 
-def test_missing_bitquery_key_surfaces_auth_error_for_flows(
+def test_missing_alchemy_key_surfaces_auth_error_for_flows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """With `BITQUERY_API_KEY` unset, the composite wires in the
-    `BitqueryAuthErrorProvider` stub. CoinMetrics returns `no_coverage`
+    """With `ALCHEMY_API_KEY` unset, the composite wires in the
+    `AlchemyAuthErrorProvider` stub. CoinMetrics returns `no_coverage`
     for exchange_flows; stub returns `auth_error`; composite surfaces
     the stub's reason as the last attempted result.
     """
     monkeypatch.setattr(onchain_server, "_provider", None)
-    monkeypatch.delenv("BITQUERY_API_KEY", raising=False)
+    monkeypatch.delenv("ALCHEMY_API_KEY", raising=False)
     result = onchain_server.get_exchange_flows("ETH/USDT", window_days=1)
     assert result["status"] == "ok"
     assert result["data"] is None
     assert result["reason"] == "auth_error"
-    assert result["provider"] == "bitquery"
+    assert result["provider"] == "alchemy"
 
 
-def test_missing_bitquery_key_still_allows_network_metrics(
+def test_missing_alchemy_key_still_allows_network_metrics(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Without a Bitquery key, get_network_metrics should still route
+    """Without an Alchemy key, get_network_metrics should still route
     to CoinMetrics. For an unmapped ticker (FAKECOIN), CoinMetrics
     returns `unknown_slug` — we assert the provider is `coinmetrics`,
-    not `bitquery`, confirming the composite routed correctly.
+    not `alchemy`, confirming the composite routed correctly.
     """
     monkeypatch.setattr(onchain_server, "_provider", None)
-    monkeypatch.delenv("BITQUERY_API_KEY", raising=False)
+    monkeypatch.delenv("ALCHEMY_API_KEY", raising=False)
     result = onchain_server.get_network_metrics("FAKECOIN/USDT")
     assert result["status"] == "ok"
     assert result["data"] is None

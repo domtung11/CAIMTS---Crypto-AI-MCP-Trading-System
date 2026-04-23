@@ -6,8 +6,8 @@ tool surface:
 CoinMetrics (keyless, STORY-003c) — network metrics via Community tier:
 - `get_network_metrics(symbol, window_days)`
 
-Bitquery (auth, STORY-003c) — exchange-flow + whale aggregates for EVM
-chains + Solana:
+Alchemy (auth, STORY-003d) — exchange-flow + whale aggregates for EVM
+chains via `alchemy_getAssetTransfers`:
 - `get_exchange_flows(symbol, window_days)`
 - `get_whale_activity(symbol, threshold_usd, window_days)`
 
@@ -28,8 +28,8 @@ chains are first-class information, not errors.
 
 The three `OnChainProvider` methods (get_network_metrics, get_exchange_flows,
 get_whale_activity) are routed through a `CompositeOnChainProvider` wiring
-`[CoinMetricsProvider, BitqueryProvider]` — CoinMetrics answers network
-metrics, Bitquery answers flow/whale, and each returns `no_coverage` for
+`[CoinMetricsProvider, AlchemyProvider]` — CoinMetrics answers network
+metrics, Alchemy answers flow/whale, and each returns `no_coverage` for
 methods it doesn't own so the composite falls through cleanly.
 """
 
@@ -40,7 +40,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from caimts.common.progress import emit
-from caimts.mcp_servers.onchain.bitquery import build_bitquery_or_stub
+from caimts.mcp_servers.onchain.alchemy import build_alchemy_or_stub
 from caimts.mcp_servers.onchain.coinmetrics import CoinMetricsProvider
 from caimts.mcp_servers.onchain.defillama import (
     DeFiLlamaClient,
@@ -65,14 +65,14 @@ _defillama_client: DeFiLlamaClient | None = None
 def _get_provider() -> OnChainProvider:
     """Return the lazily-constructed composite provider.
 
-    Built on first access so import-time cost stays low and Bitquery
-    auth-status (based on `BITQUERY_API_KEY`) is evaluated at runtime
+    Built on first access so import-time cost stays low and Alchemy
+    auth-status (based on `ALCHEMY_API_KEY`) is evaluated at runtime
     rather than module load.
     """
     global _provider
     if _provider is None:
         _provider = CompositeOnChainProvider(
-            [CoinMetricsProvider(), build_bitquery_or_stub()]
+            [CoinMetricsProvider(), build_alchemy_or_stub()]
         )
     return _provider
 
@@ -129,11 +129,12 @@ def _pct_change(start: float | None, end: float | None) -> float | None:
 def get_exchange_flows(symbol: str, window_days: int = 1) -> dict[str, Any]:
     """Return aggregate CEX inflow/outflow for `symbol` over `window_days`.
 
-    Routed through Bitquery for EVM chains (ETH, BNB, MATIC, ARB, OP, AVAX)
-    and Solana. Returns null-with-reason for non-supported chains
-    (BTC, DOGE, LTC, TRX — ``chain_not_supported``), unconfigured API
-    keys (``auth_error``), or chains with no curated exchange-address
-    coverage (``no_address_coverage``).
+    Routed through Alchemy for native-currency EVM transfers on
+    Ethereum, BSC, Polygon (MATIC/POL), and Avalanche. Returns
+    null-with-reason for non-supported chains (BTC, DOGE, LTC, SOL —
+    ``chain_not_supported``), unconfigured API keys (``auth_error``),
+    or chains with no curated exchange-address coverage
+    (``no_address_coverage``).
     """
     emit("onchain", f"get_exchange_flows {symbol} window_days={window_days}")
     if window_days < 1:
@@ -147,10 +148,14 @@ def get_whale_activity(
 ) -> dict[str, Any]:
     """Return whale-transfer count + volume for `symbol` at/above `threshold_usd`.
 
-    Bitquery converts the USD threshold to native units via a current
+    Alchemy converts the USD threshold to native units via a current
     Binance spot-price snapshot (surfaced as ``spot_price_usd`` in the
-    response so the caller can audit the reference price). Returns
-    null-with-reason if no route, no spot price, or auth isn't configured.
+    response so the caller can audit the reference price), then filters
+    transfers involving the curated CEX addresses. Semantic note: this
+    measures whale movements *near exchanges*, not chain-wide — arguably
+    a cleaner signal for swing-trading since DeFi swaps and bridges are
+    excluded. Returns null-with-reason if no route, no spot price, or
+    auth isn't configured.
     """
     emit(
         "onchain",
