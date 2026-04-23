@@ -1,14 +1,20 @@
-"""On-chain MCP server (STORY-003).
+"""On-chain MCP server (STORY-003 + STORY-003b).
 
-Exposes free-tier on-chain metrics from Santiment (with a pluggable
-`OnChainProvider` interface so paid providers can be added later
-without changing tool signatures). Per FR-002, every tool returns
-`null` + a structured reason when a metric isn't available for the
-requested asset or plan tier — never a hard failure.
+Combines two keyless-to-keyed data sources on a single MCP surface:
 
-On the Santiment free tier (SANAPI FREE), only a handful of metrics
-are accessible for recent time windows (notably `daily_active_addresses`).
-Restricted metrics (exchange flows, whale activity) return
-`reason: "requires_pro_plan"` with the tier-gate message so the
-analyst treats the gap explicitly.
+- **Santiment (STORY-003):** authenticated GraphQL client behind the
+  `OnChainProvider` protocol. Serves `get_exchange_flows`,
+  `get_whale_activity`, `get_network_metrics`. On SANAPI FREE, only
+  `daily_active_addresses` (network_metrics) returns recent data;
+  exchange/whale metrics return `reason: "requires_pro_plan"` per the
+  null-with-reason contract (FR-002).
+
+- **DeFiLlama (STORY-003b):** keyless REST client used directly by the
+  server. Serves `get_chain_tvl`, `get_dex_volume`,
+  `get_stablecoin_supply` — all real-time. Covers L1/L2 native tokens
+  (BTC, ETH, SOL, BNB, MATIC, ARB, OP, AVAX, etc.). Non-DeFi tickers
+  (DOGE, XRP, LINK, UNI) return `reason: "not_a_defi_chain"`.
+
+Every tool returns `null` + a structured reason when a metric isn't
+available for the requested asset or plan tier — never a hard failure.
 """

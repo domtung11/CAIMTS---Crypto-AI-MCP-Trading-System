@@ -7,7 +7,7 @@ sprint_number: 2
 sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-23T20:00:00+07:00"
+last_updated: "2026-04-23T21:00:00+07:00"
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -57,6 +57,14 @@ epics:
         status: "not-started"
         estimate: 5
         sprint: 3
+      - id: "STORY-003b"
+        name: "DeFiLlama On-Chain Provider (Sprint 2.5)"
+        status: "done"
+        estimate: 3
+        sprint: 2
+        completion_date: "2026-04-23"
+        actual_points: 3
+        notes: "Adds keyless, real-time chain-level metrics via DeFiLlama (chain TVL, DEX volume, stablecoin supply) alongside the existing Santiment tools. Fills the free-tier gap where Santiment's actionable metrics are plan-gated."
       - id: "STORY-006"
         name: "Watchlist Configuration"
         status: "done"
@@ -273,10 +281,10 @@ velocity:
 # Sprint Metrics
 metrics:
   total_epics: 5
-  total_stories: 22
-  total_points: 84
-  stories_completed: 6
+  total_stories: 23  # 22 original + STORY-003b (Sprint 2.5 add-on)
+  total_points: 87
+  stories_completed: 7
   stories_in_progress: 0
   stories_not_started: 16
-  points_completed: 20
+  points_completed: 23
   points_remaining: 64

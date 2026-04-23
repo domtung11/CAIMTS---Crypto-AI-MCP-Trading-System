@@ -1,8 +1,10 @@
-"""Network-gated integration tests against live Santiment (STORY-003).
+"""Network-gated integration tests for the onchain MCP server.
 
-Requires `SANTIMENT_API_KEY` in the environment. The tests assert the
-null-with-reason contract holds for plan-gated metrics on free tier and
-that `get_network_metrics` returns real data for bitcoin.
+Covers two data sources:
+- **Santiment (STORY-003)** — skipped unless `SANTIMENT_API_KEY` is set.
+  Confirms the null-with-reason contract for free-tier-gated metrics.
+- **DeFiLlama (STORY-003b)** — runs whenever network is reachable; no key
+  required. Validates the three new keyless tools against real chain data.
 
 Run with: `uv run pytest tests/integration/test_onchain_integration.py -m network`.
 """
@@ -22,6 +24,7 @@ _SKIP_REASON = "SANTIMENT_API_KEY not set"
 @pytest.fixture(autouse=True)
 def reset_singleton() -> None:
     onchain_server._provider = None
+    onchain_server._defillama_client = None
 
 
 @pytest.mark.network
@@ -67,3 +70,51 @@ def test_unknown_ticker_returns_unknown_slug() -> None:
     assert result["status"] == "ok"
     assert result["data"] is None
     assert result["reason"] == "unknown_slug"
+
+
+# ---------- DeFiLlama integration (keyless, STORY-003b) -------------------
+
+
+@pytest.mark.network
+def test_chain_tvl_live_ethereum() -> None:
+    result = onchain_server.get_chain_tvl("ETH/USDT", window_days=7)
+    assert result["status"] == "ok"
+    assert result["provider"] == "defillama"
+    data = result["data"]
+    assert data is not None
+    assert data["chain"] == "Ethereum"
+    assert data["current_tvl"] is not None
+    assert data["current_tvl"] > 0
+    assert len(data["series"]) >= 1
+
+
+@pytest.mark.network
+def test_dex_volume_live_ethereum() -> None:
+    result = onchain_server.get_dex_volume("ETH/USDT", window_days=1)
+    assert result["status"] == "ok"
+    assert result["provider"] == "defillama"
+    data = result["data"]
+    assert data is not None
+    assert data["chain"] == "Ethereum"
+    assert data["total_volume"] is not None
+
+
+@pytest.mark.network
+def test_stablecoin_supply_live_ethereum() -> None:
+    result = onchain_server.get_stablecoin_supply("ETH/USDT", window_days=7)
+    assert result["status"] == "ok"
+    assert result["provider"] == "defillama"
+    data = result["data"]
+    assert data is not None
+    assert data["chain"] == "Ethereum"
+    # Ethereum stablecoin supply should be in the tens of billions of USD.
+    assert data["current_supply_usd"] is not None
+    assert data["current_supply_usd"] > 10_000_000_000
+
+
+@pytest.mark.network
+def test_unknown_ticker_returns_not_a_defi_chain_for_defillama_tools() -> None:
+    result = onchain_server.get_chain_tvl("FAKECOIN/USDT")
+    assert result["status"] == "ok"
+    assert result["data"] is None
+    assert result["reason"] == "not_a_defi_chain"
