@@ -1,0 +1,36 @@
+# Environment & secrets
+.env
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Test / type caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/
+
+# NOT ignored (keep tracked):
+#   uv.lock               — reproducible installs per NFR-008
+#   docs/journal/         — signal audit trail (per D1)
+#   docs/snapshots/       — market-state archive
+#   docs/schemas/         — generated JSON schemas

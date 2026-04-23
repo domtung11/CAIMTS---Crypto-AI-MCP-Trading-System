@@ -1,0 +1,8 @@
+# CAIMTS watchlist — assets CAIMTS will scan.
+# STORY-001: simple explicit list. STORY-006 extends this with
+# top-N presets, include/exclude filters, and validation.
+version: "1.0"
+symbols:
+  - BTC/USDT
+  - ETH/USDT
+  - SOL/USDT

@@ -1,0 +1,269 @@
+# BMAD Method Sprint Status
+# Generated: 2026-04-23
+# Project: CAIMTS - Crypto AI MCP Trading System
+
+project_name: "CAIMTS - Crypto AI MCP Trading System"
+sprint_number: 1
+sprint_goal: "Project foundation + first MCP server (TA) working end-to-end"
+sprint_start_date: "2026-04-23"
+sprint_end_date: "2026-05-07"
+last_updated: "2026-04-23T11:30:00+07:00"
+sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
+
+# Capacity assumptions (solo, spare-time)
+team:
+  size: 1
+  sprint_length_weeks: 2
+  capacity_per_sprint: 10  # points
+  hrs_per_week_estimate: 10
+  timezone: "Asia/Ho_Chi_Minh (ICT, UTC+7)"
+
+# Epic and Story Tracking
+epics:
+  - id: "EPIC-001"
+    name: "Data Foundation (MCP Layer)"
+    description: "Python MCP servers for TA, on-chain, derivatives, news — the data substrate"
+    status: "in-progress"
+    stories:
+      - id: "STORY-001"
+        name: "Project Scaffolding + Common Module"
+        status: "done"
+        estimate: 3
+        sprint: 1
+      - id: "STORY-002"
+        name: "TA/Price MCP Server"
+        status: "not-started"
+        estimate: 5
+        sprint: 1
+      - id: "STORY-003"
+        name: "On-Chain MCP Server"
+        status: "not-started"
+        estimate: 5
+        sprint: 2
+      - id: "STORY-004"
+        name: "Derivatives MCP Server"
+        status: "not-started"
+        estimate: 3
+        sprint: 2
+      - id: "STORY-005"
+        name: "News & Sentiment MCP Server"
+        status: "not-started"
+        estimate: 5
+        sprint: 3
+      - id: "STORY-006"
+        name: "Watchlist Configuration"
+        status: "not-started"
+        estimate: 2
+        sprint: 2
+
+  - id: "EPIC-002"
+    name: "Signal Engine (Dual-Mode)"
+    description: "Analyst skills (quick + deep) + reasoning logic + signal emission"
+    status: "not-started"
+    stories:
+      - id: "STORY-007"
+        name: "Signal Schema & Models"
+        status: "not-started"
+        estimate: 2
+        sprint: 1
+      - id: "STORY-008"
+        name: "Pre-screen Ranking Logic"
+        status: "not-started"
+        estimate: 3
+        sprint: 3
+      - id: "STORY-009"
+        name: "Analyst MCP Server"
+        status: "not-started"
+        estimate: 5
+        sprint: 4
+      - id: "STORY-010"
+        name: "Cheap-Mode Skill (/caimts-quick)"
+        status: "not-started"
+        estimate: 5
+        sprint: 5
+      - id: "STORY-011a"
+        name: "Deep-Mode Orchestration + Snapshot Assembly"
+        status: "not-started"
+        estimate: 5
+        sprint: 6
+      - id: "STORY-011b"
+        name: "Deep-Mode Synthesis + Signal Emission"
+        status: "not-started"
+        estimate: 5
+        sprint: 7
+      - id: "STORY-012"
+        name: "Progress Logging Helper"
+        status: "not-started"
+        estimate: 2
+        sprint: 3
+
+  - id: "EPIC-003"
+    name: "Persistence Layer"
+    description: "Signal journal + market-snapshot archive + outcome capture"
+    status: "not-started"
+    stories:
+      - id: "STORY-013"
+        name: "Signal Journal"
+        status: "not-started"
+        estimate: 5
+        sprint: 4
+      - id: "STORY-014"
+        name: "Market-Snapshot Archive"
+        status: "not-started"
+        estimate: 3
+        sprint: 5
+      - id: "STORY-015"
+        name: "Outcome Capture Skill"
+        status: "not-started"
+        estimate: 5
+        sprint: 8
+
+  - id: "EPIC-004"
+    name: "Review Interfaces"
+    description: "Streamlit dashboard + journal review skill"
+    status: "not-started"
+    stories:
+      - id: "STORY-016"
+        name: "Streamlit — Latest Scan View"
+        status: "not-started"
+        estimate: 5
+        sprint: 9
+      - id: "STORY-017"
+        name: "Streamlit — Asset Deep-Dive & Journal"
+        status: "not-started"
+        estimate: 5
+        sprint: 9
+      - id: "STORY-018"
+        name: "Streamlit — Cross-Run Comparison"
+        status: "not-started"
+        estimate: 3
+        sprint: 10
+      - id: "STORY-019"
+        name: "Journal Review Skill"
+        status: "not-started"
+        estimate: 3
+        sprint: 10
+
+  - id: "EPIC-005"
+    name: "Validation & Monitoring"
+    description: "Forward-test gate computation + rolling win-rate monitor"
+    status: "not-started"
+    stories:
+      - id: "STORY-020"
+        name: "Forward-Test Gate Computation"
+        status: "not-started"
+        estimate: 3
+        sprint: 8
+      - id: "STORY-021"
+        name: "Rolling Win-Rate Monitor"
+        status: "not-started"
+        estimate: 2
+        sprint: 8
+
+# Sprint allocation summary
+sprints:
+  - number: 1
+    goal: "Project foundation + first MCP server (TA) working end-to-end"
+    start: "2026-04-23"
+    end: "2026-05-07"
+    capacity: 10
+    committed: 10
+    stories: ["STORY-001", "STORY-007", "STORY-002"]
+    status: "not_started"
+  - number: 2
+    goal: "Remaining ccxt-based MCP servers + watchlist config"
+    start: "2026-05-07"
+    end: "2026-05-21"
+    capacity: 10
+    committed: 10
+    stories: ["STORY-004", "STORY-006", "STORY-003"]
+    status: "not_started"
+  - number: 3
+    goal: "Complete data layer + analyst helpers ready"
+    start: "2026-05-21"
+    end: "2026-06-04"
+    capacity: 10
+    committed: 10
+    stories: ["STORY-005", "STORY-008", "STORY-012"]
+    status: "not_started"
+  - number: 4
+    goal: "Analyst infrastructure + durable journal"
+    start: "2026-06-04"
+    end: "2026-06-18"
+    capacity: 10
+    committed: 10
+    stories: ["STORY-009", "STORY-013"]
+    status: "not_started"
+  - number: 5
+    goal: "First end-to-end runnable skill (cheap mode)"
+    start: "2026-06-18"
+    end: "2026-07-02"
+    capacity: 10
+    committed: 8
+    stories: ["STORY-014", "STORY-010"]
+    status: "not_started"
+  - number: 6
+    goal: "Deep-mode orchestration pipeline"
+    start: "2026-07-02"
+    end: "2026-07-16"
+    capacity: 10
+    committed: 5
+    stories: ["STORY-011a"]
+    status: "not_started"
+  - number: 7
+    goal: "Deep-mode synthesis + first signals emitted"
+    start: "2026-07-16"
+    end: "2026-07-30"
+    capacity: 10
+    committed: 5
+    stories: ["STORY-011b"]
+    status: "not_started"
+  - number: 8
+    goal: "Outcome capture + validation gates"
+    start: "2026-07-30"
+    end: "2026-08-13"
+    capacity: 10
+    committed: 10
+    stories: ["STORY-015", "STORY-020", "STORY-021"]
+    status: "not_started"
+  - number: 9
+    goal: "Streamlit dashboard main views"
+    start: "2026-08-13"
+    end: "2026-08-27"
+    capacity: 10
+    committed: 10
+    stories: ["STORY-016", "STORY-017"]
+    status: "not_started"
+  - number: 10
+    goal: "Review surfaces complete — MVP ready for forward-test"
+    start: "2026-08-27"
+    end: "2026-09-10"
+    capacity: 10
+    committed: 6
+    stories: ["STORY-018", "STORY-019"]
+    status: "not_started"
+
+# Velocity tracking (filled as sprints complete)
+velocity:
+  sprint_1: null
+  sprint_2: null
+  sprint_3: null
+  sprint_4: null
+  sprint_5: null
+  sprint_6: null
+  sprint_7: null
+  sprint_8: null
+  sprint_9: null
+  sprint_10: null
+  rolling_average: null
+
+# Sprint Metrics
+metrics:
+  total_epics: 5
+  total_stories: 22
+  total_points: 84
+  stories_completed: 1
+  stories_in_progress: 0
+  stories_not_started: 21
+  points_completed: 3
+  points_remaining: 81
