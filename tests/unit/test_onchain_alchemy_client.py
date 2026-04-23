@@ -20,12 +20,14 @@ from caimts.mcp_servers.ta.cache import TTLCache
 def _make_client(
     bucket: TokenBucket | None = None,
     api_key: str = "test-key",
+    max_pages: int = 10,
 ) -> AlchemyClient:
     return AlchemyClient(
         api_key=api_key,
         http=httpx.Client(timeout=5.0),
         bucket=bucket or TokenBucket(capacity=60, refill_rate=60, refill_interval_seconds=60),
         cache=TTLCache(default_ttl=60),
+        max_pages=max_pages,
     )
 
 
@@ -333,6 +335,145 @@ def test_fetch_transfers_caches_per_key() -> None:
     client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
     # Second identical call must hit cache — no additional mock entries needed.
     assert client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1) == []
+
+
+# ---------- fetch_transfers: pagination ---------------------------------
+
+
+def _tx_payload(rows: list[dict[str, object]], page_key: str | None = None) -> dict[str, object]:
+    """Build a JSON-RPC 200 response body for alchemy_getAssetTransfers."""
+    result: dict[str, object] = {"transfers": rows}
+    if page_key is not None:
+        result["pageKey"] = page_key
+    return {"jsonrpc": "2.0", "id": 1, "result": result}
+
+
+def _row(value: float) -> dict[str, object]:
+    return {"value": value, "asset": "ETH", "from": "a", "to": "b"}
+
+
+@respx.mock
+def test_fetch_transfers_walks_page_keys_until_exhausted() -> None:
+    respx.post(_rpc_url("ethereum")).mock(side_effect=[
+        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+        httpx.Response(200, json=_tx_payload([_row(1.0), _row(2.0)], page_key="p2")),
+        httpx.Response(200, json=_tx_payload([_row(3.0), _row(4.0)], page_key="p3")),
+        httpx.Response(200, json=_tx_payload([_row(5.0)])),  # no pageKey → stop
+    ])
+    client = _make_client()
+    rows = client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
+    values = [r["value"] for r in rows]
+    assert values == [1.0, 2.0, 3.0, 4.0, 5.0]
+
+
+@respx.mock
+def test_fetch_transfers_second_page_includes_page_key_param() -> None:
+    captured: list[dict] = []
+
+    def _capture(request: httpx.Request) -> httpx.Response:
+        import json as _json
+        body = _json.loads(request.content.decode())
+        captured.append(body)
+        if body["method"] == "eth_blockNumber":
+            return httpx.Response(
+                200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}
+            )
+        # First getAssetTransfers call returns a pageKey; second returns none.
+        nth = sum(1 for c in captured if c["method"] == "alchemy_getAssetTransfers")
+        if nth == 1:
+            return httpx.Response(
+                200, json=_tx_payload([_row(1.0)], page_key="cursor-abc")
+            )
+        return httpx.Response(200, json=_tx_payload([_row(2.0)]))
+
+    respx.post(_rpc_url("ethereum")).mock(side_effect=_capture)
+    client = _make_client()
+    client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
+
+    asset_calls = [c for c in captured if c["method"] == "alchemy_getAssetTransfers"]
+    assert len(asset_calls) == 2
+    assert "pageKey" not in asset_calls[0]["params"][0]
+    assert asset_calls[1]["params"][0]["pageKey"] == "cursor-abc"
+
+
+@respx.mock
+def test_fetch_transfers_stops_at_max_pages() -> None:
+    # Every response has a pageKey — would loop forever without max_pages.
+    respx.post(_rpc_url("ethereum")).mock(side_effect=[
+        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+        httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="p2")),
+        httpx.Response(200, json=_tx_payload([_row(2.0)], page_key="p3")),
+        httpx.Response(200, json=_tx_payload([_row(3.0)], page_key="p4")),
+    ])
+    client = _make_client(max_pages=3)
+    rows = client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
+    # Exactly 3 pages consumed × 1 row each = 3 rows; 4th response never fetched.
+    assert [r["value"] for r in rows] == [1.0, 2.0, 3.0]
+
+
+@respx.mock
+def test_fetch_transfers_handles_non_string_page_key() -> None:
+    # Defensive: if upstream ever returns a non-string pageKey, stop rather than
+    # pass garbage through as a cursor.
+    respx.post(_rpc_url("ethereum")).mock(side_effect=[
+        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+        httpx.Response(
+            200,
+            json={
+                "jsonrpc": "2.0",
+                "id": 1,
+                "result": {"transfers": [_row(1.0)], "pageKey": 42},
+            },
+        ),
+    ])
+    client = _make_client()
+    rows = client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
+    assert [r["value"] for r in rows] == [1.0]
+
+
+@respx.mock
+def test_fetch_transfers_mid_pagination_rate_limit_raises() -> None:
+    # First page OK with pageKey; second page returns 429 → should raise
+    # with no partial return (caller would see an inconsistent aggregate).
+    respx.post(_rpc_url("ethereum")).mock(side_effect=[
+        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+        httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="p2")),
+        httpx.Response(429),
+    ])
+    client = _make_client()
+    with pytest.raises(AlchemyRateLimitedError):
+        client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
+
+
+@respx.mock
+def test_fetch_transfers_mid_pagination_http_error_raises() -> None:
+    respx.post(_rpc_url("ethereum")).mock(side_effect=[
+        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+        httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="p2")),
+        httpx.Response(503),
+    ])
+    client = _make_client()
+    with pytest.raises(AlchemyHTTPError):
+        client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
+
+
+def test_init_rejects_nonpositive_max_pages() -> None:
+    with pytest.raises(ValueError):
+        AlchemyClient(
+            api_key="k",
+            http=httpx.Client(timeout=1.0),
+            bucket=TokenBucket(capacity=1, refill_rate=1, refill_interval_seconds=60),
+            cache=TTLCache(default_ttl=1),
+            max_pages=0,
+        )
+    with pytest.raises(ValueError):
+        AlchemyClient(
+            api_key="k",
+            http=httpx.Client(timeout=1.0),
+            bucket=TokenBucket(capacity=1, refill_rate=1, refill_interval_seconds=60),
+            cache=TTLCache(default_ttl=1),
+            max_pages=-5,
+        )
 
 
 # ---------- fetch_transfers: input validation ---------------------------

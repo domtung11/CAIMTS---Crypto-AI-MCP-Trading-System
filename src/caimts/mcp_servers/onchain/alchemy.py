@@ -67,6 +67,17 @@ logger = logging.getLogger(__name__)
 _DEFAULT_RATE_PER_MIN = 600
 _DEFAULT_CACHE_TTL_SECONDS = 600.0
 
+# `alchemy_getAssetTransfers` caps each response at 1000 rows and returns
+# a `pageKey` when more results exist. Busy CEX hot wallets (Binance 14
+# on Ethereum saw 1000+ ETH inflows in a single day during live probing)
+# hit this cap routinely, so the client walks pageKey until exhaustion
+# or until `max_pages` is reached — whichever comes first. Default
+# ceiling allows up to 10 pages = 10,000 rows per (address, direction)
+# which covers any realistic window on the majors and bounds memory +
+# compute-unit consumption.
+_PAGE_SIZE = 1000
+_DEFAULT_MAX_PAGES = 10
+
 # Per-chain JSON-RPC bases. API key is appended as a URL path suffix.
 CHAIN_RPC_BASE: dict[str, str] = {
     "ethereum": "https://eth-mainnet.g.alchemy.com/v2",
@@ -151,10 +162,13 @@ class AlchemyClient:
         bucket: TokenBucket | None = None,
         cache: TTLCache | None = None,
         ticker_to_route: dict[str, AlchemyRoute] | None = None,
+        max_pages: int = _DEFAULT_MAX_PAGES,
     ) -> None:
         key = api_key if api_key is not None else os.environ.get("ALCHEMY_API_KEY", "")
         if not key:
             raise AlchemyAuthError("ALCHEMY_API_KEY not set")
+        if max_pages <= 0:
+            raise ValueError(f"max_pages must be positive (got {max_pages})")
         self._api_key = key
         self._http = http or httpx.Client(timeout=15.0)
         self._bucket = bucket or TokenBucket(
@@ -168,6 +182,7 @@ class AlchemyClient:
             if ticker_to_route is not None
             else dict(DEFAULT_TICKER_TO_ALCHEMY_ROUTE)
         )
+        self._max_pages = max_pages
 
     def route_for_ticker(self, symbol: str) -> AlchemyRoute | None:
         """Return the `AlchemyRoute` for `symbol`, or None if unmapped."""
@@ -246,6 +261,56 @@ class AlchemyClient:
         self._cache.set(cache_key, block_int)
         return block_int
 
+    def _parse_transfer_entry(
+        self, entry: Any, target_asset: str
+    ) -> dict[str, Any] | None:
+        """Normalize one raw transfer dict from the JSON-RPC response.
+
+        Returns None on any shape / value parse failure so the caller
+        can drop the row without crashing the rest of the page.
+        """
+        if not isinstance(entry, dict):
+            return None
+
+        row_asset = entry.get("asset")
+        # For "external" category the asset should always match the chain
+        # native; accept rows with matching asset, skip everything else
+        # (guards against ERC20 tokens leaking into a native-flow query).
+        if row_asset is not None and str(row_asset).upper() != target_asset:
+            return None
+
+        raw_value = entry.get("value")
+        if raw_value is None:
+            return None
+        try:
+            value = float(raw_value)
+        except (TypeError, ValueError):
+            return None
+        if value != value:  # NaN guard
+            return None
+
+        block_num_raw = entry.get("blockNum")
+        try:
+            block_num = int(block_num_raw, 16) if isinstance(block_num_raw, str) else 0
+        except (TypeError, ValueError):
+            block_num = 0
+
+        metadata = entry.get("metadata") or {}
+        timestamp = None
+        if isinstance(metadata, dict):
+            ts_raw = metadata.get("blockTimestamp")
+            if isinstance(ts_raw, str):
+                timestamp = ts_raw
+
+        return {
+            "value": value,
+            "asset": (str(row_asset).upper() if row_asset else target_asset),
+            "from": str(entry.get("from", "")).lower(),
+            "to": str(entry.get("to", "")).lower(),
+            "block_num": block_num,
+            "timestamp": timestamp,
+        }
+
     def fetch_transfers(
         self,
         chain: str,
@@ -268,8 +333,13 @@ class AlchemyClient:
               "timestamp": str | None,
             }
 
-        Rows with asset mismatched from `asset` (shouldn't happen with
-        category="external" but guard anyway) are dropped.
+        Walks `pageKey` pagination up to ``self._max_pages`` pages
+        (default 10 = 10k rows per address/direction). Busy CEX hot
+        wallets (e.g., Binance 14 on Ethereum) consistently exceed a
+        single 1000-row page so this is necessary to avoid silent
+        undercounting for realistic swing-trade windows. The per-page
+        loop raises any client error immediately — we don't return a
+        partial result that looks complete.
         """
         if direction not in ("to", "from"):
             raise ValueError(f"direction must be 'to' or 'from' (got {direction!r})")
@@ -289,73 +359,48 @@ class AlchemyClient:
         blocks_per_day = max(int(86_400 / block_time), 1)
         from_block = max(latest - window_days * blocks_per_day, 0)
 
-        params_obj: dict[str, Any] = {
+        base_params: dict[str, Any] = {
             "fromBlock": hex(from_block),
             "toBlock": "latest",
             "category": [category],
             "excludeZeroValue": True,
             "order": "desc",
-            "maxCount": hex(1000),
+            "maxCount": hex(_PAGE_SIZE),
             "withMetadata": True,
         }
         if direction == "to":
-            params_obj["toAddress"] = address
+            base_params["toAddress"] = address
         else:
-            params_obj["fromAddress"] = address
-
-        self._acquire_or_raise()
-        result = self._rpc(chain, "alchemy_getAssetTransfers", [params_obj])
-        if not isinstance(result, dict):
-            raise AlchemyHTTPError("unexpected_transfers_shape")
-
-        raw_transfers = result.get("transfers")
-        if raw_transfers is None:
-            raw_transfers = []
-        if not isinstance(raw_transfers, list):
-            raise AlchemyHTTPError("unexpected_transfers_list_shape")
+            base_params["fromAddress"] = address
 
         target_asset = asset.upper()
         rows: list[dict[str, Any]] = []
-        for entry in raw_transfers:
-            if not isinstance(entry, dict):
-                continue
-            row_asset = entry.get("asset")
-            # For "external" category the asset should always match the
-            # chain native; accept rows with matching/null asset.
-            if row_asset is not None and str(row_asset).upper() != target_asset:
-                continue
+        page_key: str | None = None
+        for _ in range(self._max_pages):
+            params_obj = dict(base_params)
+            if page_key is not None:
+                params_obj["pageKey"] = page_key
 
-            raw_value = entry.get("value")
-            if raw_value is None:
-                continue
-            try:
-                value = float(raw_value)
-            except (TypeError, ValueError):
-                continue
-            if value != value:  # NaN guard
-                continue
+            self._acquire_or_raise()
+            result = self._rpc(chain, "alchemy_getAssetTransfers", [params_obj])
+            if not isinstance(result, dict):
+                raise AlchemyHTTPError("unexpected_transfers_shape")
 
-            block_num_raw = entry.get("blockNum")
-            try:
-                block_num = int(block_num_raw, 16) if isinstance(block_num_raw, str) else 0
-            except (TypeError, ValueError):
-                block_num = 0
+            raw_transfers = result.get("transfers")
+            if raw_transfers is None:
+                raw_transfers = []
+            if not isinstance(raw_transfers, list):
+                raise AlchemyHTTPError("unexpected_transfers_list_shape")
 
-            metadata = entry.get("metadata") or {}
-            timestamp = None
-            if isinstance(metadata, dict):
-                ts_raw = metadata.get("blockTimestamp")
-                if isinstance(ts_raw, str):
-                    timestamp = ts_raw
+            for entry in raw_transfers:
+                parsed = self._parse_transfer_entry(entry, target_asset)
+                if parsed is not None:
+                    rows.append(parsed)
 
-            rows.append({
-                "value": value,
-                "asset": (str(row_asset).upper() if row_asset else target_asset),
-                "from": str(entry.get("from", "")).lower(),
-                "to": str(entry.get("to", "")).lower(),
-                "block_num": block_num,
-                "timestamp": timestamp,
-            })
+            next_key = result.get("pageKey")
+            if not next_key or not isinstance(next_key, str):
+                break
+            page_key = next_key
 
         self._cache.set(cache_key, rows)
         return rows

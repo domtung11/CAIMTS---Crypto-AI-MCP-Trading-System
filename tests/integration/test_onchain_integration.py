@@ -58,9 +58,12 @@ def test_unknown_ticker_returns_unknown_slug() -> None:
     result = onchain_server.get_network_metrics("FAKECOIN/USDT")
     assert result["status"] == "ok"
     assert result["data"] is None
-    # Either CoinMetrics rejected the slug, or the Alchemy stub fired
-    # when the composite fell through — both acceptable failure modes.
-    assert result["reason"] in {"unknown_slug", "auth_error"}
+    # CoinMetrics rejects the slug (unknown_slug). Composite then tries
+    # Alchemy which returns `no_coverage` for network_metrics (live) or
+    # `auth_error` (stub, no key). All three are valid "structured miss"
+    # envelopes — the only failure mode we'd flag is a crash or a
+    # success with data.
+    assert result["reason"] in {"unknown_slug", "no_coverage", "auth_error"}
 
 
 # ---------- Alchemy (auth-gated, STORY-003d) ------------------------------
