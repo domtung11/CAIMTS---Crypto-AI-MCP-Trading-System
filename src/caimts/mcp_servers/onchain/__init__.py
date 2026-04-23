@@ -1,20 +1,47 @@
-"""On-chain MCP server (STORY-003 + STORY-003b).
+"""On-chain MCP server (STORY-003b + STORY-003c).
 
-Combines two keyless-to-keyed data sources on a single MCP surface:
+Combines three free-tier on-chain data sources under one MCP surface,
+serving six tools covering network metrics, exchange flows, whale
+activity, chain TVL, DEX volume, and stablecoin supply.
 
-- **Santiment (STORY-003):** authenticated GraphQL client behind the
-  `OnChainProvider` protocol. Serves `get_exchange_flows`,
-  `get_whale_activity`, `get_network_metrics`. On SANAPI FREE, only
-  `daily_active_addresses` (network_metrics) returns recent data;
-  exchange/whale metrics return `reason: "requires_pro_plan"` per the
-  null-with-reason contract (FR-002).
+- **CoinMetrics (STORY-003c):** keyless REST client implementing the
+  `OnChainProvider` Protocol for `get_network_metrics`. Covers the
+  liquid majors (BTC, ETH, SOL, BNB, ADA, XRP, etc.) with daily active
+  addresses and transaction count via CoinMetrics' Community tier — no
+  API key, no monthly quota.
+
+- **Bitquery (STORY-003c):** authenticated GraphQL client implementing
+  `OnChainProvider` for `get_exchange_flows` and `get_whale_activity`.
+  Covers EVM chains (Ethereum, BSC, Polygon, Arbitrum, Optimism,
+  Avalanche) + Solana. Requires `BITQUERY_API_KEY` (free tier at
+  https://account.bitquery.io/ — 10k points/month). Missing key degrades
+  gracefully to `auth_error` null-with-reason responses via the
+  `BitqueryAuthErrorProvider` stub.
 
 - **DeFiLlama (STORY-003b):** keyless REST client used directly by the
-  server. Serves `get_chain_tvl`, `get_dex_volume`,
-  `get_stablecoin_supply` — all real-time. Covers L1/L2 native tokens
-  (BTC, ETH, SOL, BNB, MATIC, ARB, OP, AVAX, etc.). Non-DeFi tickers
-  (DOGE, XRP, LINK, UNI) return `reason: "not_a_defi_chain"`.
+  server (not via the Protocol). Serves `get_chain_tvl`, `get_dex_volume`,
+  `get_stablecoin_supply` — all real-time. Covers L1/L2 native tokens.
+  Non-DeFi tickers return `reason: "not_a_defi_chain"`.
+
+The three Protocol-backed tools (network/flows/whale) route through a
+`CompositeOnChainProvider([CoinMetricsProvider(), BitqueryProvider()])`
+that tries each provider in order and returns the first non-None result.
+Each provider returns `no_coverage` for methods it doesn't own, letting
+the composite fall through cleanly without any per-method routing logic
+at the server layer.
 
 Every tool returns `null` + a structured reason when a metric isn't
-available for the requested asset or plan tier — never a hard failure.
+available for the requested asset, plan tier, or chain — never a hard
+failure. Reason codes in active use:
+
+  unknown_slug          — ticker not in the provider's asset map
+  chain_not_supported   — ticker maps to a chain Bitquery doesn't cover
+  no_address_coverage   — chain supported but no curated CEX addresses yet
+  price_unavailable     — whale-threshold conversion failed (Binance lookup)
+  auth_error            — BITQUERY_API_KEY missing or rejected by upstream
+  rate_limited          — token bucket drained or upstream 429
+  http_error            — non-rate-limit transport failure
+  no_data               — upstream returned an empty series
+  not_a_defi_chain      — DeFiLlama: ticker isn't an L1/L2 DeFi chain
+  no_coverage           — composite fallthrough: no provider has data
 """

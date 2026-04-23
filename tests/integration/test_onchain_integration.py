@@ -1,10 +1,12 @@
 """Network-gated integration tests for the onchain MCP server.
 
-Covers two data sources:
-- **Santiment (STORY-003)** — skipped unless `SANTIMENT_API_KEY` is set.
-  Confirms the null-with-reason contract for free-tier-gated metrics.
-- **DeFiLlama (STORY-003b)** — runs whenever network is reachable; no key
-  required. Validates the three new keyless tools against real chain data.
+Covers three data sources:
+- **CoinMetrics Community (STORY-003c)** — keyless REST; runs whenever
+  network is reachable. Validates real `get_network_metrics` returns.
+- **Bitquery (STORY-003c)** — authenticated GraphQL; skipped unless
+  `BITQUERY_API_KEY` is set in the environment.
+- **DeFiLlama (STORY-003b)** — runs whenever network is reachable; no
+  key required. Validates the three keyless tools against real chain data.
 
 Run with: `uv run pytest tests/integration/test_onchain_integration.py -m network`.
 """
@@ -17,8 +19,8 @@ import pytest
 
 from caimts.mcp_servers.onchain import server as onchain_server
 
-_HAS_KEY = bool(os.environ.get("SANTIMENT_API_KEY"))
-_SKIP_REASON = "SANTIMENT_API_KEY not set"
+_HAS_BITQUERY_KEY = bool(os.environ.get("BITQUERY_API_KEY"))
+_BITQUERY_SKIP_REASON = "BITQUERY_API_KEY not set"
 
 
 @pytest.fixture(autouse=True)
@@ -27,49 +29,94 @@ def reset_singleton() -> None:
     onchain_server._defillama_client = None
 
 
+# ---------- CoinMetrics (keyless, STORY-003c) -----------------------------
+
+
 @pytest.mark.network
-@pytest.mark.skipif(not _HAS_KEY, reason=_SKIP_REASON)
-def test_network_metrics_returns_real_data_for_bitcoin() -> None:
+def test_network_metrics_live_bitcoin() -> None:
     result = onchain_server.get_network_metrics("BTC/USDT", window_days=3)
     assert result["status"] == "ok"
+    assert result["provider"] == "coinmetrics"
     assert result["data"] is not None
     data = result["data"]
+    # BTC consistently records >100k daily active addresses.
     assert data["daily_active_addresses_latest"] is not None
-    assert isinstance(data["daily_active_addresses_latest"], float)
+    assert data["daily_active_addresses_latest"] > 10_000
     assert len(data["series"]) >= 1
 
 
 @pytest.mark.network
-@pytest.mark.skipif(not _HAS_KEY, reason=_SKIP_REASON)
-def test_exchange_flows_degrades_gracefully_on_free_tier() -> None:
-    """Free tier gates exchange flows for recent windows — expect a
-    structured null-with-reason envelope, not a crash."""
-    result = onchain_server.get_exchange_flows("BTC/USDT", window_days=1)
+def test_network_metrics_live_ethereum() -> None:
+    result = onchain_server.get_network_metrics("ETH/USDT", window_days=3)
     assert result["status"] == "ok"
-    assert result["data"] is None
-    # Accept either requires_pro_plan (current window gated) or a real
-    # response shape if the user has upgraded since test-write time.
-    assert result["reason"] in {"requires_pro_plan", "rate_limited"}
+    assert result["provider"] == "coinmetrics"
+    assert result["data"] is not None
 
 
 @pytest.mark.network
-@pytest.mark.skipif(not _HAS_KEY, reason=_SKIP_REASON)
-def test_whale_activity_degrades_gracefully_on_free_tier() -> None:
-    result = onchain_server.get_whale_activity(
-        "BTC/USDT", threshold_usd=100_000, window_days=1
-    )
-    assert result["status"] == "ok"
-    assert result["data"] is None
-    assert result["reason"] in {"requires_pro_plan", "rate_limited"}
-
-
-@pytest.mark.network
-@pytest.mark.skipif(not _HAS_KEY, reason=_SKIP_REASON)
 def test_unknown_ticker_returns_unknown_slug() -> None:
     result = onchain_server.get_network_metrics("FAKECOIN/USDT")
     assert result["status"] == "ok"
     assert result["data"] is None
-    assert result["reason"] == "unknown_slug"
+    # Either CoinMetrics rejected the slug, or the Bitquery stub fired
+    # when the composite fell through — both acceptable failure modes.
+    assert result["reason"] in {"unknown_slug", "auth_error"}
+
+
+# ---------- Bitquery (auth-gated, STORY-003c) -----------------------------
+
+
+@pytest.mark.network
+@pytest.mark.skipif(not _HAS_BITQUERY_KEY, reason=_BITQUERY_SKIP_REASON)
+def test_exchange_flows_live_ethereum() -> None:
+    result = onchain_server.get_exchange_flows("ETH/USDT", window_days=1)
+    assert result["status"] == "ok"
+    assert result["provider"] == "bitquery"
+    assert result["data"] is not None
+    data = result["data"]
+    assert "inflow_count" in data
+    assert "outflow_count" in data
+    assert "net_flow_usd" in data
+    # Counts are non-negative integers.
+    assert data["inflow_count"] >= 0
+    assert data["outflow_count"] >= 0
+
+
+@pytest.mark.network
+@pytest.mark.skipif(not _HAS_BITQUERY_KEY, reason=_BITQUERY_SKIP_REASON)
+def test_whale_activity_live_ethereum_1m_threshold() -> None:
+    result = onchain_server.get_whale_activity(
+        "ETH/USDT", threshold_usd=1_000_000, window_days=1
+    )
+    assert result["status"] == "ok"
+    assert result["provider"] == "bitquery"
+    # May return `price_unavailable` if Binance is throttling — accept
+    # either a real response shape or a structured miss.
+    if result["data"] is not None:
+        data = result["data"]
+        assert "count" in data
+        assert "spot_price_usd" in data
+        assert data["spot_price_usd"] is not None
+        assert data["spot_price_usd"] > 0
+    else:
+        assert result["reason"] in {
+            "price_unavailable",
+            "rate_limited",
+            "http_error",
+        }
+
+
+@pytest.mark.network
+def test_exchange_flows_btc_returns_chain_not_supported() -> None:
+    """Bitquery coverage excludes BTC. The composite tries CoinMetrics
+    (no_coverage) then Bitquery which returns `chain_not_supported` —
+    that's what surfaces as the composite's final reason.
+    """
+    result = onchain_server.get_exchange_flows("BTC/USDT", window_days=1)
+    assert result["status"] == "ok"
+    assert result["data"] is None
+    # Without a key, auth_error fires before chain check; with key, chain check fires.
+    assert result["reason"] in {"chain_not_supported", "auth_error"}
 
 
 # ---------- DeFiLlama integration (keyless, STORY-003b) -------------------

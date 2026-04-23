@@ -65,6 +65,14 @@ epics:
         completion_date: "2026-04-23"
         actual_points: 3
         notes: "Adds keyless, real-time chain-level metrics via DeFiLlama (chain TVL, DEX volume, stablecoin supply) alongside the existing Santiment tools. Fills the free-tier gap where Santiment's actionable metrics are plan-gated."
+      - id: "STORY-003c"
+        name: "Free On-Chain Stack: CoinMetrics + Bitquery + Santiment Removal (Sprint 2.7)"
+        status: "done"
+        estimate: 8
+        sprint: 2
+        completion_date: "2026-04-23"
+        actual_points: 8
+        notes: "Replaces Santiment (free tier delivered ~1 useful metric) with CoinMetrics Community (keyless real-time network metrics for liquid majors) and Bitquery GraphQL (exchange flows + whale activity for EVM chains + Solana). Introduces CompositeOnChainProvider wiring so providers chain cleanly, and BitqueryAuthErrorProvider stub for graceful degradation when BITQUERY_API_KEY is unset. Deletes santiment.py and its tests. OnChainProvider Protocol preserved so a paid Santiment tier could slot back in as greenfield work."
       - id: "STORY-006"
         name: "Watchlist Configuration"
         status: "done"
@@ -191,13 +199,13 @@ sprints:
     stories: ["STORY-001", "STORY-007", "STORY-002"]
     status: "not_started"
   - number: 2
-    goal: "Remaining ccxt-based MCP servers + watchlist config"
+    goal: "Remaining ccxt-based MCP servers + watchlist config (plus STORY-003b/003c on-chain iteration)"
     start: "2026-04-23"
     end: "2026-05-07"
     capacity: 10
     committed: 10
-    completed: 10
-    stories: ["STORY-004", "STORY-006", "STORY-003"]
+    completed: 21
+    stories: ["STORY-004", "STORY-006", "STORY-003", "STORY-003b", "STORY-003c"]
     status: "done"
   - number: 3
     goal: "Complete data layer + analyst helpers ready"
@@ -281,10 +289,10 @@ velocity:
 # Sprint Metrics
 metrics:
   total_epics: 5
-  total_stories: 23  # 22 original + STORY-003b (Sprint 2.5 add-on)
+  total_stories: 24  # 22 original + STORY-003b (Sprint 2.5) + STORY-003c (Sprint 2.7)
   total_points: 87
-  stories_completed: 7
+  stories_completed: 8
   stories_in_progress: 0
   stories_not_started: 16
-  points_completed: 23
-  points_remaining: 64
+  points_completed: 31
+  points_remaining: 56

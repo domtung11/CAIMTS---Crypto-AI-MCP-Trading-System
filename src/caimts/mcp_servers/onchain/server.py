@@ -1,13 +1,17 @@
 """On-chain MCP server (stdio).
 
-Exposes a combined toolset from two data sources:
+Exposes a combined toolset from three data sources composed into one
+tool surface:
 
-Santiment (authenticated, STORY-003):
-- `get_exchange_flows(symbol, window_days)`
-- `get_whale_activity(symbol, threshold_usd, window_days)`
+CoinMetrics (keyless, STORY-003c) — network metrics via Community tier:
 - `get_network_metrics(symbol, window_days)`
 
-DeFiLlama (keyless, STORY-003b):
+Bitquery (auth, STORY-003c) — exchange-flow + whale aggregates for EVM
+chains + Solana:
+- `get_exchange_flows(symbol, window_days)`
+- `get_whale_activity(symbol, threshold_usd, window_days)`
+
+DeFiLlama (keyless, STORY-003b) — chain-level DeFi metrics:
 - `get_chain_tvl(symbol, window_days)`
 - `get_dex_volume(symbol, window_days)`
 - `get_stablecoin_supply(symbol, window_days)`
@@ -19,8 +23,14 @@ Envelope on bad arg:  `{"status": "error", "reason": "<code>"}`
 
 Misses are returned as `status: "ok"` with null data + a reason so the
 analyst treats them as an explicit data gap (per FR-002) rather than a
-transport failure — coverage holes and plan-tier gates are first-class
-information, not errors.
+transport failure — coverage holes, missing API keys, and unsupported
+chains are first-class information, not errors.
+
+The three `OnChainProvider` methods (get_network_metrics, get_exchange_flows,
+get_whale_activity) are routed through a `CompositeOnChainProvider` wiring
+`[CoinMetricsProvider, BitqueryProvider]` — CoinMetrics answers network
+metrics, Bitquery answers flow/whale, and each returns `no_coverage` for
+methods it doesn't own so the composite falls through cleanly.
 """
 
 from __future__ import annotations
@@ -30,13 +40,18 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from caimts.common.progress import emit
+from caimts.mcp_servers.onchain.bitquery import build_bitquery_or_stub
+from caimts.mcp_servers.onchain.coinmetrics import CoinMetricsProvider
 from caimts.mcp_servers.onchain.defillama import (
     DeFiLlamaClient,
     DeFiLlamaHTTPError,
     DeFiLlamaRateLimitedError,
 )
-from caimts.mcp_servers.onchain.provider import OnChainProvider, OnChainResult
-from caimts.mcp_servers.onchain.santiment import SantimentAuthError, SantimentProvider
+from caimts.mcp_servers.onchain.provider import (
+    CompositeOnChainProvider,
+    OnChainProvider,
+    OnChainResult,
+)
 
 mcp = FastMCP("caimts-onchain")
 
@@ -48,11 +63,17 @@ _defillama_client: DeFiLlamaClient | None = None
 
 
 def _get_provider() -> OnChainProvider:
+    """Return the lazily-constructed composite provider.
+
+    Built on first access so import-time cost stays low and Bitquery
+    auth-status (based on `BITQUERY_API_KEY`) is evaluated at runtime
+    rather than module load.
+    """
     global _provider
     if _provider is None:
-        # Defer auth failure until the first tool call so the server can
-        # still start; the tool then returns a structured auth_error miss.
-        _provider = SantimentProvider()
+        _provider = CompositeOnChainProvider(
+            [CoinMetricsProvider(), build_bitquery_or_stub()]
+        )
     return _provider
 
 
@@ -95,51 +116,41 @@ def _defillama_ok(data: dict[str, Any]) -> dict[str, Any]:
     return {"status": "ok", "data": data, "provider": "defillama"}
 
 
-def _try_get_provider() -> OnChainProvider | dict[str, Any]:
-    try:
-        return _get_provider()
-    except SantimentAuthError:
-        return {
-            "status": "ok",
-            "data": None,
-            "reason": "auth_error",
-            "provider": "santiment",
-        }
-
-
 def _pct_change(start: float | None, end: float | None) -> float | None:
     if start is None or end is None or start == 0:
         return None
     return (end - start) / start * 100
 
 
-# ---------- Santiment-backed tools (STORY-003) -----------------------------
+# ---------- Composite-backed tools (CoinMetrics + Bitquery, STORY-003c) ----
 
 
 @mcp.tool()
 def get_exchange_flows(symbol: str, window_days: int = 1) -> dict[str, Any]:
-    """Return exchange inflow/outflow totals for `symbol` over `window_days`.
+    """Return aggregate CEX inflow/outflow for `symbol` over `window_days`.
 
-    Returns null-with-reason on the Santiment free tier (`requires_pro_plan`)
-    since historical exchange flows are a gated metric.
+    Routed through Bitquery for EVM chains (ETH, BNB, MATIC, ARB, OP, AVAX)
+    and Solana. Returns null-with-reason for non-supported chains
+    (BTC, DOGE, LTC, TRX — ``chain_not_supported``), unconfigured API
+    keys (``auth_error``), or chains with no curated exchange-address
+    coverage (``no_address_coverage``).
     """
     emit("onchain", f"get_exchange_flows {symbol} window_days={window_days}")
     if window_days < 1:
         return _invalid("invalid_window")
-    provider = _try_get_provider()
-    if isinstance(provider, dict):
-        return provider
-    return _envelope(provider.get_exchange_flows(symbol, window_days))
+    return _envelope(_get_provider().get_exchange_flows(symbol, window_days))
 
 
 @mcp.tool()
 def get_whale_activity(
     symbol: str, threshold_usd: int = 100_000, window_days: int = 1
 ) -> dict[str, Any]:
-    """Return whale transaction count for `symbol` at/above `threshold_usd`.
+    """Return whale-transfer count + volume for `symbol` at/above `threshold_usd`.
 
-    Supported thresholds map to Santiment tiers: 100k and 1M. Returns
-    null-with-reason on free tier (`requires_pro_plan`).
+    Bitquery converts the USD threshold to native units via a current
+    Binance spot-price snapshot (surfaced as ``spot_price_usd`` in the
+    response so the caller can audit the reference price). Returns
+    null-with-reason if no route, no spot price, or auth isn't configured.
     """
     emit(
         "onchain",
@@ -149,27 +160,22 @@ def get_whale_activity(
         return _invalid("invalid_window")
     if threshold_usd < 100_000:
         return _invalid("threshold_too_low")
-    provider = _try_get_provider()
-    if isinstance(provider, dict):
-        return provider
     return _envelope(
-        provider.get_whale_activity(symbol, threshold_usd, window_days)
+        _get_provider().get_whale_activity(symbol, threshold_usd, window_days)
     )
 
 
 @mcp.tool()
 def get_network_metrics(symbol: str, window_days: int = 1) -> dict[str, Any]:
-    """Return network activity metrics (active addresses) for `symbol`.
+    """Return network activity metrics (active addresses, tx count) for `symbol`.
 
-    Works on the Santiment free tier via `daily_active_addresses`.
+    Served by CoinMetrics Community — keyless, real-time. Returns
+    null-with-reason ``unknown_slug`` for tickers not in the starter map.
     """
     emit("onchain", f"get_network_metrics {symbol} window_days={window_days}")
     if window_days < 1:
         return _invalid("invalid_window")
-    provider = _try_get_provider()
-    if isinstance(provider, dict):
-        return provider
-    return _envelope(provider.get_network_metrics(symbol, window_days))
+    return _envelope(_get_provider().get_network_metrics(symbol, window_days))
 
 
 # ---------- DeFiLlama-backed tools (STORY-003b) ----------------------------

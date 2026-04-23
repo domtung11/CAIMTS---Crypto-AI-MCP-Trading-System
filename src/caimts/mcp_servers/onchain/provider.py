@@ -83,3 +83,55 @@ class NullOnChainProvider:
         self, symbol: str, window_days: int = 1
     ) -> OnChainResult:
         return self._miss()
+
+
+class CompositeOnChainProvider:
+    """Chains multiple providers; returns the first with a non-None value.
+
+    Given an ordered list of providers, each call walks the list and
+    returns the first `OnChainResult` whose `value` is not None. If every
+    provider returns None, the composite returns the LAST attempted
+    result so the caller still sees a reason code from an actual attempt
+    (instead of a synthesized generic miss).
+
+    Typical wiring:
+        CompositeOnChainProvider([CoinMetricsProvider(), BitqueryProvider()])
+    CoinMetrics is first because it's keyless and has no quota; Bitquery
+    is second because its monthly query budget is precious. Methods each
+    provider doesn't cover return `no_coverage` and fall through cleanly.
+
+    Raises ValueError at construction time if given an empty provider list.
+    """
+
+    name = "composite"
+
+    def __init__(self, providers: list[OnChainProvider]) -> None:
+        if not providers:
+            raise ValueError("CompositeOnChainProvider requires >=1 provider")
+        self._providers = list(providers)
+
+    def _try(self, method: str, *args: Any, **kwargs: Any) -> OnChainResult:
+        last: OnChainResult | None = None
+        for provider in self._providers:
+            last = getattr(provider, method)(*args, **kwargs)
+            if last.value is not None:
+                return last
+        assert last is not None  # provider list non-empty guarantees a result
+        return last
+
+    def get_exchange_flows(
+        self, symbol: str, window_days: int = 1
+    ) -> OnChainResult:
+        return self._try("get_exchange_flows", symbol, window_days)
+
+    def get_whale_activity(
+        self, symbol: str, threshold_usd: int = 100_000, window_days: int = 1
+    ) -> OnChainResult:
+        return self._try(
+            "get_whale_activity", symbol, threshold_usd, window_days
+        )
+
+    def get_network_metrics(
+        self, symbol: str, window_days: int = 1
+    ) -> OnChainResult:
+        return self._try("get_network_metrics", symbol, window_days)

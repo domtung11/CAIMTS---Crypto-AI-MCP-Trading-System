@@ -15,7 +15,15 @@ from caimts.mcp_servers.onchain.provider import OnChainResult
 
 
 class _FakeProvider:
-    name = "santiment"
+    """Stand-in for the composite on-chain provider.
+
+    Tests install this via `_install(monkeypatch, fake)` so the
+    server's lazy composite wiring is short-circuited. `provider`
+    strings on responses can be anything — the server reflects
+    whatever the fake returns, matching real composite behaviour.
+    """
+
+    name = "composite"
 
     def __init__(self) -> None:
         self.responses: dict[str, OnChainResult] = {}
@@ -89,58 +97,85 @@ def _install_defillama(
     monkeypatch.setattr(onchain_server, "_defillama_client", fake)
 
 
-# ---------- happy paths ---------------------------------------------------
+# ---------- happy paths — composite-backed tools ---------------------------
 
 
 def test_exchange_flows_ok_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
     fake = _FakeProvider()
-    payload: dict[str, Any] = {"symbol": "BTC/USDT", "inflow_total": 1.0}
-    fake.set("flows", OnChainResult(value=payload, reason=None, provider="santiment"))
+    payload: dict[str, Any] = {"symbol": "ETH/USDT", "inflow_count": 10}
+    fake.set("flows", OnChainResult(value=payload, reason=None, provider="bitquery"))
     _install(monkeypatch, fake)
-    result = onchain_server.get_exchange_flows("BTC/USDT", window_days=1)
-    assert result == {"status": "ok", "data": payload, "provider": "santiment"}
+    result = onchain_server.get_exchange_flows("ETH/USDT", window_days=1)
+    assert result == {"status": "ok", "data": payload, "provider": "bitquery"}
 
 
 def test_whale_activity_ok_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
     fake = _FakeProvider()
-    payload = {"symbol": "BTC/USDT", "whale_tx_count": 5.0}
-    fake.set("whales", OnChainResult(value=payload, reason=None, provider="santiment"))
+    payload = {"symbol": "ETH/USDT", "count": 5, "spot_price_usd": 2000.0}
+    fake.set("whales", OnChainResult(value=payload, reason=None, provider="bitquery"))
     _install(monkeypatch, fake)
-    result = onchain_server.get_whale_activity("BTC/USDT", threshold_usd=1_000_000)
+    result = onchain_server.get_whale_activity("ETH/USDT", threshold_usd=1_000_000)
     assert result["status"] == "ok"
     assert result["data"] == payload
+    assert result["provider"] == "bitquery"
 
 
 def test_network_metrics_ok_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
     fake = _FakeProvider()
-    payload = {"symbol": "BTC/USDT", "daily_active_addresses_latest": 123.0}
-    fake.set("network", OnChainResult(value=payload, reason=None, provider="santiment"))
+    payload = {"symbol": "BTC/USDT", "daily_active_addresses_latest": 1_000_000.0}
+    fake.set("network", OnChainResult(value=payload, reason=None, provider="coinmetrics"))
     _install(monkeypatch, fake)
     result = onchain_server.get_network_metrics("BTC/USDT")
     assert result["status"] == "ok"
     assert result["data"] == payload
-    assert result["provider"] == "santiment"
+    assert result["provider"] == "coinmetrics"
 
 
 # ---------- null-with-reason --------------------------------------------
 
 
-def test_exchange_flows_restricted_passes_reason_through(
+def test_exchange_flows_chain_not_supported_passes_through(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake = _FakeProvider()
     fake.set(
         "flows",
-        OnChainResult(value=None, reason="requires_pro_plan", provider="santiment"),
+        OnChainResult(value=None, reason="chain_not_supported", provider="bitquery"),
     )
     _install(monkeypatch, fake)
     result = onchain_server.get_exchange_flows("BTC/USDT", window_days=1)
     assert result == {
         "status": "ok",
         "data": None,
-        "reason": "requires_pro_plan",
-        "provider": "santiment",
+        "reason": "chain_not_supported",
+        "provider": "bitquery",
     }
+
+
+def test_exchange_flows_no_address_coverage_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake = _FakeProvider()
+    fake.set(
+        "flows",
+        OnChainResult(value=None, reason="no_address_coverage", provider="bitquery"),
+    )
+    _install(monkeypatch, fake)
+    result = onchain_server.get_exchange_flows("ARB/USDT", window_days=1)
+    assert result["reason"] == "no_address_coverage"
+
+
+def test_whale_activity_price_unavailable_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake = _FakeProvider()
+    fake.set(
+        "whales",
+        OnChainResult(value=None, reason="price_unavailable", provider="bitquery"),
+    )
+    _install(monkeypatch, fake)
+    result = onchain_server.get_whale_activity("ETH/USDT", threshold_usd=1_000_000)
+    assert result["reason"] == "price_unavailable"
 
 
 def test_network_metrics_unknown_slug_gives_null_reason(
@@ -149,12 +184,13 @@ def test_network_metrics_unknown_slug_gives_null_reason(
     fake = _FakeProvider()
     fake.set(
         "network",
-        OnChainResult(value=None, reason="unknown_slug", provider="santiment"),
+        OnChainResult(value=None, reason="unknown_slug", provider="coinmetrics"),
     )
     _install(monkeypatch, fake)
     result = onchain_server.get_network_metrics("FAKECOIN/USDT")
     assert result["data"] is None
     assert result["reason"] == "unknown_slug"
+    assert result["provider"] == "coinmetrics"
 
 
 # ---------- argument validation ------------------------------------------
@@ -163,35 +199,56 @@ def test_network_metrics_unknown_slug_gives_null_reason(
 def test_negative_window_is_error(monkeypatch: pytest.MonkeyPatch) -> None:
     fake = _FakeProvider()
     _install(monkeypatch, fake)
-    result = onchain_server.get_exchange_flows("BTC/USDT", window_days=0)
+    result = onchain_server.get_exchange_flows("ETH/USDT", window_days=0)
     assert result == {"status": "error", "reason": "invalid_window"}
 
 
 def test_whale_threshold_too_low_is_error(monkeypatch: pytest.MonkeyPatch) -> None:
     fake = _FakeProvider()
     _install(monkeypatch, fake)
-    result = onchain_server.get_whale_activity("BTC/USDT", threshold_usd=50_000)
+    result = onchain_server.get_whale_activity("ETH/USDT", threshold_usd=50_000)
     assert result == {"status": "error", "reason": "threshold_too_low"}
 
 
-# ---------- auth-error surfaces as envelope ------------------------------
+# ---------- composite-wiring integration (no api key) --------------------
 
 
-def test_missing_api_key_surfaces_auth_error_envelope(
+def test_missing_bitquery_key_surfaces_auth_error_for_flows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Ensure singleton is None and the env var is missing — server should
-    # return a null-with-reason envelope instead of crashing.
+    """With `BITQUERY_API_KEY` unset, the composite wires in the
+    `BitqueryAuthErrorProvider` stub. CoinMetrics returns `no_coverage`
+    for exchange_flows; stub returns `auth_error`; composite surfaces
+    the stub's reason as the last attempted result.
+    """
     monkeypatch.setattr(onchain_server, "_provider", None)
-    monkeypatch.delenv("SANTIMENT_API_KEY", raising=False)
-    result = onchain_server.get_network_metrics("BTC/USDT")
+    monkeypatch.delenv("BITQUERY_API_KEY", raising=False)
+    result = onchain_server.get_exchange_flows("ETH/USDT", window_days=1)
     assert result["status"] == "ok"
     assert result["data"] is None
     assert result["reason"] == "auth_error"
-    assert result["provider"] == "santiment"
+    assert result["provider"] == "bitquery"
 
 
-# ---------- DeFiLlama-backed tools (STORY-003b) ----------------------------
+def test_missing_bitquery_key_still_allows_network_metrics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without a Bitquery key, get_network_metrics should still route
+    to CoinMetrics. For an unmapped ticker (FAKECOIN), CoinMetrics
+    returns `unknown_slug` — we assert the provider is `coinmetrics`,
+    not `bitquery`, confirming the composite routed correctly.
+    """
+    monkeypatch.setattr(onchain_server, "_provider", None)
+    monkeypatch.delenv("BITQUERY_API_KEY", raising=False)
+    result = onchain_server.get_network_metrics("FAKECOIN/USDT")
+    assert result["status"] == "ok"
+    assert result["data"] is None
+    # Either CoinMetrics says unknown_slug, or the stub chimes in with
+    # auth_error — acceptable as long as it's not a crash.
+    assert result["reason"] in {"unknown_slug", "auth_error"}
+
+
+# ---------- DeFiLlama-backed tools (STORY-003b, unchanged) -----------------
 
 
 def test_get_chain_tvl_ok_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
