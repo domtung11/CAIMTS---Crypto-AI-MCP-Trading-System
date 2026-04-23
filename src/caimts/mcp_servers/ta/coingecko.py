@@ -133,5 +133,41 @@ class CoinGeckoClient:
         self._cache.set(cache_key, result)
         return result
 
+    def list_top_n_by_market_cap(self, n: int) -> list[str] | None:
+        """Return the top-N base symbols (uppercased) ordered by market cap.
+
+        Returns `None` on rate-limit or HTTP error — callers are expected
+        to fall back to a cached value. Used by the watchlist loader
+        (STORY-006) to resolve a `top: N` preset.
+        """
+        if n <= 0 or n > 250:
+            raise ValueError(f"n must be in 1..250 (got {n})")
+
+        if not self._bucket.acquire():
+            return None
+
+        try:
+            resp = self._client.get(
+                "/coins/markets",
+                params={
+                    "vs_currency": "usd",
+                    "order": "market_cap_desc",
+                    "per_page": n,
+                    "page": 1,
+                    "sparkline": "false",
+                },
+            )
+            resp.raise_for_status()
+        except httpx.HTTPError as exc:  # pragma: no cover - exercised via mocked error tests
+            logger.warning("coingecko /coins/markets (top-N) failed: %s", type(exc).__name__)
+            return None
+
+        symbols: list[str] = []
+        for entry in resp.json():
+            sym = str(entry.get("symbol", "")).strip().upper()
+            if sym:
+                symbols.append(sym)
+        return symbols
+
     def close(self) -> None:
         self._client.close()

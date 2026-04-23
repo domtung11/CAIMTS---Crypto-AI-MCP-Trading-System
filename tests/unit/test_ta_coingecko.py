@@ -108,3 +108,61 @@ def test_rate_limit_on_markets_endpoint_returns_reason() -> None:
     result = client.get_market_cap("BTC")
     assert result.value is None
     assert result.reason == "rate_limited"
+
+
+@respx.mock
+def test_list_top_n_returns_uppercased_symbols_in_order() -> None:
+    respx.get(f"{_BASE}/coins/markets").respond(
+        200,
+        json=[
+            {"id": "bitcoin", "symbol": "btc", "market_cap": 1_000},
+            {"id": "ethereum", "symbol": "eth", "market_cap": 500},
+            {"id": "solana", "symbol": "sol", "market_cap": 200},
+        ],
+    )
+    client = _make_client()
+    result = client.list_top_n_by_market_cap(3)
+    assert result == ["BTC", "ETH", "SOL"]
+
+
+@respx.mock
+def test_list_top_n_skips_entries_without_symbol() -> None:
+    respx.get(f"{_BASE}/coins/markets").respond(
+        200,
+        json=[
+            {"id": "bitcoin", "symbol": "btc"},
+            {"id": "orphan", "symbol": ""},
+            {"id": "ethereum", "symbol": "eth"},
+        ],
+    )
+    client = _make_client()
+    result = client.list_top_n_by_market_cap(3)
+    assert result == ["BTC", "ETH"]
+
+
+def test_list_top_n_rejects_out_of_range() -> None:
+    client = _make_client()
+    with pytest.raises(ValueError):
+        client.list_top_n_by_market_cap(0)
+    with pytest.raises(ValueError):
+        client.list_top_n_by_market_cap(251)
+
+
+@respx.mock
+def test_list_top_n_returns_none_when_rate_limited() -> None:
+    drained = TokenBucket(capacity=1, refill_rate=1, refill_interval_seconds=60)
+    assert drained.acquire()
+    route = respx.get(f"{_BASE}/coins/markets")
+
+    client = _make_client(bucket=drained)
+    result = client.list_top_n_by_market_cap(10)
+    assert result is None
+    assert not route.called
+
+
+@respx.mock
+def test_list_top_n_returns_none_on_http_error() -> None:
+    respx.get(f"{_BASE}/coins/markets").respond(503)
+    client = _make_client()
+    result = client.list_top_n_by_market_cap(5)
+    assert result is None

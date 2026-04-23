@@ -1,8 +1,37 @@
 # CAIMTS watchlist — assets CAIMTS will scan.
-# STORY-001: simple explicit list. STORY-006 extends this with
-# top-N presets, include/exclude filters, and validation.
+#
+# Two supported forms:
+#
+# (1) Explicit list (STORY-001):
+#       symbols:
+#         - BTC/USDT
+#         - ETH/USDT
+#
+# (2) Top-N preset with optional filters (STORY-006):
+#       top: 30                 # top 30 by market cap (1..250) via CoinGecko
+#       include:                # force-add these pairs
+#         - DOGE/USDT
+#       exclude:                # remove these from the resolved list
+#         - USDT/USDT
+#
+# Top-N results are filtered to Binance active spot /USDT markets and
+# cached to .cache/watchlist-top-n.json for 24h so a CoinGecko outage
+# mid-scan doesn't block a run.
+#
+# `symbols` and `top` are mutually exclusive. `include` / `exclude` are
+# only valid alongside `top`.
+#
+# Pick ONE of the two forms below.
+
 version: "1.0"
 symbols:
   - BTC/USDT
   - ETH/USDT
   - SOL/USDT
+
+# Example top-N form (uncomment to use instead):
+# top: 30
+# include:
+#   - DOGE/USDT
+# exclude:
+#   - USDT/USDT

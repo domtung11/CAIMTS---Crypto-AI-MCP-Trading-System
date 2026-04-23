@@ -2,6 +2,9 @@
 .env
 .venv/
 
+# Runtime caches (STORY-006 watchlist top-N cache, etc.)
+.cache/
+
 # Python
 __pycache__/
 *.pyc

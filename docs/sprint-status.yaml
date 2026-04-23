@@ -3,11 +3,11 @@
 # Project: CAIMTS - Crypto AI MCP Trading System
 
 project_name: "CAIMTS - Crypto AI MCP Trading System"
-sprint_number: 1
-sprint_goal: "Project foundation + first MCP server (TA) working end-to-end"
+sprint_number: 2
+sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-23T17:00:00+07:00"
+last_updated: "2026-04-23T18:00:00+07:00"
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -53,9 +53,11 @@ epics:
         sprint: 3
       - id: "STORY-006"
         name: "Watchlist Configuration"
-        status: "not-started"
+        status: "done"
         estimate: 2
         sprint: 2
+        completion_date: "2026-04-23"
+        actual_points: 2
 
   - id: "EPIC-002"
     name: "Signal Engine (Dual-Mode)"
@@ -266,8 +268,8 @@ metrics:
   total_epics: 5
   total_stories: 22
   total_points: 84
-  stories_completed: 3
+  stories_completed: 4
   stories_in_progress: 0
-  stories_not_started: 19
-  points_completed: 10
-  points_remaining: 74
+  stories_not_started: 18
+  points_completed: 12
+  points_remaining: 72
