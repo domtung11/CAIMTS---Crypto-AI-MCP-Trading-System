@@ -1,0 +1,156 @@
+{
+  "$defs": {
+    "AssetSnapshot": {
+      "additionalProperties": false,
+      "description": "Per-asset payload inside a Snapshot.\n\n`ta` populated in both modes (RSI + trend only in quick).\n`onchain`/`derivatives`/`news_sentiment` are null in quick mode or when\ndata is unavailable for the asset.",
+      "properties": {
+        "derivatives": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derivatives"
+        },
+        "news_sentiment": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "News Sentiment"
+        },
+        "onchain": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Onchain"
+        },
+        "ta": {
+          "additionalProperties": true,
+          "title": "Ta",
+          "type": "object"
+        }
+      },
+      "title": "AssetSnapshot",
+      "type": "object"
+    },
+    "SnapshotMode": {
+      "enum": [
+        "quick",
+        "deep"
+      ],
+      "title": "SnapshotMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Full market state captured at a single scan.",
+  "properties": {
+    "candidates": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "duration_seconds": {
+      "title": "Duration Seconds",
+      "type": "number"
+    },
+    "market_pulse_summary": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Market Pulse Summary"
+    },
+    "mode": {
+      "$ref": "#/$defs/SnapshotMode"
+    },
+    "per_asset": {
+      "additionalProperties": {
+        "$ref": "#/$defs/AssetSnapshot"
+      },
+      "title": "Per Asset",
+      "type": "object"
+    },
+    "prescreen_scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Prescreen Scores",
+      "type": "object"
+    },
+    "run_metadata": {
+      "additionalProperties": true,
+      "title": "Run Metadata",
+      "type": "object"
+    },
+    "scan_id": {
+      "title": "Scan Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "signals_generated": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Signals Generated",
+      "type": "array"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "watchlist": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Watchlist",
+      "type": "array"
+    },
+    "watchlist_version": {
+      "title": "Watchlist Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scan_id",
+    "mode",
+    "timestamp",
+    "duration_seconds",
+    "watchlist",
+    "watchlist_version",
+    "prescreen_scores"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}

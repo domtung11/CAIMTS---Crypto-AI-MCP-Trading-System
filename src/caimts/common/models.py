@@ -1,7 +1,7 @@
-"""Pydantic v2 schemas for Signal, Snapshot, and AssetSnapshot.
+"""Pydantic v2 schemas for Signal, Snapshot, AssetSnapshot, SignalOutcome, GateStatus.
 
-Initial models per STORY-001. STORY-007 adds SignalOutcome, GateStatus,
-JSON Schema emission, and round-trip serialization tests.
+Initial models per STORY-001. STORY-007 froze the schema at v1.0, added
+SignalOutcome + GateStatus, and emits JSON Schema files under docs/schemas/.
 
 Field definitions match architecture-caimts-2026-04-22.md lines 497-553.
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -112,3 +113,39 @@ class Snapshot(BaseModel):
     signals_generated: list[str] = Field(default_factory=list)
     run_metadata: dict[str, object] = Field(default_factory=dict)
     market_pulse_summary: str | None = None
+
+
+class SignalOutcome(BaseModel):
+    """Typed decision record for the close-signal flow (consumed by STORY-015).
+
+    Not a replacement for the `outcome_*` fields on `Signal` — those remain the
+    persisted state on-disk. `SignalOutcome` is the input shape the close-signal
+    skill validates before mutating the journal.
+    """
+
+    model_config = ConfigDict(extra="forbid", use_enum_values=True)
+
+    signal_id: str
+    outcome: SignalOutcomeType
+    pnl_pct: float
+    notes: str | None = None
+    closed_at: datetime
+
+
+class GateStatus(BaseModel):
+    """Forward-test tiered-gate status (produced by STORY-020).
+
+    Tiers follow the product-brief ramp:
+        pilot-quarter → pilot-full (after 55% over 40 trades)
+                     → graduated   (after 55% over 100 trades).
+    `next_threshold` is None once the graduated tier is reached.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    tier: Literal["pilot-quarter", "pilot-full", "graduated"]
+    window_trades: int
+    window_wins: int
+    win_rate: float = Field(ge=0.0, le=1.0)
+    meets_threshold: bool
+    next_threshold: dict[str, int | float] | None = None
