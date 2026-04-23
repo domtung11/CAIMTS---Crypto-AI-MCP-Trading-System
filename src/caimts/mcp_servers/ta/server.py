@@ -23,6 +23,7 @@ from typing import Any
 import pandas as pd
 from mcp.server.fastmcp import FastMCP
 
+import caimts.common.env  # noqa: F401 — side effect: load .env into os.environ
 from caimts.common.progress import emit
 from caimts.mcp_servers.ta import indicators as indicator_lib
 from caimts.mcp_servers.ta.client import (

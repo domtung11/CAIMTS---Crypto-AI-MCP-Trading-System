@@ -39,6 +39,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+import caimts.common.env  # noqa: F401 — side effect: load .env into os.environ
 from caimts.common.progress import emit
 from caimts.mcp_servers.onchain.alchemy import build_alchemy_or_stub
 from caimts.mcp_servers.onchain.coinmetrics import CoinMetricsProvider
@@ -122,7 +123,7 @@ def _pct_change(start: float | None, end: float | None) -> float | None:
     return (end - start) / start * 100
 
 
-# ---------- Composite-backed tools (CoinMetrics + Bitquery, STORY-003c) ----
+# ---------- Composite-backed tools (CoinMetrics + Alchemy, STORY-003c/d) ---
 
 
 @mcp.tool()

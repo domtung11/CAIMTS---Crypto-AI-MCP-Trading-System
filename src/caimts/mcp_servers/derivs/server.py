@@ -24,6 +24,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+import caimts.common.env  # noqa: F401 — side effect: load .env into os.environ
 from caimts.common.progress import emit
 from caimts.mcp_servers.derivs.client import (
     BadSymbolError,
