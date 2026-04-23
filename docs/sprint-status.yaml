@@ -7,7 +7,7 @@ sprint_number: 2
 sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-23T18:00:00+07:00"
+last_updated: "2026-04-23T19:00:00+07:00"
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -43,9 +43,12 @@ epics:
         sprint: 2
       - id: "STORY-004"
         name: "Derivatives MCP Server"
-        status: "not-started"
+        status: "done"
         estimate: 3
         sprint: 2
+        completion_date: "2026-04-23"
+        actual_points: 3
+        notes: "Liquidations tool ships as null-with-reason (Binance historical liquidations require auth)."
       - id: "STORY-005"
         name: "News & Sentiment MCP Server"
         status: "not-started"
@@ -268,8 +271,8 @@ metrics:
   total_epics: 5
   total_stories: 22
   total_points: 84
-  stories_completed: 4
+  stories_completed: 5
   stories_in_progress: 0
-  stories_not_started: 18
-  points_completed: 12
-  points_remaining: 72
+  stories_not_started: 17
+  points_completed: 15
+  points_remaining: 69

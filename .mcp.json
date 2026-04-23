@@ -3,6 +3,10 @@
     "ta": {
       "command": "uv",
       "args": ["run", "python", "-m", "caimts.mcp_servers.ta.server"]
+    },
+    "derivs": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "caimts.mcp_servers.derivs.server"]
     }
   }
 }
