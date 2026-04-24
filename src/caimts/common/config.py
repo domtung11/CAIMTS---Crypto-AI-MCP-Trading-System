@@ -4,6 +4,8 @@ STORY-001: minimal watchlist loader returning symbols + version hash.
 STORY-006: adds `top: N` preset, `include`/`exclude` filters, CoinGecko
 top-N resolution with a 24h disk cache fallback, and a Binance spot-market
 filter so the resolved list only contains tradable pairs.
+STORY-008: adds `AnalystConfig` + `load_analyst_config()` for pre-screen
+ranking weights, thresholds, and timeframes.
 """
 
 from __future__ import annotations
@@ -23,7 +25,13 @@ from caimts.mcp_servers.ta.coingecko import CoinGeckoClient
 logger = logging.getLogger(__name__)
 
 DEFAULT_WATCHLIST_PATH = Path("config/watchlist.yaml")
+DEFAULT_ANALYST_PATH = Path("config/analyst.yaml")
 DEFAULT_QUOTE = "USDT"
+
+# Supported RSI timeframes mirror ta.client.SUPPORTED_TIMEFRAMES — the TA
+# MCP server is the one upstream that can actually fetch candles at these.
+_SUPPORTED_RSI_TIMEFRAMES: frozenset[str] = frozenset({"4h", "1d", "1w"})
+_WEIGHT_SUM_TOLERANCE = 0.01
 
 
 class WatchlistFile(BaseModel):
@@ -214,3 +222,104 @@ def load_watchlist(
         raise ValueError(f"watchlist at {p} resolved to an empty symbol list")
 
     return WatchlistConfig(symbols=resolved, version=_hash_symbols(resolved))
+
+
+# --- analyst-side config (STORY-008) ----------------------------------------
+
+
+class PrescreenWeightsConfig(BaseModel):
+    """Component weights for the pre-screen composite score."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    momentum: float = Field(ge=0.0, le=1.0)
+    volume_spike: float = Field(ge=0.0, le=1.0)
+    funding_anomaly: float = Field(ge=0.0, le=1.0)
+    pct_change_24h: float = Field(ge=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def _check_sum(self) -> PrescreenWeightsConfig:
+        total = (
+            self.momentum
+            + self.volume_spike
+            + self.funding_anomaly
+            + self.pct_change_24h
+        )
+        if abs(total - 1.0) > _WEIGHT_SUM_TOLERANCE:
+            raise ValueError(
+                f"prescreen weights must sum to 1.0 (± {_WEIGHT_SUM_TOLERANCE}); got {total:.4f}"
+            )
+        return self
+
+
+class PrescreenThresholdsConfig(BaseModel):
+    """Saturation caps for per-component normalization."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    volume_spike_cap: float = Field(gt=1.0)
+    funding_zscore_cap: float = Field(gt=0.0)
+    pct_change_24h_cap: float = Field(gt=0.0)
+
+
+class PrescreenTimeframesConfig(BaseModel):
+    """Timeframes and window sizes used by the pre-screen fetcher."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    momentum_rsi: list[str]
+    volume_history_days: int = Field(ge=20)
+    funding_history_samples: int = Field(ge=2)
+
+    @model_validator(mode="after")
+    def _check_momentum_timeframes(self) -> PrescreenTimeframesConfig:
+        if not self.momentum_rsi:
+            raise ValueError("prescreen.timeframes.momentum_rsi cannot be empty")
+        unsupported = [tf for tf in self.momentum_rsi if tf not in _SUPPORTED_RSI_TIMEFRAMES]
+        if unsupported:
+            raise ValueError(
+                f"prescreen.timeframes.momentum_rsi contains unsupported timeframes "
+                f"{unsupported}; supported set is {sorted(_SUPPORTED_RSI_TIMEFRAMES)}"
+            )
+        return self
+
+
+class PrescreenConfig(BaseModel):
+    """Pre-screen ranking configuration."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    top_n: int = Field(gt=0)
+    weights: PrescreenWeightsConfig
+    thresholds: PrescreenThresholdsConfig
+    timeframes: PrescreenTimeframesConfig
+
+
+class AnalystConfig(BaseModel):
+    """Top-level analyst-side configuration (`config/analyst.yaml`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    version: str | None = None
+    prescreen: PrescreenConfig
+
+
+def load_analyst_config(path: Path | str = DEFAULT_ANALYST_PATH) -> AnalystConfig:
+    """Load and validate `config/analyst.yaml`.
+
+    Raises:
+        FileNotFoundError: if the file is missing (includes the resolved path).
+        ValueError: if the YAML root is not a mapping.
+        pydantic.ValidationError: for shape / value errors (missing keys,
+            unknown keys, weight sum ≠ 1.0, unsupported RSI timeframe, etc.).
+    """
+    p = Path(path)
+    if not p.exists():
+        raise FileNotFoundError(f"analyst config not found at {p.resolve()}")
+    with p.open(encoding="utf-8") as f:
+        raw: Any = yaml.safe_load(f)
+
+    if not isinstance(raw, dict):
+        raise ValueError(f"analyst config file {p} must be a YAML mapping")
+
+    return AnalystConfig.model_validate(raw)

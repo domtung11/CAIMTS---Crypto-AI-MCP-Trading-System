@@ -1,0 +1,34 @@
+# CAIMTS analyst-side configuration — how to rank, not what to scan.
+# Watchlist (what to scan) lives in config/watchlist.yaml.
+#
+# STORY-008 scope: pre-screen ranking only. Further analyst-side knobs
+# (token-budget caps, snapshot retention, etc.) will land here in later
+# stories without breaking this contract.
+
+version: "1.0"
+
+prescreen:
+  # Top-N candidates forwarded to deep-mode LLM analysis.
+  # Callers may override per-call (e.g., cheap-mode passes len(watchlist)
+  # for a full ranked briefing).
+  top_n: 12
+
+  # Composite score = sum(weight_i * component_i). Must sum to 1.0 (± 0.01)
+  # so that the composite stays bounded in [0.0, 1.0].
+  weights:
+    momentum: 0.30          # RSI distance-from-50 averaged across timeframes
+    volume_spike: 0.25      # today vs 30d mean daily volume
+    funding_anomaly: 0.20   # z-score of latest funding vs 30d history
+    pct_change_24h: 0.25    # |24h %| from ticker
+
+  # Saturation caps — where each raw signal reaches component = 1.0.
+  thresholds:
+    volume_spike_cap: 3.0      # 3x 30d mean = full credit
+    funding_zscore_cap: 3.0    # 3 sigma = full credit
+    pct_change_24h_cap: 10.0   # ±10% intraday = full credit
+
+  # Timeframes and window sizes.
+  timeframes:
+    momentum_rsi: ["4h", "1d"]     # RSI timeframes; must all be in {"4h","1d","1w"}
+    volume_history_days: 30        # how many daily candles for volume baseline
+    funding_history_samples: 30    # how many 8h-spaced funding samples for z-score

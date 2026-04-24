@@ -7,7 +7,7 @@ sprint_number: 2
 sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-24T17:00:00+07:00"
+last_updated: "2026-04-24T23:00:00+07:00"
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -108,9 +108,13 @@ epics:
         actual_points: 2
       - id: "STORY-008"
         name: "Pre-screen Ranking Logic"
-        status: "not-started"
+        status: "done"
         estimate: 3
         sprint: 3
+        story_doc: "docs/stories/STORY-008.md"
+        completion_date: "2026-04-24"
+        actual_points: 3
+        notes: "Shipped ahead of Sprint 3 schedule. `caimts.mcp_servers.analyst.prescreen.rank()` scores every watchlist member on 4 components (RSI distance-from-50 across 4h+1d, 1d-volume spike vs 30d mean, funding z-score vs 30d history, |pct_change_24h|) into a composite in [0.0, 1.0], then returns the top-N as a ranked candidate list. `PrescreenFetcher` Protocol + `DefaultPrescreenFetcher` wraps existing `BinanceClient` + `BinanceFuturesClient` with zero new HTTP code. `config/analyst.yaml` + `AnalystConfig` loader added to `caimts.common.config` — first analyst-side config file. 78 new unit tests (bullish/bearish/neutral fixture watchlists + per-component unit tests + full error matrix); 490 total pass; 85% coverage on the analyst module; ruff + mypy strict clean."
       - id: "STORY-009"
         name: "Analyst MCP Server"
         status: "not-started"
@@ -303,8 +307,8 @@ metrics:
   total_epics: 5
   total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 10
+  stories_completed: 11
   stories_in_progress: 0
-  stories_not_started: 15
-  points_completed: 39
-  points_remaining: 48
+  stories_not_started: 14
+  points_completed: 42
+  points_remaining: 45
