@@ -12,6 +12,8 @@ dependencies = [
     "pandas-ta>=0.3",
     "httpx>=0.27",
     "python-dotenv>=1,<2",
+    "feedparser>=6.0,<7",
+    "vaderSentiment>=3.3,<4",
 ]
 
 [dependency-groups]
@@ -54,5 +56,14 @@ strict = true
 files = ["src/caimts"]
 
 [[tool.mypy.overrides]]
-module = ["ccxt", "ccxt.*", "pandas_ta", "pandas_ta.*"]
+module = [
+    "ccxt",
+    "ccxt.*",
+    "pandas_ta",
+    "pandas_ta.*",
+    "feedparser",
+    "feedparser.*",
+    "vaderSentiment",
+    "vaderSentiment.*",
+]
 ignore_missing_imports = true

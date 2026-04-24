@@ -1,0 +1,104 @@
+# CAIMTS news & sentiment config (STORY-005).
+#
+# Three sections:
+#   rss_feeds       → editorial news sources polled by `get_recent_news`
+#   subreddits      → polled by `get_social_sentiment` + `get_trending_topics`
+#   asset_keywords  → word-boundary keyword filter per asset ticker; used to
+#                     match both RSS items and Reddit posts to a symbol
+#
+# Tickers are the base symbol (e.g. BTC, not BTC/USDT). The server strips
+# "/USDT" or any other quote before keyword lookup.
+#
+# If a watchlisted asset is missing from `asset_keywords`, the news and
+# sentiment tools return a null-with-reason envelope (`no_keywords`) rather
+# than silently empty results — so the omission is visible in the analyst's
+# data-gap list, not hidden.
+
+rss_feeds:
+  - name: coindesk
+    url: https://www.coindesk.com/arc/outboundfeeds/rss/
+  - name: cointelegraph
+    url: https://cointelegraph.com/rss
+  - name: theblock
+    url: https://www.theblock.co/rss.xml
+  - name: decrypt
+    url: https://decrypt.co/feed
+  - name: bitcoinmagazine
+    url: https://bitcoinmagazine.com/.rss/full/
+
+subreddits:
+  - cryptocurrency
+  - bitcoin
+  - cryptomarkets
+
+# Window for `get_trending_topics` sidecar aggregations.
+trending_topic_window_hours: 24
+
+# Per-asset keyword lists. Word-boundary matched, case-insensitive.
+# Keep keywords short and distinctive to avoid false positives.
+asset_keywords:
+  BTC:
+    - bitcoin
+    - btc
+  ETH:
+    - ethereum
+    - eth
+    - ether
+  SOL:
+    - solana
+    - sol
+  BNB:
+    - bnb
+    - binance coin
+  XRP:
+    - ripple
+    - xrp
+  ADA:
+    - cardano
+    - ada
+  DOGE:
+    - dogecoin
+    - doge
+  AVAX:
+    - avalanche
+    - avax
+  LINK:
+    - chainlink
+    - link
+  MATIC:
+    - polygon
+    - matic
+  POL:
+    - polygon
+    - pol
+  LTC:
+    - litecoin
+    - ltc
+  DOT:
+    - polkadot
+    - dot
+  SHIB:
+    - shiba inu
+    - shib
+  TRX:
+    - tron
+    - trx
+  UNI:
+    - uniswap
+    - uni
+  ATOM:
+    - cosmos
+    - atom
+  NEAR:
+    - near protocol
+    - near
+  APT:
+    - aptos
+    - apt
+  ARB:
+    - arbitrum
+    - arb
+  OP:
+    - optimism
+  SUI:
+    - sui

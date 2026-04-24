@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample CoinDesk Feed</title>
+    <link>https://example.com/coindesk</link>
+    <description>Test fixture for STORY-005 news MCP server.</description>
+    <item>
+      <title>Bitcoin surges past $75k on ETF inflows</title>
+      <link>https://example.com/news/btc-etf-inflows</link>
+      <description>&lt;p&gt;BTC briefly topped $75,000 as spot-ETF flows hit a fresh quarterly high.&lt;/p&gt;&lt;p&gt;Analysts note concentrated buying.&lt;/p&gt;</description>
+      <pubDate>Fri, 24 Apr 2026 08:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Ethereum breakout targets $4,200 as gas fees fall</title>
+      <link>https://example.com/news/eth-breakout</link>
+      <description>&lt;p&gt;ETH reclaimed its 200-day moving average amid a drop in gas fees.&lt;/p&gt;</description>
+      <pubDate>Fri, 24 Apr 2026 06:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Method errors in deploy pipeline</title>
+      <link>https://example.com/news/method-error</link>
+      <description>&lt;p&gt;Engineering team reports an unrelated method call failure in their CI.&lt;/p&gt;</description>
+      <pubDate>Fri, 24 Apr 2026 05:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Archived BTC news from 2025</title>
+      <link>https://example.com/news/old-btc</link>
+      <description>&lt;p&gt;Old article from before the window.&lt;/p&gt;</description>
+      <pubDate>Fri, 03 Jan 2025 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,65 @@
+{
+  "kind": "Listing",
+  "data": {
+    "children": [
+      {
+        "kind": "t3",
+        "data": {
+          "title": "Bitcoin breaking out! WAGMI lfg",
+          "selftext": "BTC just cleared 72k resistance. Bullish structure confirmed.",
+          "permalink": "/r/cryptocurrency/comments/abc123/bitcoin_breaking_out/",
+          "score": 245,
+          "num_comments": 87,
+          "created_utc": 1745481600,
+          "author": "some_user"
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "title": "ETH rugpull on a dapp?",
+          "selftext": "Random ethereum ecosystem concern. Be careful — looks like a rug.",
+          "permalink": "/r/cryptocurrency/comments/def456/eth_rug_concern/",
+          "score": 42,
+          "num_comments": 23,
+          "created_utc": 1745478000,
+          "author": "another_user"
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "title": "Solana ecosystem roundup",
+          "selftext": "Weekly SOL recap — several new DEXs launching.",
+          "permalink": "/r/cryptocurrency/comments/ghi789/sol_roundup/",
+          "score": 120,
+          "num_comments": 45,
+          "created_utc": 1745474400,
+          "author": "third_user"
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "title": "",
+          "selftext": "Empty-title post that should be filtered out.",
+          "permalink": "/r/cryptocurrency/comments/jkl012/empty/",
+          "score": 0,
+          "num_comments": 0,
+          "created_utc": 1745470800
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "title": "Score-zero spam post about BTC",
+          "selftext": "Should be filtered by min_post_score.",
+          "permalink": "/r/cryptocurrency/comments/mno345/spam/",
+          "score": 0,
+          "num_comments": 1,
+          "created_utc": 1745470000
+        }
+      }
+    ]
+  }
+}

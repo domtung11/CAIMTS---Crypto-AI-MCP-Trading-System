@@ -7,7 +7,7 @@ sprint_number: 2
 sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-23T21:00:00+07:00"
+last_updated: "2026-04-24T17:00:00+07:00"
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -54,9 +54,13 @@ epics:
         notes: "Liquidations tool ships as null-with-reason (Binance historical liquidations require auth)."
       - id: "STORY-005"
         name: "News & Sentiment MCP Server"
-        status: "not-started"
+        status: "done"
         estimate: 5
         sprint: 3
+        story_doc: "docs/stories/STORY-005.md"
+        completion_date: "2026-04-24"
+        actual_points: 5
+        notes: "Shipped ahead of Sprint 3 schedule. RSS (5 feeds: CoinDesk, Cointelegraph, The Block, Decrypt, Bitcoin Magazine) + Reddit OAuth2 (r/cryptocurrency, r/bitcoin, r/cryptomarkets, `/hot` sampling) + Fear & Greed (alternative.me). VADER scorer with crypto-slang booster (rekt, moon, rug, wagmi, ...), word-boundary KeywordMatcher, build_reddit_or_stub null-with-reason pattern, content-hash dedup, ETag-driven RSS caching, 60/min Reddit TokenBucket, token refresh at expiry-minus-60s. NewsProvider Protocol + CompositeNewsProvider preserve paid-provider swap-in path. 85% coverage on news package; 124 new unit tests + 4 @pytest.mark.network integration tests; 412 total unit tests pass; strict mypy + ruff clean."
       - id: "STORY-003b"
         name: "DeFiLlama On-Chain Provider (Sprint 2.5)"
         status: "done"
@@ -299,8 +303,8 @@ metrics:
   total_epics: 5
   total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 9
+  stories_completed: 10
   stories_in_progress: 0
-  stories_not_started: 16
-  points_completed: 34
-  points_remaining: 53
+  stories_not_started: 15
+  points_completed: 39
+  points_remaining: 48

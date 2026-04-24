@@ -11,6 +11,10 @@
     "onchain": {
       "command": "uv",
       "args": ["run", "python", "-m", "caimts.mcp_servers.onchain.server"]
+    },
+    "news": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "caimts.mcp_servers.news.server"]
     }
   }
 }
