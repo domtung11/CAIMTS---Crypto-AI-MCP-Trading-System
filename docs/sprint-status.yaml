@@ -7,7 +7,7 @@ sprint_number: 2
 sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-24T23:00:00+07:00"
+last_updated: "2026-04-25T12:30:00+07:00"  # STORY-012 done (dev-story workflow)
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -137,9 +137,13 @@ epics:
         sprint: 7
       - id: "STORY-012"
         name: "Progress Logging Helper"
-        status: "not-started"
+        status: "done"
         estimate: 2
         sprint: 3
+        story_doc: "docs/stories/STORY-012.md"
+        completion_date: "2026-04-25"
+        actual_points: 2
+        notes: "Formalization-only over the existing 7-line progress.py from STORY-001 — zero behavior change. Module docstring now documents the phase-naming convention (MCP servers use `<server-name>`, skill orchestration uses `<skill-id>/<n>-of-<total>` for stepped progress or `<skill-id>:<phase>` for unstepped markers). 14 new format-pinning unit tests via pytest `capfd` cover stderr-only targeting, flush semantics, empty/unicode/newlines/special-chars edge cases. 100% coverage on `caimts.common.progress`. 504 total unit tests pass (was 490). `__all__` deliberately omitted — no other `caimts.common` module sets it, and the story doc made `__all__` conditional on matching existing style. The sprint-plan AC saying `prints to stdout` is documented as superseded by STORY-001's correct `stderr` decision (stdio MCP transport reserves stdout for JSON-RPC). All 5 existing `emit()` callers (ta/derivs/onchain/news/news-rss) untouched."
 
   - id: "EPIC-003"
     name: "Persistence Layer"
@@ -307,8 +311,8 @@ metrics:
   total_epics: 5
   total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 11
+  stories_completed: 12
   stories_in_progress: 0
-  stories_not_started: 14
-  points_completed: 42
-  points_remaining: 45
+  stories_not_started: 13
+  points_completed: 44
+  points_remaining: 43
