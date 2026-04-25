@@ -7,7 +7,7 @@ sprint_number: 2
 sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-25T17:30:00+07:00"  # STORY-013 done (dev-story workflow) — shipped ahead of Sprint 4
+last_updated: "2026-04-25T22:00:00+07:00"  # STORY-014 implemented (dev-story workflow)
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -120,6 +120,7 @@ epics:
         status: "not-started"
         estimate: 5
         sprint: 4
+        story_doc: "docs/stories/STORY-009.md"
       - id: "STORY-010"
         name: "Cheap-Mode Skill (/caimts-quick)"
         status: "not-started"
@@ -161,9 +162,13 @@ epics:
         notes: "Shipped ahead of Sprint 4. `caimts.journal.writer.append_signal` / `update_outcome` (+ `SignalNotFoundError`) and `caimts.journal.reader.iter_signals` / `find_by_id` / `window` (+ `JournalCorruptedError`). Atomic durability via existing `caimts.common.atomic_io.atomic_write_text` (rewrite-on-append for cross-platform atomic-line-add; read-modify-rewrite for outcome edits). Sprint-plan signature `update_outcome(signal_id, outcome)` superseded by `update_outcome(outcome: SignalOutcome)` — `signal_id` is already on `SignalOutcome` (single typed input matches architecture D2 auto-capture seam; precedent: STORY-012 stdout→stderr). File lock deferred with documented rationale (single-user / on-demand / no-daemon makes the race vanishingly rare; atomic rename means worst case is one signal lost, never file corruption). Malformed JSONL lines raise `JournalCorruptedError` with 1-based line number — loud failure rather than silent skip, since the journal is the validation substrate (NFR-002). Two new modules + 34 unit tests (16 writer + 18 reader, including 3 crash-mid-rename tests mocking `os.replace`); 538 total unit tests pass (was 504); **100% coverage** on `caimts.journal` (target ≥ 90%); strict mypy + ruff clean."
       - id: "STORY-014"
         name: "Market-Snapshot Archive"
-        status: "not-started"
+        status: "done"
         estimate: 3
         sprint: 5
+        story_doc: "docs/stories/STORY-014.md"
+        completion_date: "2026-04-25"
+        actual_points: 3
+        notes: "Shipped ahead of Sprint 5 (alongside STORY-013) as the snapshot-half of NFR-002 and the hard prerequisite for STORY-009's `write_snapshot` MCP tool. `caimts.snapshots.writer.write(snapshot)` (returns Path) + `_filename_for` helper + `SNAPSHOT_DIR` module constant. `caimts.snapshots.reader.list_snapshots(limit, since, mode)` / `load(path)` / `load_latest(mode)` (+ `SnapshotCorruptedError`). Atomic durability via existing `caimts.common.atomic_io.atomic_write_text`. Filename format `{ISO-timestamp-no-colons}-{mode}-{scan_id_short}.json` (sortable lexicographically, Windows-safe). Three sprint-plan / architecture supersessions documented per STORY-014.md §Sprint-plan / Architecture Divergence: writer name `write` (over `write_snapshot`), reader filter `mode` (over `symbol_filter`), filename extends sprint plan with `scan_id_short` for collision safety. Reader's filename-only filter avoids opening every JSON file, making `list_snapshots` immune to corrupted-file errors. `load_latest` propagates `SnapshotCorruptedError` rather than silently falling back to next-newest (mirrors STORY-013 reader discipline). Two new modules + 37 unit tests (15 writer + 22 reader, including 2 crash-mid-rename tests mocking `os.replace`); 575 total unit tests pass (was 538); **100% coverage** on `caimts.snapshots` (target ≥ 90%); strict mypy + ruff clean."
       - id: "STORY-015"
         name: "Outcome Capture Skill"
         status: "not-started"
@@ -254,6 +259,7 @@ sprints:
     end: "2026-07-02"
     capacity: 10
     committed: 8
+    completed: 3  # STORY-014 shipped early (alongside STORY-013)
     stories: ["STORY-014", "STORY-010"]
     status: "not_started"
   - number: 6
@@ -316,8 +322,8 @@ metrics:
   total_epics: 5
   total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 13
+  stories_completed: 14
   stories_in_progress: 0
-  stories_not_started: 12
-  points_completed: 49
-  points_remaining: 38
+  stories_not_started: 11
+  points_completed: 52
+  points_remaining: 35
