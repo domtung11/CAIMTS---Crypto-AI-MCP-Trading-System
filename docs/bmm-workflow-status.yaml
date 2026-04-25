@@ -7,10 +7,28 @@ project_type: "api"
 project_level: 2
 communication_language: "English"
 output_language: "English"
-last_updated: "2026-04-23T00:00:00+07:00"
+last_updated: "2026-04-25T04:30:00+07:00"  # Epic 6 tech spec complete — 3Commas webhook model resolved
 # Sprint planning complete; implementation tracked in sprint-status.yaml
 sprint_plan: "docs/sprint-plan-caimts-2026-04-22.md"
 sprint_status: "docs/sprint-status.yaml"
+
+# Epic 6 (Commercial Distribution / Monetization) — parallel addendum epic
+# Addendum workflows produce Epic-6-scoped docs that extend (not replace) the
+# non-commercial foundation above. See plan:
+# C:\Users\domtu\.claude\plans\i-want-to-add-tender-horizon.md
+epic_6_monetization:
+  brainstorm: "docs/brainstorm-monetization-2026-04-24.md"
+  research: "docs/research-monetization-2026-04-24.md"  # v1.0-era; US regulatory — superseded for jurisdiction but CFTC/SEC reference still useful
+  research_copytrade: "docs/research-monetization-copytrade-2026-04-24.md"  # v2.0 — 3Commas confirmed as primary platform
+  research_vietnam: "docs/research-monetization-vietnam-2026-04-24.md"  # v2.1 — Vietnamese jurisdiction; current authoritative source
+  product_brief: "docs/product-brief-monetization-2026-04-24.md"  # v2.1 — 3Commas primary + Vietnamese hộ kinh doanh
+  prd: "docs/prd-monetization-2026-04-24.md"  # Epic 6 PRD — 6 FRs, 9 NFRs, 1 epic, ~5-6 stories
+  architecture: "docs/architecture-monetization-2026-04-24.md"  # Epic 6 architecture — hybrid local+GHA, zero-cost
+  tech_spec: "docs/tech-spec-monetization-2026-04-24.md"  # Epic 6 tech spec — 3Commas webhook model, exact schemas, GHA workflows
+  ux_design: "conditional"  # only if self-service signup needed
+  stories: "pending"
+  sprint_planning: "pending"
+  solutioning_gate_check: "pending"
 
 # Workflow Status Tracking
 # Status values:
