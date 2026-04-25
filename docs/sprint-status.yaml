@@ -7,7 +7,7 @@ sprint_number: 2
 sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-25T12:30:00+07:00"  # STORY-012 done (dev-story workflow)
+last_updated: "2026-04-25T17:30:00+07:00"  # STORY-013 done (dev-story workflow) — shipped ahead of Sprint 4
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -152,9 +152,13 @@ epics:
     stories:
       - id: "STORY-013"
         name: "Signal Journal"
-        status: "not-started"
+        status: "done"
         estimate: 5
         sprint: 4
+        story_doc: "docs/stories/STORY-013.md"
+        completion_date: "2026-04-25"
+        actual_points: 5
+        notes: "Shipped ahead of Sprint 4. `caimts.journal.writer.append_signal` / `update_outcome` (+ `SignalNotFoundError`) and `caimts.journal.reader.iter_signals` / `find_by_id` / `window` (+ `JournalCorruptedError`). Atomic durability via existing `caimts.common.atomic_io.atomic_write_text` (rewrite-on-append for cross-platform atomic-line-add; read-modify-rewrite for outcome edits). Sprint-plan signature `update_outcome(signal_id, outcome)` superseded by `update_outcome(outcome: SignalOutcome)` — `signal_id` is already on `SignalOutcome` (single typed input matches architecture D2 auto-capture seam; precedent: STORY-012 stdout→stderr). File lock deferred with documented rationale (single-user / on-demand / no-daemon makes the race vanishingly rare; atomic rename means worst case is one signal lost, never file corruption). Malformed JSONL lines raise `JournalCorruptedError` with 1-based line number — loud failure rather than silent skip, since the journal is the validation substrate (NFR-002). Two new modules + 34 unit tests (16 writer + 18 reader, including 3 crash-mid-rename tests mocking `os.replace`); 538 total unit tests pass (was 504); **100% coverage** on `caimts.journal` (target ≥ 90%); strict mypy + ruff clean."
       - id: "STORY-014"
         name: "Market-Snapshot Archive"
         status: "not-started"
@@ -241,6 +245,7 @@ sprints:
     end: "2026-06-18"
     capacity: 10
     committed: 10
+    completed: 5  # STORY-013 shipped early
     stories: ["STORY-009", "STORY-013"]
     status: "not_started"
   - number: 5
@@ -311,8 +316,8 @@ metrics:
   total_epics: 5
   total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 12
+  stories_completed: 13
   stories_in_progress: 0
-  stories_not_started: 13
-  points_completed: 44
-  points_remaining: 43
+  stories_not_started: 12
+  points_completed: 49
+  points_remaining: 38
