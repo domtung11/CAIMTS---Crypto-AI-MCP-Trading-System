@@ -15,6 +15,10 @@
     "news": {
       "command": "uv",
       "args": ["run", "python", "-m", "caimts.mcp_servers.news.server"]
+    },
+    "analyst": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "caimts.mcp_servers.analyst.server"]
     }
   }
 }

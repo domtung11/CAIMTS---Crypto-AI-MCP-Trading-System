@@ -7,7 +7,7 @@ sprint_number: 2
 sprint_goal: "Remaining ccxt-based MCP servers + watchlist config"
 sprint_start_date: "2026-04-23"
 sprint_end_date: "2026-05-07"
-last_updated: "2026-04-25T22:00:00+07:00"  # STORY-014 implemented (dev-story workflow)
+last_updated: "2026-04-25T23:30:00+07:00"  # STORY-009 implemented (dev-story workflow) — Sprint 4 complete
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -117,10 +117,13 @@ epics:
         notes: "Shipped ahead of Sprint 3 schedule. `caimts.mcp_servers.analyst.prescreen.rank()` scores every watchlist member on 4 components (RSI distance-from-50 across 4h+1d, 1d-volume spike vs 30d mean, funding z-score vs 30d history, |pct_change_24h|) into a composite in [0.0, 1.0], then returns the top-N as a ranked candidate list. `PrescreenFetcher` Protocol + `DefaultPrescreenFetcher` wraps existing `BinanceClient` + `BinanceFuturesClient` with zero new HTTP code. `config/analyst.yaml` + `AnalystConfig` loader added to `caimts.common.config` — first analyst-side config file. 78 new unit tests (bullish/bearish/neutral fixture watchlists + per-component unit tests + full error matrix); 490 total pass; 85% coverage on the analyst module; ruff + mypy strict clean."
       - id: "STORY-009"
         name: "Analyst MCP Server"
-        status: "not-started"
+        status: "done"
         estimate: 5
         sprint: 4
         story_doc: "docs/stories/STORY-009.md"
+        completion_date: "2026-04-25"
+        actual_points: 5
+        notes: "Shipped ahead of Sprint 4 (alongside STORY-013 + STORY-014, completing Sprint 4's 10-point commitment a sprint early). 5th MCP server `caimts-analyst` exposing `prescreen_rank` / `validate_signal` / `write_signal` / `write_snapshot` / `get_watchlist`. `caimts.mcp_servers.analyst.server` wraps existing modules — `prescreen.rank()` (STORY-008), `journal.writer.append_signal` (STORY-013), `snapshots.writer.write` (STORY-014), `config.load_watchlist` (STORY-006), `Signal` / `Snapshot` validation (STORY-007). `caimts.mcp_servers.analyst.validation` exposes `parse_signal_dict` + `validate_signal_dict` (boolean wrapper) — single-source-of-truth for the pydantic-error-shape transformation that strips `input` from each error item (envelope-size + log-noise discipline). Sprint-plan AC `prescreen_rank → list[{symbol, score, reason}]` superseded by `{candidates, scores}` superset (matches architecture §Component 7; precedent: STORY-013 `update_outcome` signature). `get_watchlist`'s `updated_at` derived from watchlist file mtime in ISO-8601 UTC since `WatchlistConfig` has no such field. No `_rate_limited` envelope (no external HTTP) — 3-envelope pattern collapses to 2 (`ok` / `error`). Loud-fail validation: `write_signal` and `write_snapshot` never call writers on validation failure (4 dedicated tests verify zero call count via call-recording fakes); preserves NFR-002 at the tool boundary. Lazy `_get_analyst_config` and `_get_fetcher` singletons mirror `news/server.py`; `reset_singletons` autouse fixture resets between tests. Two new modules + 37 unit tests (11 validation + 26 server, including progress-emission via `capfd` + lazy-singleton-caching tests); 612 total unit tests pass (was 575); coverage `validation.py` 100%, `server.py` 97% (3 missing: `_safe_id` non-dict branch + `main()` block — intentional gaps); strict mypy + ruff clean. `.mcp.json` updated to register `analyst` as the 5th server, pattern-identical to `ta`/`derivs`/`onchain`/`news`."
       - id: "STORY-010"
         name: "Cheap-Mode Skill (/caimts-quick)"
         status: "not-started"
@@ -250,9 +253,9 @@ sprints:
     end: "2026-06-18"
     capacity: 10
     committed: 10
-    completed: 5  # STORY-013 shipped early
+    completed: 10  # STORY-013 + STORY-009 both shipped early; sprint complete a sprint ahead of schedule
     stories: ["STORY-009", "STORY-013"]
-    status: "not_started"
+    status: "done"
   - number: 5
     goal: "First end-to-end runnable skill (cheap mode)"
     start: "2026-06-18"
@@ -322,8 +325,8 @@ metrics:
   total_epics: 5
   total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 14
+  stories_completed: 15
   stories_in_progress: 0
-  stories_not_started: 11
-  points_completed: 52
-  points_remaining: 35
+  stories_not_started: 10
+  points_completed: 57
+  points_remaining: 30
