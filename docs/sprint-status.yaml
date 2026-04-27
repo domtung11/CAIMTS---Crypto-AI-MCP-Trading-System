@@ -7,7 +7,7 @@ sprint_number: 5
 sprint_goal: "First end-to-end runnable skill (cheap mode)"
 sprint_start_date: "2026-06-18"
 sprint_end_date: "2026-07-02"
-last_updated: "2026-04-25T23:45:00+07:00"  # Sprint metadata cleanup — Sprints 1+3 closed retroactively, velocity populated, current sprint bumped to 5
+last_updated: "2026-04-27T17:00:00+07:00"  # STORY-010 done — first user-invocable skill shipped + All-Provider On-Chain Coverage decision enforced across 4 layers; sprint 5 closed at 8/8 committed (10 capacity); rolling-velocity now 4 closed sprints (1+3+4+5 = 38pts ex-S2-overdelivery)
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -126,9 +126,13 @@ epics:
         notes: "Shipped ahead of Sprint 4 (alongside STORY-013 + STORY-014, completing Sprint 4's 10-point commitment a sprint early). 5th MCP server `caimts-analyst` exposing `prescreen_rank` / `validate_signal` / `write_signal` / `write_snapshot` / `get_watchlist`. `caimts.mcp_servers.analyst.server` wraps existing modules — `prescreen.rank()` (STORY-008), `journal.writer.append_signal` (STORY-013), `snapshots.writer.write` (STORY-014), `config.load_watchlist` (STORY-006), `Signal` / `Snapshot` validation (STORY-007). `caimts.mcp_servers.analyst.validation` exposes `parse_signal_dict` + `validate_signal_dict` (boolean wrapper) — single-source-of-truth for the pydantic-error-shape transformation that strips `input` from each error item (envelope-size + log-noise discipline). Sprint-plan AC `prescreen_rank → list[{symbol, score, reason}]` superseded by `{candidates, scores}` superset (matches architecture §Component 7; precedent: STORY-013 `update_outcome` signature). `get_watchlist`'s `updated_at` derived from watchlist file mtime in ISO-8601 UTC since `WatchlistConfig` has no such field. No `_rate_limited` envelope (no external HTTP) — 3-envelope pattern collapses to 2 (`ok` / `error`). Loud-fail validation: `write_signal` and `write_snapshot` never call writers on validation failure (4 dedicated tests verify zero call count via call-recording fakes); preserves NFR-002 at the tool boundary. Lazy `_get_analyst_config` and `_get_fetcher` singletons mirror `news/server.py`; `reset_singletons` autouse fixture resets between tests. Two new modules + 37 unit tests (11 validation + 26 server, including progress-emission via `capfd` + lazy-singleton-caching tests); 612 total unit tests pass (was 575); coverage `validation.py` 100%, `server.py` 97% (3 missing: `_safe_id` non-dict branch + `main()` block — intentional gaps); strict mypy + ruff clean. `.mcp.json` updated to register `analyst` as the 5th server, pattern-identical to `ta`/`derivs`/`onchain`/`news`."
       - id: "STORY-010"
         name: "Cheap-Mode Skill (/caimts-quick)"
-        status: "not-started"
+        status: "done"
         estimate: 5
         sprint: 5
+        story_doc: "docs/stories/STORY-010.md"
+        completion_date: "2026-04-27"
+        actual_points: 5
+        notes: "Project's first user-invocable Claude Code skill. `.claude/skills/caimts-quick/SKILL.md` (Claude Code native frontmatter; ~230 lines), 6-phase orchestration: get_watchlist → prescreen_rank → TA fan-out (3 symbols × 2 tools) → Phase 4 enrichment (top-5 funding + top-3 × 4 on-chain tools: CoinMetrics network_metrics + DeFiLlama chain_tvl + dex_volume + stablecoin_supply per the All-Provider On-Chain Coverage decision) → NL 3-section briefing → write_snapshot. Two live smoke runs verified end-to-end (docs/snapshots/2026-04-25T14-27-13-quick-0fd182cf.json + 2026-04-27T09-06-43-quick-15ddb29c.json); second run surfaced real signals (ETH DEX volume -62%, SOL stablecoin drain -$396M) proving DeFiLlama integration works. **Adjacent fixes** (all with tests, 6 new, 622 total pass): derivs single-retry-on-RequestTimeout (BTC heaviest-traffic perp); CoinMetrics 403 → CoinMetricsTierUnavailableError → tier_unavailable reason (was misclassified http_error); `tests/unit/test_skills_compliance.py` mechanical grep-enforcement of All-Provider On-Chain Coverage (6 cheap-mode tests fire today, 6 deep-mode tests skip-with-reason until STORY-011a creates caimts-analyze/SKILL.md); `.gitignore` carve-out for .claude/skills/. **All-Provider On-Chain Coverage decision** added to architecture log + sprint plan STORY-011a/b ACs explicitly require all 6 on-chain MCP tools per candidate. **8 documented sprint-plan/architecture/code divergences** in STORY-010.md per STORY-013/-014 precedent."
       - id: "STORY-011a"
         name: "Deep-Mode Orchestration + Snapshot Assembly"
         status: "not-started"
@@ -264,9 +268,9 @@ sprints:
     end: "2026-07-02"
     capacity: 10
     committed: 8
-    completed: 3  # STORY-014 shipped early (alongside STORY-013); STORY-010 still pending
+    completed: 8  # STORY-014 (3) + STORY-010 (5) — both shipped ahead of Sprint 5 schedule on 2026-04-25 / 2026-04-27 respectively
     stories: ["STORY-014", "STORY-010"]
-    status: "in_progress"
+    status: "done"
   - number: 6
     goal: "Deep-mode orchestration pipeline"
     start: "2026-07-02"
@@ -314,21 +318,21 @@ velocity:
   sprint_2: 24  # over-delivery: STORY-003b/c/d added mid-sprint as on-chain provider iteration
   sprint_3: 10
   sprint_4: 10
-  sprint_5: null  # in progress — STORY-014 (3 pts) done, STORY-010 (5 pts) pending
+  sprint_5: 8  # STORY-014 (3) + STORY-010 (5) — both shipped ahead of schedule
   sprint_6: null
   sprint_7: null
   sprint_8: null
   sprint_9: null
   sprint_10: null
-  rolling_average: 13.5  # mean of sprints 1-4 (closed); ex-Sprint-2 over-delivery: 10.0 across sprints 1, 3, 4
+  rolling_average: 12.4  # mean of sprints 1-5 (closed); ex-Sprint-2 over-delivery: 9.5 across sprints 1, 3, 4, 5 (10+10+10+8)
 
 # Sprint Metrics
 metrics:
   total_epics: 5
   total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 15
+  stories_completed: 16  # +STORY-010
   stories_in_progress: 0
-  stories_not_started: 10
-  points_completed: 57
-  points_remaining: 30
+  stories_not_started: 9
+  points_completed: 62  # 57 + 5 (STORY-010)
+  points_remaining: 25

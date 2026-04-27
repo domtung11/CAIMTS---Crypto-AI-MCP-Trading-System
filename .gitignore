@@ -29,11 +29,17 @@ coverage.xml
 .DS_Store
 Thumbs.db
 
-# Claude Code local settings
-.claude/
+# Claude Code: ignore per-user state (settings.local.json carries permission grants)
+# but NOT skills — those are project deliverables (STORY-010 onwards).
+# Pattern: ignore contents of .claude/ via /*, then re-include the skills/ subtree.
+# Inline `#` after a pattern is NOT a comment in .gitignore — comments must be on
+# their own line. Each rule below stands alone for that reason.
+.claude/*
+!.claude/skills/
 
 # NOT ignored (keep tracked):
 #   uv.lock               — reproducible installs per NFR-008
 #   docs/journal/         — signal audit trail (per D1)
 #   docs/snapshots/       — market-state archive
 #   docs/schemas/         — generated JSON schemas
+#   .claude/skills/       — project skill deliverables (STORY-010 onwards; carve-out above)

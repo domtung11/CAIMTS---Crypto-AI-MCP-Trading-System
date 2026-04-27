@@ -301,12 +301,13 @@ As a developer, I want the deep-mode skill's orchestration and snapshot pipeline
 **Acceptance Criteria:**
 - [ ] Skill markdown at `.claude/skills/caimts-analyze/SKILL.md` (v1, orchestration-only)
 - [ ] Flow: load watchlist → pre-screen top-12 → parallel MCP fan-out across TA/on-chain/derivs/news → assemble full `AssetSnapshot` per candidate → write `mode="deep"` snapshot via `analyst.write_snapshot`
+- [ ] **Per the All-Provider On-Chain Coverage decision (architecture decision log + STORY-010 §Implementation Notes), the per-candidate on-chain fan-out MUST call ALL six on-chain MCP tools by name**: `mcp__onchain__get_network_metrics` (CoinMetrics) + `mcp__onchain__get_exchange_flows` + `mcp__onchain__get_whale_activity` (Alchemy) + `mcp__onchain__get_chain_tvl` + `mcp__onchain__get_dex_volume` + `mcp__onchain__get_stablecoin_supply` (DeFiLlama). DeFiLlama tools are NEVER optional — null-with-reason is a data-gap signal, not a justification for omission. `per_asset[symbol].onchain` MUST be a tool-keyed merged dict with paired `<tool>_reason` sub-keys, matching STORY-010's snapshot schema. Compliance enforced by `tests/unit/test_skills_compliance.py`.
 - [ ] Progress emitted per major phase (pre-screen done, per-MCP-call status, per-candidate assembly)
 - [ ] Duration observable; typical run completes within NFR-001's 30-min budget
 - [ ] Token spend tracked and reported in `run_metadata.token_spend_estimate_pct`
 - [ ] Does NOT yet emit signals or write to journal — produces snapshot only
 - [ ] Data-gap handling: missing on-chain/derivs for an asset → recorded as null in AssetSnapshot with reason, not a failure
-- [ ] Smoke test: manually verify the snapshot JSON contains all 4 data sources populated for at least the top 3 candidates
+- [ ] Smoke test: manually verify the snapshot JSON contains all 4 data sources populated for at least the top 3 candidates, AND that every top-3 candidate's `per_asset[*].onchain` dict contains the four required DeFiLlama-or-CoinMetrics sub-keys (`network_metrics`, `chain_tvl`, `dex_volume`, `stablecoin_supply`) plus their paired `<tool>_reason` fields
 
 **Technical Notes:**
 - First half of the most complex story — focus on reliability and correctness of the data pipeline
@@ -326,6 +327,7 @@ As a user, I want `/caimts-analyze` to produce 2–3 high-conviction swing-trade
 
 **Acceptance Criteria:**
 - [ ] Skill markdown at `.claude/skills/caimts-analyze/SKILL.md` extended: after snapshot assembly (11a), Claude reasons across all 4 sources per candidate
+- [ ] **On-chain reasoning must reference all four sub-panels** (CoinMetrics network metrics + DeFiLlama chain TVL + DEX volume + stablecoin supply) per the All-Provider On-Chain Coverage decision. Synthesis must explicitly cite chain-level DeFi macro state (TVL trends, DEX volume shifts, stablecoin flows) alongside network-activity metrics — not just one or the other. Skipping DeFiLlama signals in the synthesis is a defect.
 - [ ] Signal output conforms to `Signal` schema (FR-008): includes `reasoning_by_source` dict (keyed by ta/onchain/derivs/news), `synthesis`, cited `data_sources_used`, and `data_gaps`
 - [ ] Both long + short signals emitted; shorts tagged `execution_venue: "futures-required"`
 - [ ] Signals only emitted when confidence ≥ 0.70 (config-tunable per D3)

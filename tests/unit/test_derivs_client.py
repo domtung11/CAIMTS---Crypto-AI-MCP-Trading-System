@@ -28,8 +28,16 @@ class _FakeExchange:
         self.bad_symbol = False
         self.rate_limit_exceeded = False
         self.generic_error = False
+        # Number of leading calls (across all fetch_* methods) that raise
+        # ccxt.RequestTimeout before succeeding. Decremented on each call.
+        # Set to 1 to simulate a transient timeout that recovers on retry;
+        # set to >= _TIMEOUT_RETRY_MAX_ATTEMPTS to simulate a persistent failure.
+        self.timeout_attempts = 0
 
     def _maybe_raise(self, symbol: str) -> None:
+        if self.timeout_attempts > 0:
+            self.timeout_attempts -= 1
+            raise ccxt.RequestTimeout("simulated transient timeout")
         if self.bad_symbol:
             raise ccxt.BadSymbol(symbol)
         if self.rate_limit_exceeded:
@@ -162,6 +170,44 @@ def test_funding_rate_generic_error_translates() -> None:
     exchange.generic_error = True
     with pytest.raises(ExchangeError):
         client.fetch_funding_rate_history("BTC/USDT")
+
+
+def test_funding_rate_request_timeout_retries_once_and_succeeds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One transient timeout → retry → success within the same call.
+
+    BTC funding-rate fetches against Binance Futures hit ccxt.RequestTimeout
+    occasionally under network load. The client retries once before
+    surfacing the error so callers don't see transient failures.
+    """
+    monkeypatch.setattr(
+        "caimts.mcp_servers.derivs.client._TIMEOUT_RETRY_BACKOFF_SECONDS", 0.0
+    )
+    client, exchange = _make_client()
+    exchange.timeout_attempts = 1  # fail once, then succeed
+    rows = client.fetch_funding_rate_history("BTC/USDT", history_limit=3)
+    assert len(rows) == 3
+    assert exchange.funding_calls == 2  # one failed + one succeeded
+
+
+def test_funding_rate_request_timeout_persistent_translates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Two consecutive timeouts → ExchangeError('RequestTimeout').
+
+    The retry budget is exactly one — a second timeout surfaces as a
+    caller-visible error rather than retrying indefinitely.
+    """
+    monkeypatch.setattr(
+        "caimts.mcp_servers.derivs.client._TIMEOUT_RETRY_BACKOFF_SECONDS", 0.0
+    )
+    client, exchange = _make_client()
+    exchange.timeout_attempts = 2  # fail both attempts
+    with pytest.raises(ExchangeError) as exc_info:
+        client.fetch_funding_rate_history("BTC/USDT")
+    assert "RequestTimeout" in str(exc_info.value)
+    assert exchange.funding_calls == 2
 
 
 # ---------- fetch_open_interest_history -------------------------------------

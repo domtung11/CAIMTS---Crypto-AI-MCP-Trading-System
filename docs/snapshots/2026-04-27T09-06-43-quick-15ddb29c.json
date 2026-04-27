@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "scan_id": "15ddb29c-2563-4b31-b47d-71b74f0dea03",
+  "mode": "quick",
+  "timestamp": "2026-04-27T09:06:43.102630Z",
+  "duration_seconds": 207.217026,
+  "watchlist": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT"
+  ],
+  "watchlist_version": "58d6ad38d8d1",
+  "prescreen_scores": {
+    "BTC/USDT": 0.1168,
+    "ETH/USDT": 0.078,
+    "SOL/USDT": 0.0626
+  },
+  "candidates": [],
+  "per_asset": {
+    "BTC/USDT": {
+      "ta": {
+        "last": 77825.55,
+        "percentage_24h": -0.219,
+        "quote_volume": 999991087.0220885,
+        "rsi_4h_latest": 50.855719062742374
+      },
+      "onchain": {
+        "network_metrics": {
+          "asset_slug": "btc",
+          "window_days": 1,
+          "daily_active_addresses_latest": 527244,
+          "daily_active_addresses_average": 527244,
+          "transaction_count_latest": 704204,
+          "transaction_count_average": 704204,
+          "provider": "coinmetrics"
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": {
+          "chain": "Bitcoin",
+          "window_days": 7,
+          "current_tvl": 5186565030,
+          "window_start_tvl": 5006854316,
+          "pct_change": 3.5892938491482167,
+          "provider": "defillama"
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "chain": "Bitcoin",
+          "window_days": 7,
+          "total_volume": 3737406,
+          "latest_24h": 314579,
+          "window_start_24h": 519035,
+          "pct_change_vs_window_start": -39.39156318938029,
+          "provider": "defillama"
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "http_error"
+      },
+      "derivatives": {
+        "funding_rate_latest": -0.00008659,
+        "mark_price": null
+      },
+      "news_sentiment": null
+    },
+    "ETH/USDT": {
+      "ta": {
+        "last": 2319.66,
+        "percentage_24h": -0.472,
+        "quote_volume": 583259180.627109,
+        "rsi_4h_latest": 46.35132026969819
+      },
+      "onchain": {
+        "network_metrics": {
+          "asset_slug": "eth",
+          "window_days": 1,
+          "daily_active_addresses_latest": 825950,
+          "daily_active_addresses_average": 825950,
+          "transaction_count_latest": 2387950,
+          "transaction_count_average": 2387950,
+          "provider": "coinmetrics"
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": {
+          "chain": "Ethereum",
+          "window_days": 7,
+          "current_tvl": 45268923753,
+          "window_start_tvl": 46632922170,
+          "pct_change": -2.924968784987467,
+          "provider": "defillama"
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "chain": "Ethereum",
+          "window_days": 7,
+          "total_volume": 15082711890,
+          "latest_24h": 1006879360,
+          "window_start_24h": 2663327188,
+          "pct_change_vs_window_start": -62.19468022792549,
+          "provider": "defillama"
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "chain": "Ethereum",
+          "window_days": 7,
+          "current_supply_usd": 167047012985.76,
+          "window_start_supply_usd": 167215947843,
+          "net_flow": -168934857.23999023,
+          "pct_change": -0.10102795781094046,
+          "provider": "defillama"
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate_latest": -0.00007865,
+        "mark_price": null
+      },
+      "news_sentiment": null
+    },
+    "SOL/USDT": {
+      "ta": {
+        "last": 85.57,
+        "percentage_24h": -1.121,
+        "quote_volume": 223503411.41207,
+        "rsi_4h_latest": 44.82661501906897
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage (alchemy fallback after CoinMetrics tier_unavailable)",
+        "chain_tvl": {
+          "chain": "Solana",
+          "window_days": 7,
+          "current_tvl": 5542640464,
+          "window_start_tvl": 5568871846,
+          "pct_change": -0.4710358350020469,
+          "provider": "defillama"
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "chain": "Solana",
+          "window_days": 7,
+          "total_volume": 9247762483,
+          "latest_24h": 889671614,
+          "window_start_24h": 1064278186,
+          "pct_change_vs_window_start": -16.40610268037571,
+          "provider": "defillama"
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "chain": "Solana",
+          "window_days": 7,
+          "current_supply_usd": 15762911995.15,
+          "window_start_supply_usd": 16158577953,
+          "net_flow": -395665957.8500004,
+          "pct_change": -2.4486434326143227,
+          "provider": "defillama"
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate_latest": -0.0000208,
+        "mark_price": null
+      },
+      "news_sentiment": null
+    }
+  },
+  "signals_generated": [],
+  "run_metadata": {
+    "skill_id": "caimts-quick",
+    "skill_version": "1.0",
+    "duration_seconds": 207.217026,
+    "token_spend_estimate_pct": null,
+    "mcp_versions": {},
+    "phase4_notes": {
+      "SOL/USDT_network_metrics": "no_coverage (alchemy fallback)",
+      "BTC/USDT_stablecoin_supply": "http_error (transient)"
+    }
+  },
+  "market_pulse_summary": "## Overall Posture\n\nWatchlist is **mildly bearish with notable DeFi cooling**. All three majors trade slightly red on 24h (-0.22% to -1.12%), RSI(4h) clusters mid-range (45-51), and prescreen scores remain low (<0.12). What stands out today is the **on-chain layer**: ETH DEX volume is **down 62% over 7 days**, BTC DEX activity is down 39%, and Solana is shedding stablecoins ($396M net outflow). Funding rates across all three are mildly negative — perp shorts paying longs — aligned with the spot weakness.\n\n## Noteworthy Assets\n\n- **BTC/USDT** ($77,826, -0.22%, RSI 50.9): Highest prescreen rank (0.117) on funding component (perp shorts overpaying). Bitcoin chain TVL up +3.59% over 7 days; DEX volume down 39% over the same window (DEX trading on Bitcoin is structurally tiny so the dollar magnitude is small). Network activity baseline (527K DAA / 704K txs).\n- **ETH/USDT** ($2,320, -0.47%, RSI 46.4): **Ethereum DEX volume down 62% over 7 days** — the most striking signal of the scan, well above the 25% threshold. Chain TVL down 2.9% (just shy of the 5% threshold); stablecoin supply essentially flat (-$169M net flow, -0.10%). Network activity strong (826K DAA / 2.4M txs).\n- **SOL/USDT** ($85.57, -1.12%, RSI 44.8): Largest 24h drop. **Stablecoin net flow -$396M** over 7 days — well above the $100M noteworthy threshold; capital is draining from the Solana ecosystem. Chain TVL essentially flat (-0.47%); DEX volume down 16% (below the 25% threshold). On-chain network metrics unavailable (CoinMetrics community tier doesn't include SOL; Alchemy doesn't cover Solana's RPC model).\n\n## Anomalies\n\n- **ETH DEX-volume collapse without spot collapse**: spot down 0.5% but DEX volume down 62% — suggests rotation away from DEX activity (possibly to CEX or sidelined), or a broad DeFi cooling. Not necessarily bearish for ETH price, but worth watching as a regime signal.\n- **SOL stablecoin drain disproportionate to price**: $396M leaving the Solana ecosystem while spot only -1.1% — capital is exiting faster than price reflects. If this continues, it's a leading indicator of a deeper SOL drawdown."
+}

@@ -10,6 +10,7 @@ from caimts.mcp_servers.onchain.coinmetrics import (
     CoinMetricsHTTPError,
     CoinMetricsProvider,
     CoinMetricsRateLimitedError,
+    CoinMetricsTierUnavailableError,
     CoinMetricsUnknownSlugError,
 )
 from caimts.mcp_servers.onchain.provider import OnChainProvider, OnChainResult
@@ -136,6 +137,7 @@ def test_network_metrics_symbol_normalization() -> None:
     "exc,expected_reason",
     [
         (CoinMetricsRateLimitedError("x"), "rate_limited"),
+        (CoinMetricsTierUnavailableError("forbidden"), "tier_unavailable"),
         (CoinMetricsUnknownSlugError("x"), "unknown_slug"),
         (CoinMetricsHTTPError("x"), "http_error"),
         (ValueError("bad window"), "invalid_window"),

@@ -82,8 +82,21 @@ class CoinMetricsUnknownSlugError(Exception):
     """CoinMetrics rejected the asset slug (HTTP 400 / not-found)."""
 
 
+class CoinMetricsTierUnavailableError(Exception):
+    """CoinMetrics rejected the request as not-in-tier (HTTP 403).
+
+    Distinct from ``CoinMetricsUnknownSlugError`` because the slug IS
+    valid but the requested metric/asset combo isn't included in the
+    free Community tier (e.g., ``AdrActCnt`` for ``sol``). The provider
+    surfaces this as ``reason="tier_unavailable"`` so the analyst can
+    distinguish a real tier-coverage gap from a transport error and
+    decide whether to fall through to another provider or surface the
+    gap in the briefing.
+    """
+
+
 class CoinMetricsHTTPError(Exception):
-    """Non-rate-limit, non-unknown-slug HTTP failure."""
+    """Non-rate-limit, non-unknown-slug, non-tier HTTP failure."""
 
 
 def _parse_metric_value(raw: Any) -> float | None:
@@ -138,6 +151,28 @@ class CoinMetricsClient:
         if not self._bucket.acquire():
             raise CoinMetricsRateLimitedError("local_bucket_drained")
 
+    @staticmethod
+    def _extract_error_message(resp: httpx.Response) -> str:
+        """Pull a human-readable message from a CoinMetrics 4xx error body.
+
+        Both 400 (unknown slug) and 403 (tier-unavailable) responses use
+        the same envelope shape — ``{"error": {"type": ..., "message": ...}}``
+        — so the extraction is shared. Falls back to a truncated raw body
+        on parse failure.
+        """
+        try:
+            body = resp.json()
+        except ValueError:
+            return resp.text[:200]
+        if not isinstance(body, dict):
+            return ""
+        err = body.get("error")
+        if isinstance(err, dict):
+            return str(err.get("message", ""))
+        if isinstance(err, str):
+            return err
+        return ""
+
     def _get_json(self, url: str, params: dict[str, str]) -> Any:
         try:
             resp = self._http.get(url, params=params)
@@ -145,20 +180,17 @@ class CoinMetricsClient:
             raise CoinMetricsHTTPError(type(exc).__name__) from exc
         if resp.status_code == 429:
             raise CoinMetricsRateLimitedError("upstream_429")
+        if resp.status_code == 403:
+            # Tier limitation — the slug is valid but the requested
+            # metric/asset combo isn't in the free Community tier (e.g.,
+            # AdrActCnt for SOL). Translate to a structured miss so the
+            # analyst sees "needs paid plan" rather than generic http_error.
+            message = self._extract_error_message(resp)
+            raise CoinMetricsTierUnavailableError(message or "tier_unavailable")
         if resp.status_code == 400:
             # Most 400s here are "Asset not found" — treat as unknown slug
             # so the provider returns a structured miss, not http_error.
-            message = ""
-            try:
-                body = resp.json()
-                if isinstance(body, dict):
-                    err = body.get("error")
-                    if isinstance(err, dict):
-                        message = str(err.get("message", ""))
-                    elif isinstance(err, str):
-                        message = err
-            except ValueError:
-                message = resp.text[:200]
+            message = self._extract_error_message(resp)
             raise CoinMetricsUnknownSlugError(message or "bad_request")
         if resp.status_code >= 500:
             raise CoinMetricsHTTPError(f"status={resp.status_code}")
@@ -282,6 +314,8 @@ class CoinMetricsProvider:
             )
         except CoinMetricsRateLimitedError:
             return self._miss("rate_limited")
+        except CoinMetricsTierUnavailableError:
+            return self._miss("tier_unavailable")
         except CoinMetricsUnknownSlugError:
             return self._miss("unknown_slug")
         except CoinMetricsHTTPError:

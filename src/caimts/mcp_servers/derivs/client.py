@@ -15,6 +15,7 @@ matching perpetual via `defaultType=future`.
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import ccxt
@@ -29,6 +30,16 @@ _DEFAULT_HISTORY_LIMIT = 30
 _MAX_HISTORY_LIMIT = 500
 _DEFAULT_OI_TIMEFRAME = "1h"
 _DEFAULT_LSR_TIMEFRAME = "1h"
+
+# Single retry on ccxt.RequestTimeout in `_call`. BTC funding-rate fetches
+# against Binance Futures occasionally timeout under network load (BTC is
+# the heaviest-traffic perp). The retry adds at most ~0.5s latency on the
+# failure path and removes the transient-error class entirely from
+# caller-facing envelopes — most second attempts succeed within ccxt's
+# default timeout window. Module-level so tests can monkeypatch the
+# backoff to zero.
+_TIMEOUT_RETRY_MAX_ATTEMPTS = 2
+_TIMEOUT_RETRY_BACKOFF_SECONDS = 0.5
 
 
 class RateLimitedError(Exception):
@@ -69,16 +80,32 @@ class BinanceFuturesClient:
             raise RateLimitedError()
 
     def _call(self, fn: Any, *args: Any, **kwargs: Any) -> Any:
-        try:
-            return fn(*args, **kwargs)
-        except ccxt.BadSymbol as exc:
-            raise BadSymbolError(str(exc)) from exc
-        except ccxt.NotSupported as exc:
-            raise NotSupportedError(str(exc)) from exc
-        except ccxt.RateLimitExceeded as exc:
-            raise RateLimitedError(str(exc)) from exc
-        except ccxt.BaseError as exc:
-            raise ExchangeError(type(exc).__name__) from exc
+        """Invoke ``fn`` with one retry on ``ccxt.RequestTimeout``.
+
+        Other ccxt exception classes are NOT retried — bad symbols and
+        unsupported endpoints are permanent; retrying rate-limit errors
+        would amplify the pressure that caused them. ``RequestTimeout``
+        is the only class with high-confidence retry value.
+        """
+        timeout_attempts = 0
+        while True:
+            try:
+                return fn(*args, **kwargs)
+            except ccxt.RequestTimeout as exc:
+                timeout_attempts += 1
+                if timeout_attempts >= _TIMEOUT_RETRY_MAX_ATTEMPTS:
+                    raise ExchangeError("RequestTimeout") from exc
+                if _TIMEOUT_RETRY_BACKOFF_SECONDS > 0:
+                    time.sleep(_TIMEOUT_RETRY_BACKOFF_SECONDS)
+                continue
+            except ccxt.BadSymbol as exc:
+                raise BadSymbolError(str(exc)) from exc
+            except ccxt.NotSupported as exc:
+                raise NotSupportedError(str(exc)) from exc
+            except ccxt.RateLimitExceeded as exc:
+                raise RateLimitedError(str(exc)) from exc
+            except ccxt.BaseError as exc:
+                raise ExchangeError(type(exc).__name__) from exc
 
     def fetch_funding_rate_history(
         self, symbol: str, history_limit: int = _DEFAULT_HISTORY_LIMIT

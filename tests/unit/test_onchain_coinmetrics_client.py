@@ -12,6 +12,7 @@ from caimts.mcp_servers.onchain.coinmetrics import (
     CoinMetricsClient,
     CoinMetricsHTTPError,
     CoinMetricsRateLimitedError,
+    CoinMetricsTierUnavailableError,
     CoinMetricsUnknownSlugError,
     _parse_metric_value,
 )
@@ -218,6 +219,32 @@ def test_fetch_asset_metrics_400_unknown_slug_translates() -> None:
     client = _make_client()
     with pytest.raises(CoinMetricsUnknownSlugError):
         client.fetch_asset_metrics("fake", ["AdrActCnt"], window_days=1)
+
+
+@respx.mock
+def test_fetch_asset_metrics_403_tier_unavailable_translates() -> None:
+    """SOL active-address metrics aren't in the free Community tier; CoinMetrics
+    returns HTTP 403 'not available with supplied credentials'. The client must
+    distinguish this from a generic http_error so the provider can surface
+    `reason: "tier_unavailable"` (a real coverage-gap signal for the analyst,
+    not a transport failure).
+    """
+    respx.get(f"{API_BASE}/v4/timeseries/asset-metrics").respond(
+        403,
+        json={
+            "error": {
+                "type": "forbidden",
+                "message": (
+                    "Requested metric 'AdrActCnt' with frequency '1d' for "
+                    "asset 'sol' is not available with supplied credentials."
+                ),
+            }
+        },
+    )
+    client = _make_client()
+    with pytest.raises(CoinMetricsTierUnavailableError) as exc_info:
+        client.fetch_asset_metrics("sol", ["AdrActCnt"], window_days=1)
+    assert "supplied credentials" in str(exc_info.value)
 
 
 @respx.mock

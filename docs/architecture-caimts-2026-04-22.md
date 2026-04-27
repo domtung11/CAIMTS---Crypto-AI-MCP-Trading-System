@@ -314,9 +314,11 @@ CAIMTS is a **modular monorepo** with two independent runtime surfaces connected
 - Load watchlist
 - Call `analyst.prescreen_rank(watchlist, top_n=all)` → full ranked list with scores
 - Call `ta.get_market_summary` + `ta.get_indicators` for each asset (basic RSI, trend, momentum)
-- **Optional within budget**: a light sampling from `derivs.get_funding_rate` or `onchain.get_exchange_flows` for the top-ranked pre-screen candidates (skill decides the mix — e.g., funding check on top 5–10, not the full 30)
-- Claude produces a useful natural-language market briefing covering: overall posture, assets worth watching, anomalies (funding flips, flow spikes)
-- Write lightweight snapshot via `analyst.write_snapshot(mode="quick", ...)` — which sub-panels are populated depends on what the skill fetched
+- Top-N enrichment within budget:
+  - Funding-rate flip check via `derivs.get_funding_rate` on top-5 by prescreen score
+  - **MANDATORY on-chain pulse via ALL on-chain providers in the on-chain MCP server** for top-3 by prescreen score: CoinMetrics `onchain.get_network_metrics` AND DeFiLlama `onchain.get_chain_tvl` + `onchain.get_dex_volume` + `onchain.get_stablecoin_supply`. Per the All-Provider On-Chain Coverage decision (see Decision Log) DeFiLlama is **never** optional — the four on-chain tools collectively answer the "what's happening on this chain today?" question and must all fire when the on-chain enrichment phase runs. Per-tool null-with-reason responses are normal data-gap signals (e.g., `tier_unavailable`, `not_a_defi_chain`) and do not justify omitting the tool from the orchestration.
+- Claude produces a useful natural-language market briefing covering: overall posture, assets worth watching, anomalies (funding flips, flow spikes, TVL trends, DEX-volume shifts, stablecoin flows)
+- Write lightweight snapshot via `analyst.write_snapshot(mode="quick", ...)` — which sub-panels are populated depends on what the skill fetched; `per_asset[symbol].onchain` (when not null) MUST be a tool-keyed merged dict containing `network_metrics`, `chain_tvl`, `dex_volume`, `stablecoin_supply` sub-keys (each with a paired `<tool>_reason`)
 - No signals emitted, no journal writes
 
 **Token budget:** ≤ 10% of Max 5x session (NFR-005). The larger-than-minimum budget is intentional — cheap mode is the daily driver and should produce a genuinely useful briefing, not just a bare-minimum heatmap.
@@ -326,7 +328,7 @@ CAIMTS is a **modular monorepo** with two independent runtime surfaces connected
 **Flow:**
 - Load watchlist
 - Call `analyst.prescreen_rank(watchlist, top_n=12)` → top 12 candidates
-- For each candidate: parallel MCP calls — `ta.get_indicators`, `onchain.*`, `derivs.*`, `news.get_recent_news` + `news.get_social_sentiment`
+- For each candidate: parallel MCP calls — `ta.get_indicators`, **all on-chain providers (CoinMetrics + Alchemy + DeFiLlama — see All-Provider On-Chain Coverage decision)** including `onchain.get_network_metrics` + `onchain.get_exchange_flows` + `onchain.get_whale_activity` + `onchain.get_chain_tvl` + `onchain.get_dex_volume` + `onchain.get_stablecoin_supply`, `derivs.*`, `news.get_recent_news` + `news.get_social_sentiment`
 - Claude reasons across all 4 sources per candidate, emits signals (confidence ≥ 0.70, both long and short with `execution_venue` tag)
 - Validate signals → `analyst.write_signal` → `analyst.write_snapshot(mode="deep", ...)`
 - Render in chat with progress logs (NFR-001)
@@ -1221,6 +1223,28 @@ N/A. No infrastructure. The only "deployment artifacts" are the repo contents an
 **Gained:** All Claude-driven side effects go through one uniform interface (MCP tool calls). Consistency with the rest of the system. Easier to test — the analyst MCP server can be invoked in isolation from both skill files.
 
 **Lost:** One more MCP server to register/launch. Small overhead given MCP stdio is lightweight.
+
+### Decision: All-provider on-chain coverage in analyst skills
+
+**Context:** The on-chain MCP server exposes six tools split across three providers. CoinMetrics community owns `get_network_metrics` (active addresses + tx counts; keyless; majors-only). Alchemy owns `get_exchange_flows` + `get_whale_activity` (EVM CEX-flow + whale-near-CEX; requires `ALCHEMY_API_KEY`; EVM-chains only). DeFiLlama owns `get_chain_tvl` + `get_dex_volume` + `get_stablecoin_supply` (chain-level DeFi macro state; keyless; broad chain coverage including Solana). The three providers answer **complementary** questions — per-asset network activity (CoinMetrics) vs CEX-flow (Alchemy) vs chain-level DeFi macro state (DeFiLlama) — not redundant ones.
+
+**Decision:** Both analyst skills (`/caimts-quick` cheap mode and `/caimts-analyze` deep mode) MUST call **all on-chain tools that apply to the symbol/scope** during their on-chain enrichment phase. Specifically: when an analyst skill runs on-chain enrichment for a top-N symbol, it MUST invoke at minimum `get_network_metrics` (CoinMetrics) AND all three DeFiLlama tools (`get_chain_tvl`, `get_dex_volume`, `get_stablecoin_supply`). Deep mode additionally invokes `get_exchange_flows` and `get_whale_activity` (Alchemy) per the broader 4-source fan-out. The snapshot's `per_asset[symbol].onchain` (when not null) MUST be a tool-keyed merged dict with each tool's data + paired `<tool>_reason` sub-key for null-with-reason cases.
+
+**Rationale:**
+- **No silent provider omission.** STORY-010's smoke surfaced this exact failure: cheap mode v1 only called CoinMetrics, missing Solana on-chain coverage entirely (CoinMetrics community tier doesn't include SOL → `tier_unavailable`; the chain has rich DeFiLlama data the skill silently ignored). Mandating all-provider coverage prevents the same omission from recurring in STORY-011a/b or any future analyst skill.
+- **Null-with-reason ≠ skip.** A provider returning `null-with-reason` (`tier_unavailable`, `not_a_defi_chain`, `unknown_slug`, `no_coverage`) is a real data-gap signal the analyst should see and reason over — not a justification for the skill to silently omit the tool from its orchestration. The reason payload is itself a signal ("Solana isn't covered by free CoinMetrics; Bitcoin chain has no stablecoin supply data; this asset isn't a DeFi chain").
+- **Complementary, not redundant.** CoinMetrics measures per-asset network activity; DeFiLlama measures chain-level DeFi macro state. Both are needed for an honest "what's happening on this chain today?" read. Skipping DeFiLlama because CoinMetrics succeeded would lose the chain-pulse signal entirely.
+
+**Enforcement:**
+1. **Architecture §Component 5a + 5b flow descriptions** explicitly enumerate the required tools (above).
+2. **Sprint plan ACs** for STORY-010, 011a, 011b list the on-chain tools by name as required.
+3. **`tests/unit/test_skills_compliance.py`** grep-asserts that every analyst SKILL.md (`caimts-quick`, `caimts-analyze`) references the required on-chain tool names in its body. Any future skill edit that drops a required reference fails the test.
+4. **STORY-010 / STORY-011a-b implementation notes** document this decision and reference the test for downstream story authors.
+
+**Trade-offs:**
+- **Per-scan cost grows.** Cheap mode adds 9 MCP calls (3 DeFiLlama tools × top-3 symbols) over the original 4 tool families. Net call count went from 13 → 22 in cheap mode at watchlist=3; payloads remain small chain-level summaries so the token budget stays comfortably under NFR-005's 60K target. Deep mode's larger fan-out absorbs the additional calls without crossing NFR-005's 40% session cap.
+- **Skill body verbosity.** Each analyst SKILL.md must enumerate all required tools explicitly rather than abbreviating with `onchain.*`. Worth the cost — explicit tool lists are what STORY-011a's author copies; abbreviation invites omission.
+- **Composite-provider fallthrough still applies.** When CoinMetrics returns `null-with-reason` for `get_network_metrics`, the `CompositeOnChainProvider` falls through to Alchemy which (correctly) also returns `null-with-reason`. The composite returns the LAST attempt's reason, not the most informative one. This is a known imperfect-fallthrough behavior worth a follow-up improvement (prefer non-generic reasons), but it does not weaken this decision: the skill still calls the DeFiLlama tools separately and gets their data populated regardless of how the composite handles `get_network_metrics`.
 
 ### Decision: Project-level MCP registration (Q3)
 

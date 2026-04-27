@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "scan_id": "0fd182cf-db35-41ed-8250-28adee8a6df9",
+  "mode": "quick",
+  "timestamp": "2026-04-25T14:27:13.032527Z",
+  "duration_seconds": 204.372697,
+  "watchlist": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT"
+  ],
+  "watchlist_version": "58d6ad38d8d1",
+  "prescreen_scores": {
+    "BTC/USDT": 0.0781,
+    "ETH/USDT": 0.05,
+    "SOL/USDT": 0.0527
+  },
+  "candidates": [],
+  "per_asset": {
+    "BTC/USDT": {
+      "ta": {
+        "last": 77720,
+        "percentage_24h": 0.027,
+        "quote_volume": 536324135.6594402,
+        "rsi_4h_latest": 53.067814155684296
+      },
+      "onchain": {
+        "asset_slug": "btc",
+        "window_days": 1,
+        "daily_active_addresses_latest": 669638,
+        "daily_active_addresses_average": 669638,
+        "transaction_count_latest": 590597,
+        "transaction_count_average": 590597,
+        "provider": "coinmetrics"
+      },
+      "derivatives": null,
+      "news_sentiment": null
+    },
+    "ETH/USDT": {
+      "ta": {
+        "last": 2317.46,
+        "percentage_24h": 0.559,
+        "quote_volume": 226112309.164057,
+        "rsi_4h_latest": 45.970949352764094
+      },
+      "onchain": {
+        "asset_slug": "eth",
+        "window_days": 1,
+        "daily_active_addresses_latest": 862409,
+        "daily_active_addresses_average": 862409,
+        "transaction_count_latest": 2035895,
+        "transaction_count_average": 2035895,
+        "provider": "coinmetrics"
+      },
+      "derivatives": {
+        "funding_rate_latest": -0.00002141,
+        "mark_price": null
+      },
+      "news_sentiment": null
+    },
+    "SOL/USDT": {
+      "ta": {
+        "last": 86.62,
+        "percentage_24h": 1.038,
+        "quote_volume": 95455298.52617,
+        "rsi_4h_latest": 53.44472696166711
+      },
+      "onchain": null,
+      "derivatives": {
+        "funding_rate_latest": 0.00001927,
+        "mark_price": null
+      },
+      "news_sentiment": null
+    }
+  },
+  "signals_generated": [],
+  "run_metadata": {
+    "skill_id": "caimts-quick",
+    "skill_version": "1.0",
+    "duration_seconds": 204.372697,
+    "token_spend_estimate_pct": null,
+    "mcp_versions": {},
+    "phase4_notes": {
+      "BTC/USDT_funding": "RequestTimeout",
+      "SOL/USDT_onchain": "no_coverage (alchemy)"
+    }
+  },
+  "market_pulse_summary": "## Overall Posture\n\nWatchlist is **range-bound and quiet** today. All three majors trade within ±1.05% on 24h, RSI(4h) clusters in the 46–53 midline (no momentum extremes), and prescreen composite scores top out at 0.08 — well below the 0.6 attention threshold. Perpetual funding rates on ETH and SOL are within ±0.00002 (basically neutral skew). Nothing in the data warrants a directional thesis; this is a sit-on-hands day.\n\n## Noteworthy Assets\n\n- **BTC/USDT** ($77,720, +0.03%, RSI 53.07): Highest prescreen rank (0.078) but the score itself is low. On-chain network activity baseline-typical — 670K daily active addresses, 591K transactions. Funding-rate fetch timed out this scan; rerun if signal needed.\n- **ETH/USDT** ($2,317.46, +0.56%, RSI 45.97): Slightly below RSI midline but inside neutral range. Latest funding marginally negative (-0.00002) with spot up — ambient bearish skew on perp, magnitude below the flip-anomaly threshold. Network activity strong (862K DAA, 2.0M txs).\n- **SOL/USDT** ($86.62, +1.04%, RSI 53.44): Largest 24h move of the watchlist but well under the 5% noteworthy threshold. Latest funding marginally positive (+0.00002). On-chain coverage unavailable (CoinMetrics community lacks SOL slug; Alchemy returns no_coverage).\n\n## Anomalies\n\nNone qualify under the threshold criteria (prescreen >0.6, |%|>5%, RSI <30 or >70, funding-rate flip, network-metrics anomaly). ETH's funding-spot direction divergence is below the flip magnitude; BTC's funding-rate timeout is a fetch issue not a market signal; SOL's missing on-chain panel is a known coverage gap, not new information."
+}
