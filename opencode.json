@@ -1,0 +1,31 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "deepseek/deepseek-v4-pro",
+  "mcp": {
+    "ta": {
+      "type": "local",
+      "command": ["uv", "run", "python", "-m", "caimts.mcp_servers.ta.server"]
+    },
+    "derivs": {
+      "type": "local",
+      "command": ["uv", "run", "python", "-m", "caimts.mcp_servers.derivs.server"]
+    },
+    "onchain": {
+      "type": "local",
+      "command": ["uv", "run", "python", "-m", "caimts.mcp_servers.onchain.server"]
+    },
+    "news": {
+      "type": "local",
+      "command": ["uv", "run", "python", "-m", "caimts.mcp_servers.news.server"]
+    },
+    "analyst": {
+      "type": "local",
+      "command": ["uv", "run", "python", "-m", "caimts.mcp_servers.analyst.server"]
+    }
+  },
+  "permission": {
+    "bash": {
+      "*": "allow"
+    }
+  }
+}
