@@ -3,7 +3,8 @@
 Marked `@pytest.mark.network` — skipped by default. Run with:
     uv run pytest -m network tests/integration/test_ta_integration.py
 
-These hit real Binance + CoinGecko endpoints; keep requests minimal.
+These hit real Binance endpoints; keep requests minimal.
+CoinGecko was removed on 2026-04-28 — all fields are now Binance-only.
 """
 
 from __future__ import annotations
@@ -16,7 +17,6 @@ from caimts.mcp_servers.ta import server as ta_server
 @pytest.fixture(autouse=True)
 def reset_globals(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ta_server, "_binance_client", None)
-    monkeypatch.setattr(ta_server, "_coingecko_client", None)
 
 
 @pytest.mark.network
@@ -36,11 +36,10 @@ def test_live_market_summary_btc() -> None:
     assert result["status"] == "ok", result
     data = result["data"]
     assert data["last"] > 0
-    # CoinGecko free tier sometimes rate-limits in busy windows; tolerate
-    # a populated reason but assert that when cap IS returned, it's > 0.
-    if data["market_cap_reason"] is None:
-        assert data["market_cap"] is not None
-        assert data["market_cap"] > 0
+    assert data["symbol"] == "BTC/USDT"
+    # market_cap removed — all fields are Binance-only since 2026-04-28.
+    assert "market_cap" not in data
+    assert "market_cap_reason" not in data
 
 
 @pytest.mark.network

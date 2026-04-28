@@ -15,7 +15,6 @@ from caimts.common.rate_limit import TokenBucket
 from caimts.mcp_servers.ta import server as ta_server
 from caimts.mcp_servers.ta.cache import TTLCache
 from caimts.mcp_servers.ta.client import BinanceClient
-from caimts.mcp_servers.ta.coingecko import MarketCapResult
 
 
 class _FakeExchange:
@@ -64,21 +63,10 @@ class _FakeExchange:
         }
 
 
-class _FakeCoinGecko:
-    def __init__(self, result: MarketCapResult) -> None:
-        self.result = result
-        self.calls = 0
-
-    def get_market_cap(self, base_symbol: str) -> MarketCapResult:
-        self.calls += 1
-        return self.result
-
-
 @pytest.fixture(autouse=True)
 def reset_globals(monkeypatch: pytest.MonkeyPatch) -> None:
     """Reset module-level clients between tests."""
     monkeypatch.setattr(ta_server, "_binance_client", None)
-    monkeypatch.setattr(ta_server, "_coingecko_client", None)
 
 
 def _install_binance(
@@ -93,12 +81,6 @@ def _install_binance(
     )
     monkeypatch.setattr(ta_server, "_binance_client", client)
     return exchange
-
-
-def _install_coingecko(monkeypatch: pytest.MonkeyPatch, result: MarketCapResult) -> _FakeCoinGecko:
-    fake = _FakeCoinGecko(result)
-    monkeypatch.setattr(ta_server, "_coingecko_client", fake)
-    return fake
 
 
 def test_get_ohlcv_returns_ok_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -159,52 +141,66 @@ def test_get_indicators_unknown_indicator(monkeypatch: pytest.MonkeyPatch) -> No
     assert result["reason"].startswith("unknown_indicator")
 
 
-def test_get_market_summary_with_market_cap(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_get_indicators_latest_only_returns_scalars(monkeypatch: pytest.MonkeyPatch) -> None:
+    """latest_only=True: values are floats, not {latest, series} dicts."""
     _install_binance(monkeypatch)
-    _install_coingecko(monkeypatch, MarketCapResult(value=1e12, reason=None))
+    result = ta_server.get_indicators("BTC/USDT", "1d", ["rsi", "ema20"], limit=60, latest_only=True)
+    assert result["status"] == "ok"
+    data = result["data"]
+    assert set(data.keys()) == {"rsi", "ema20"}
+    for key in ("rsi", "ema20"):
+        assert isinstance(data[key], (float, type(None))), (
+            f"{key} should be a scalar, got {type(data[key])}"
+        )
+
+
+def test_get_indicators_latest_only_compound(monkeypatch: pytest.MonkeyPatch) -> None:
+    """latest_only=True on macd/bbands: component keys expand to scalar values."""
+    _install_binance(monkeypatch)
+    result = ta_server.get_indicators(
+        "BTC/USDT", "1d", ["macd", "bbands"], limit=60, latest_only=True
+    )
+    assert result["status"] == "ok"
+    data = result["data"]
+    assert set(data.keys()) == {"macd", "signal", "hist", "lower", "middle", "upper"}
+    for key in ("macd", "signal", "hist", "lower", "middle", "upper"):
+        assert isinstance(data[key], (float, type(None))), (
+            f"{key} should be a scalar, got {type(data[key])}"
+        )
+
+
+def test_get_indicators_latest_only_false_preserves_series(monkeypatch: pytest.MonkeyPatch) -> None:
+    """latest_only=False (default) still returns {latest, series} envelopes."""
+    _install_binance(monkeypatch)
+    result = ta_server.get_indicators("BTC/USDT", "1d", ["rsi"], limit=60, latest_only=False)
+    assert result["status"] == "ok"
+    data = result["data"]
+    assert "latest" in data["rsi"]
+    assert "series" in data["rsi"]
+    assert len(data["rsi"]["series"]) == 60
+
+
+def test_get_market_summary_returns_binance_fields(monkeypatch: pytest.MonkeyPatch) -> None:
+    """get_market_summary returns price/volume from Binance; no market_cap field."""
+    _install_binance(monkeypatch)
     result = ta_server.get_market_summary("BTC/USDT")
     assert result["status"] == "ok"
     data = result["data"]
     assert data["symbol"] == "BTC/USDT"
     assert data["last"] == 20000.0
-    assert data["market_cap"] == 1e12
-    assert data["market_cap_reason"] is None
-
-
-def test_get_market_summary_degrades_on_coingecko_miss(monkeypatch: pytest.MonkeyPatch) -> None:
-    _install_binance(monkeypatch)
-    _install_coingecko(monkeypatch, MarketCapResult(value=None, reason="no_coingecko_match"))
-    result = ta_server.get_market_summary("XYZ/USDT")
-    assert result["status"] == "ok"
-    data = result["data"]
-    assert data["market_cap"] is None
-    assert data["market_cap_reason"] == "no_coingecko_match"
-    # Binance-sourced fields still intact.
-    assert data["last"] == 20000.0
+    assert data["percentage_24h"] == 1.5
     assert data["base_volume"] == 1234.5
-
-
-def test_get_market_summary_degrades_on_coingecko_rate_limit(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _install_binance(monkeypatch)
-    _install_coingecko(monkeypatch, MarketCapResult(value=None, reason="rate_limited"))
-    result = ta_server.get_market_summary("BTC/USDT")
-    assert result["status"] == "ok"
-    data = result["data"]
-    assert data["market_cap"] is None
-    assert data["market_cap_reason"] == "rate_limited"
+    assert data["quote_volume"] == 6789.0
+    assert "market_cap" not in data
+    assert "market_cap_reason" not in data
 
 
 def test_get_market_summary_binance_rate_limit(monkeypatch: pytest.MonkeyPatch) -> None:
     drained = TokenBucket(capacity=1, refill_rate=1, refill_interval_seconds=60)
     assert drained.acquire()
     _install_binance(monkeypatch, bucket=drained)
-    # CoinGecko shouldn't be reached if Binance fails first.
-    fake_cg = _install_coingecko(monkeypatch, MarketCapResult(value=1.0, reason=None))
     result = ta_server.get_market_summary("BTC/USDT")
     assert result["status"] == "rate_limited"
-    assert fake_cg.calls == 0
 
 
 def test_get_orderbook_depth(monkeypatch: pytest.MonkeyPatch) -> None:

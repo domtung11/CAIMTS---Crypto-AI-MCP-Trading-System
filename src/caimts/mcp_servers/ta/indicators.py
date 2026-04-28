@@ -112,9 +112,26 @@ def compute(df: pd.DataFrame, name: str) -> dict[str, dict[str, object]]:
     raise ValueError(f"unknown indicator: {name}")
 
 
-def compute_many(df: pd.DataFrame, names: list[str]) -> dict[str, dict[str, object]]:
-    """Compute multiple indicators, flattened into a single output dict."""
-    out: dict[str, dict[str, object]] = {}
+def compute_many(
+    df: pd.DataFrame,
+    names: list[str],
+    latest_only: bool = False,
+) -> dict[str, object]:
+    """Compute multiple indicators, flattened into a single output dict.
+
+    When *latest_only* is ``True`` each indicator returns only its current
+    scalar value rather than the full ``{latest, series}`` envelope.
+    Compound indicators (``macd``, ``bbands``) still expand to their
+    component keys, but each value is a ``float | None`` instead of a
+    ``{latest, series}`` dict.  Use this in scan skills where only the
+    current reading matters — it reduces the response payload ~200× per
+    indicator and avoids bloating the LLM context with series arrays.
+    """
+    out: dict[str, object] = {}
     for name in names:
-        out.update(compute(df, name))
+        result = compute(df, name)
+        if latest_only:
+            out.update({k: v["latest"] for k, v in result.items()})
+        else:
+            out.update(result)
     return out

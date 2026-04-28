@@ -29,6 +29,13 @@ class IndicatorValue(BaseModel):
 
 
 class MarketSummary(BaseModel):
+    """Spot market summary — Binance-sourced only.
+
+    market_cap / market_cap_reason were removed on 2026-04-28:
+    CoinGecko returned null for all tested majors and added an
+    unnecessary network dependency. Fields are now Binance-only.
+    """
+
     model_config = ConfigDict(extra="forbid")
 
     symbol: str
@@ -36,8 +43,6 @@ class MarketSummary(BaseModel):
     percentage_24h: float | None
     base_volume: float | None
     quote_volume: float | None
-    market_cap: float | None = None
-    market_cap_reason: str | None = None
 
 
 class OrderbookSnapshot(BaseModel):

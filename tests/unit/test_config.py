@@ -1,27 +1,22 @@
-"""Tests for caimts.common.config (watchlist loader, STORY-001 + STORY-006)."""
+"""Tests for caimts.common.config (watchlist loader, STORY-001 + STORY-006).
+
+2026-04-28 update: CoinGecko removed from top-N resolution. ``_resolve_top_n_symbols``
+now slices ``CURATED_TOP_30`` and filters to active Binance spot markets — no
+external API required. Tests that previously mocked CoinGecko + WatchlistTopNCache
+have been replaced with curated-list–aware equivalents. Cache fallback tests are
+removed (nothing to fall back from when the source is a hardcoded constant).
+"""
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from caimts.common.config import WatchlistConfig, load_watchlist
-from caimts.common.watchlist_cache import WatchlistTopNCache
+from caimts.common.config import CURATED_TOP_30, WatchlistConfig, load_watchlist
 
 # --------- fakes -------------------------------------------------------------
-
-
-class FakeCoinGecko:
-    """Minimal CoinGeckoClient substitute honoring list_top_n_by_market_cap."""
-
-    def __init__(self, result: list[str] | None) -> None:
-        self.result = result
-        self.calls: list[int] = []
-
-    def list_top_n_by_market_cap(self, n: int) -> list[str] | None:
-        self.calls.append(n)
-        return self.result
 
 
 def _market(base: str, quote: str = "USDT", *, active: bool = True, spot: bool = True) -> dict:
@@ -31,28 +26,31 @@ def _market(base: str, quote: str = "USDT", *, active: bool = True, spot: bool =
 class FakeExchange:
     """Stand-in for ccxt.binance — only implements load_markets()."""
 
-    def __init__(self, markets: dict[str, dict]) -> None:
+    def __init__(self, markets: dict[str, Any]) -> None:
         self._markets = markets
 
-    def load_markets(self) -> dict[str, dict]:
+    def load_markets(self) -> dict[str, Any]:
         return self._markets
 
 
 def _binance_markets_fixture() -> dict[str, dict]:
-    """A small fixture of Binance markets covering the tests' symbols."""
+    """Fixture covering the first 10 CURATED_TOP_30 entries + edge cases."""
     return {
-        "BTC/USDT": _market("BTC"),
-        "ETH/USDT": _market("ETH"),
-        "SOL/USDT": _market("SOL"),
-        "DOGE/USDT": _market("DOGE"),
-        "XRP/USDT": _market("XRP"),
-        "ADA/USDT": _market("ADA"),
-        # Inactive market — should be filtered out.
-        "DEAD/USDT": _market("DEAD", active=False),
-        # Non-spot market — should be filtered out.
+        # First 10 curated symbols — all active spot /USDT.
+        "BTC/USDT":    _market("BTC"),
+        "ETH/USDT":    _market("ETH"),
+        "XRP/USDT":    _market("XRP"),
+        "BNB/USDT":    _market("BNB"),
+        "SOL/USDT":    _market("SOL"),
+        "DOGE/USDT":   _market("DOGE"),
+        "ADA/USDT":    _market("ADA"),
+        "TRX/USDT":    _market("TRX"),
+        "LINK/USDT":   _market("LINK"),
+        "TON/USDT":    _market("TON"),
+        # Edge cases: inactive, non-spot, wrong quote — must be filtered out.
+        "DEAD/USDT":   _market("DEAD", active=False),
         "BTC/USDT:USDT": _market("BTC", spot=False),
-        # Non-USDT quote — should be filtered out.
-        "BTC/BUSD": _market("BTC", quote="BUSD"),
+        "BTC/BUSD":    _market("BTC", quote="BUSD"),
     }
 
 
@@ -60,6 +58,39 @@ def _write_yaml(tmp_path: Path, body: str) -> Path:
     p = tmp_path / "watchlist.yaml"
     p.write_text(body, encoding="utf-8")
     return p
+
+
+# --------- CURATED_TOP_30 sanity checks --------------------------------------
+
+
+def test_curated_top_30_has_exactly_30_entries() -> None:
+    """CURATED_TOP_30 must stay at exactly 30 entries."""
+    assert len(CURATED_TOP_30) == 30, (
+        f"CURATED_TOP_30 has {len(CURATED_TOP_30)} entries, expected 30. "
+        "If you added or removed an asset, update this test too."
+    )
+
+
+def test_curated_top_30_has_no_stablecoins() -> None:
+    """Stablecoins must never appear in the curated list."""
+    stablecoins = {"USDT", "USDC", "BUSD", "DAI", "FDUSD", "TUSD", "USDS", "PYUSD", "LUSD"}
+    overlap = stablecoins & set(CURATED_TOP_30)
+    assert not overlap, (
+        f"Stablecoin(s) found in CURATED_TOP_30: {overlap}. "
+        "Remove them — stablecoins carry no directional trading signal."
+    )
+
+
+def test_curated_top_30_has_no_duplicates() -> None:
+    assert len(CURATED_TOP_30) == len(set(CURATED_TOP_30)), (
+        "CURATED_TOP_30 contains duplicate entries."
+    )
+
+
+def test_curated_top_30_starts_with_btc_eth() -> None:
+    """BTC and ETH must remain the top 2 — they anchor the curated order."""
+    assert CURATED_TOP_30[0] == "BTC"
+    assert CURATED_TOP_30[1] == "ETH"
 
 
 # --------- backward compatibility (STORY-001) --------------------------------
@@ -94,63 +125,54 @@ def test_symbols_normalized_to_uppercase(tmp_path: Path) -> None:
     assert cfg.symbols == ["BTC/USDT", "ETH/USDT"]
 
 
-# --------- top-N resolution (STORY-006) --------------------------------------
+# --------- top-N resolution via curated list (STORY-006) ---------------------
 
 
-def test_top_n_resolves_via_coingecko_and_filters_binance_markets(tmp_path: Path) -> None:
+def test_top_n_resolves_from_curated_list_filtered_to_binance(tmp_path: Path) -> None:
+    """top-N takes first N entries from CURATED_TOP_30 and filters to Binance spot."""
     p = _write_yaml(tmp_path, "top: 5\n")
-    # CoinGecko returns 5 top coins; FakeExchange supports 4 as active spot/USDT.
-    cg = FakeCoinGecko(result=["BTC", "ETH", "USDT", "SOL", "BNB"])
-    cache = WatchlistTopNCache(path=tmp_path / "cache.json")
-    exchange = FakeExchange(_binance_markets_fixture())
+    # First 5 curated: BTC, ETH, XRP, BNB, SOL — all in the fixture.
+    cfg = load_watchlist(p, exchange=FakeExchange(_binance_markets_fixture()))
+    assert cfg.symbols == ["BTC/USDT", "ETH/USDT", "XRP/USDT", "BNB/USDT", "SOL/USDT"]
 
-    cfg = load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
 
-    # USDT self-quoted and BNB not in the fixture → filtered out.
-    assert cfg.symbols == ["BTC/USDT", "ETH/USDT", "SOL/USDT"]
-    assert cg.calls == [5]
+def test_top_n_skips_curated_symbols_not_on_binance(tmp_path: Path) -> None:
+    """Curated symbols without an active Binance spot market are silently skipped."""
+    p = _write_yaml(tmp_path, "top: 5\n")
+    # Only BTC and SOL in this narrow fixture; ETH, XRP, BNB are absent.
+    narrow = {"BTC/USDT": _market("BTC"), "SOL/USDT": _market("SOL")}
+    cfg = load_watchlist(p, exchange=FakeExchange(narrow))
+    assert cfg.symbols == ["BTC/USDT", "SOL/USDT"]
 
 
 def test_top_n_plus_include_adds_explicit_pair(tmp_path: Path) -> None:
     p = _write_yaml(tmp_path, "top: 3\ninclude:\n  - DOGE/USDT\n")
-    cg = FakeCoinGecko(result=["BTC", "ETH", "SOL"])
-    cache = WatchlistTopNCache(path=tmp_path / "cache.json")
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    cfg = load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
-    assert cfg.symbols == ["BTC/USDT", "ETH/USDT", "SOL/USDT", "DOGE/USDT"]
+    # First 3 curated: BTC, ETH, XRP. DOGE is appended via include.
+    cfg = load_watchlist(p, exchange=FakeExchange(_binance_markets_fixture()))
+    assert cfg.symbols == ["BTC/USDT", "ETH/USDT", "XRP/USDT", "DOGE/USDT"]
 
 
 def test_top_n_plus_exclude_removes_pair(tmp_path: Path) -> None:
-    p = _write_yaml(tmp_path, "top: 3\nexclude:\n  - SOL/USDT\n")
-    cg = FakeCoinGecko(result=["BTC", "ETH", "SOL"])
-    cache = WatchlistTopNCache(path=tmp_path / "cache.json")
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    cfg = load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
+    p = _write_yaml(tmp_path, "top: 3\nexclude:\n  - XRP/USDT\n")
+    # First 3 curated: BTC, ETH, XRP. XRP excluded → [BTC, ETH].
+    cfg = load_watchlist(p, exchange=FakeExchange(_binance_markets_fixture()))
     assert cfg.symbols == ["BTC/USDT", "ETH/USDT"]
 
 
 def test_top_n_include_and_exclude_combined(tmp_path: Path) -> None:
     p = _write_yaml(
         tmp_path,
-        "top: 3\ninclude:\n  - DOGE/USDT\n  - XRP/USDT\nexclude:\n  - SOL/USDT\n",
+        "top: 3\ninclude:\n  - DOGE/USDT\nexclude:\n  - ETH/USDT\n",
     )
-    cg = FakeCoinGecko(result=["BTC", "ETH", "SOL"])
-    cache = WatchlistTopNCache(path=tmp_path / "cache.json")
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    cfg = load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
-    assert cfg.symbols == ["BTC/USDT", "ETH/USDT", "DOGE/USDT", "XRP/USDT"]
+    # First 3 curated: BTC, ETH, XRP. ETH excluded. DOGE appended.
+    cfg = load_watchlist(p, exchange=FakeExchange(_binance_markets_fixture()))
+    assert cfg.symbols == ["BTC/USDT", "XRP/USDT", "DOGE/USDT"]
 
 
 def test_include_overlapping_top_n_is_deduped(tmp_path: Path) -> None:
     p = _write_yaml(tmp_path, "top: 2\ninclude:\n  - BTC/USDT\n")
-    cg = FakeCoinGecko(result=["BTC", "ETH"])
-    cache = WatchlistTopNCache(path=tmp_path / "cache.json")
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    cfg = load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
+    # BTC already in top-2; include must not add a duplicate.
+    cfg = load_watchlist(p, exchange=FakeExchange(_binance_markets_fixture()))
     assert cfg.symbols == ["BTC/USDT", "ETH/USDT"]
 
 
@@ -159,11 +181,7 @@ def test_exclude_wins_over_include(tmp_path: Path) -> None:
         tmp_path,
         "top: 2\ninclude:\n  - DOGE/USDT\nexclude:\n  - DOGE/USDT\n",
     )
-    cg = FakeCoinGecko(result=["BTC", "ETH"])
-    cache = WatchlistTopNCache(path=tmp_path / "cache.json")
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    cfg = load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
+    cfg = load_watchlist(p, exchange=FakeExchange(_binance_markets_fixture()))
     assert cfg.symbols == ["BTC/USDT", "ETH/USDT"]
 
 
@@ -172,73 +190,16 @@ def test_include_exclude_are_case_insensitive(tmp_path: Path) -> None:
         tmp_path,
         "top: 2\ninclude:\n  - doge/usdt\nexclude:\n  - Eth/Usdt\n",
     )
-    cg = FakeCoinGecko(result=["BTC", "ETH"])
-    cache = WatchlistTopNCache(path=tmp_path / "cache.json")
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    cfg = load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
+    # top-2 = BTC + ETH; ETH excluded (case-insensitive); DOGE included.
+    cfg = load_watchlist(p, exchange=FakeExchange(_binance_markets_fixture()))
     assert cfg.symbols == ["BTC/USDT", "DOGE/USDT"]
 
 
-# --------- cache fallback ----------------------------------------------------
-
-
-def test_coingecko_success_populates_cache(tmp_path: Path) -> None:
-    p = _write_yaml(tmp_path, "top: 2\n")
-    cache_path = tmp_path / "cache.json"
-    cg = FakeCoinGecko(result=["BTC", "ETH"])
-    cache = WatchlistTopNCache(path=cache_path)
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
-    assert cache.get(2, "USDT") == ["BTC/USDT", "ETH/USDT"]
-
-
-def test_coingecko_down_falls_back_to_fresh_cache(tmp_path: Path) -> None:
-    p = _write_yaml(tmp_path, "top: 2\n")
-    cache_path = tmp_path / "cache.json"
-    cache = WatchlistTopNCache(path=cache_path)
-    cache.put(2, "USDT", ["BTC/USDT", "ETH/USDT"])
-
-    cg = FakeCoinGecko(result=None)  # simulates API failure
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    cfg = load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
-    assert cfg.symbols == ["BTC/USDT", "ETH/USDT"]
-
-
-def test_coingecko_down_falls_back_to_stale_cache(tmp_path: Path) -> None:
-    """If the cache TTL is small enough to expire, stale fallback still works."""
-    import json
-    from datetime import UTC, datetime, timedelta
-
-    p = _write_yaml(tmp_path, "top: 2\n")
-    cache_path = tmp_path / "cache.json"
-    # Seed cache with a stale timestamp (2 days ago).
-    stale_ts = (datetime.now(UTC) - timedelta(days=2)).isoformat()
-    cache_path.write_text(
-        json.dumps(
-            {"top_2_USDT": {"symbols": ["BTC/USDT", "ETH/USDT"], "cached_at": stale_ts}}
-        ),
-        encoding="utf-8",
-    )
-    cache = WatchlistTopNCache(path=cache_path, ttl_seconds=3600.0)
-
-    cg = FakeCoinGecko(result=None)
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    cfg = load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
-    assert cfg.symbols == ["BTC/USDT", "ETH/USDT"]
-
-
-def test_coingecko_down_and_no_cache_raises(tmp_path: Path) -> None:
-    p = _write_yaml(tmp_path, "top: 2\n")
-    cg = FakeCoinGecko(result=None)
-    cache = WatchlistTopNCache(path=tmp_path / "cache.json")
-    exchange = FakeExchange(_binance_markets_fixture())
-
+def test_top_n_raises_when_no_curated_symbol_is_on_binance(tmp_path: Path) -> None:
+    """If the exchange has no matching spot markets, resolution must raise."""
+    p = _write_yaml(tmp_path, "top: 5\n")
     with pytest.raises(RuntimeError, match="unable to resolve top-"):
-        load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
+        load_watchlist(p, exchange=FakeExchange({}))
 
 
 # --------- validation errors -------------------------------------------------
@@ -291,15 +252,12 @@ def test_error_when_yaml_not_mapping(tmp_path: Path) -> None:
         load_watchlist(p)
 
 
-def test_error_when_resolved_list_is_empty(tmp_path: Path) -> None:
-    """top-N returns symbols but none match Binance markets, no include fills in."""
-    p = _write_yaml(tmp_path, "top: 2\n")
-    cg = FakeCoinGecko(result=["FAKECOIN1", "FAKECOIN2"])  # not in fixture
-    cache = WatchlistTopNCache(path=tmp_path / "cache.json")
-    exchange = FakeExchange(_binance_markets_fixture())
-
-    with pytest.raises(Exception, match="empty symbol list|unable to resolve"):
-        load_watchlist(p, coingecko=cg, cache=cache, exchange=exchange)
+def test_error_when_all_top_n_excluded(tmp_path: Path) -> None:
+    """Excluding the only top-1 result produces an empty resolved list → error."""
+    p = _write_yaml(tmp_path, "top: 1\nexclude:\n  - BTC/USDT\n")
+    # top-1 curated = BTC; excluded → empty.
+    with pytest.raises(Exception, match="empty symbol list"):
+        load_watchlist(p, exchange=FakeExchange(_binance_markets_fixture()))
 
 
 # --------- re-read on every call (FR-005 acceptance) -------------------------

@@ -1,9 +1,12 @@
 """Config loaders.
 
 STORY-001: minimal watchlist loader returning symbols + version hash.
-STORY-006: adds `top: N` preset, `include`/`exclude` filters, CoinGecko
-top-N resolution with a 24h disk cache fallback, and a Binance spot-market
-filter so the resolved list only contains tradable pairs.
+STORY-006: adds `top: N` preset, `include`/`exclude` filters, and a Binance
+spot-market filter so the resolved list only contains tradable pairs.
+Originally used CoinGecko for top-N resolution; replaced by a curated
+hardcoded list (2026-04-28 provider-rationalization decision — CoinGecko
+returned zero actionable data for the three tested majors and added a
+network dependency that could block every scan startup).
 STORY-008: adds `AnalystConfig` + `load_analyst_config()` for pre-screen
 ranking weights, thresholds, and timeframes.
 """
@@ -19,8 +22,55 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from caimts.common.watchlist_cache import WatchlistTopNCache
-from caimts.mcp_servers.ta.coingecko import CoinGeckoClient
+# ---------------------------------------------------------------------------
+# Curated top-30 non-stablecoin cryptocurrency list (by approximate market cap)
+# Last updated: 2026-04-28
+#
+# Rules:
+#   - Stablecoins excluded (USDT, USDC, DAI, BUSD, FDUSD, USDS, etc.)
+#   - Wrapped tokens excluded (WBTC → trade BTC directly)
+#   - Exchange-native tokens with no Binance USDT pair excluded (e.g. LEO)
+#   - Order is approximate market-cap rank; not guaranteed to be exact
+#
+# To update: edit this tuple and re-run the test suite. The Binance market
+# filter in _filter_to_binance_markets() will silently drop any symbol that
+# no longer has an active spot /USDT pair, so stale entries are safe.
+#
+# Future paid-tier on-chain providers slot into OnChainProvider / CompositeOnChainProvider,
+# NOT into this list.
+# ---------------------------------------------------------------------------
+CURATED_TOP_30: tuple[str, ...] = (
+    "BTC",    # Bitcoin
+    "ETH",    # Ethereum
+    "XRP",    # XRP
+    "BNB",    # BNB
+    "SOL",    # Solana
+    "DOGE",   # Dogecoin
+    "ADA",    # Cardano
+    "TRX",    # TRON
+    "LINK",   # Chainlink
+    "TON",    # Toncoin
+    "AVAX",   # Avalanche
+    "SHIB",   # Shiba Inu
+    "SUI",    # Sui
+    "HBAR",   # Hedera
+    "DOT",    # Polkadot
+    "BCH",    # Bitcoin Cash
+    "LTC",    # Litecoin
+    "UNI",    # Uniswap
+    "NEAR",   # NEAR Protocol
+    "APT",    # Aptos
+    "ICP",    # Internet Computer
+    "POL",    # Polygon (formerly MATIC)
+    "ATOM",   # Cosmos Hub
+    "ETC",    # Ethereum Classic
+    "OP",     # Optimism
+    "ARB",    # Arbitrum
+    "FIL",    # Filecoin
+    "VET",    # VeChain
+    "RENDER", # Render Network
+    "PEPE",   # Pepe
+)
 
 logger = logging.getLogger(__name__)
 
@@ -115,49 +165,28 @@ def _filter_to_binance_markets(
 def _resolve_top_n_symbols(
     n: int,
     quote: str,
-    coingecko: CoinGeckoClient,
-    cache: WatchlistTopNCache,
     exchange: Any,
 ) -> list[str]:
-    """Resolve top-N trading pairs with CoinGecko + cache fallback.
+    """Resolve top-N trading pairs from the curated market-cap list.
 
-    Strategy: fresh CoinGecko call → filter to Binance markets → cache refresh.
-    On CoinGecko failure, fall back to cache (fresh, then stale as last resort).
-    Raises if neither fresh nor cached data is available.
+    Slices CURATED_TOP_30 to the first ``n`` entries, then filters to active
+    Binance spot markets for the given quote currency. Returns pairs in curated
+    rank order. Raises if no curated symbol has an active Binance spot market
+    (which would indicate a configuration problem, not a normal data gap).
+
+    No external API is required — CoinGecko was removed on 2026-04-28 after it
+    returned zero actionable data for the three tested majors and introduced a
+    network dependency that could block every scan startup.
     """
-    fresh_bases = coingecko.list_top_n_by_market_cap(n)
-    if fresh_bases is not None:
-        resolved = _filter_to_binance_markets(fresh_bases, exchange, quote)
-        if resolved:
-            cache.put(n, quote, resolved)
-            return resolved
-        logger.warning(
-            "coingecko returned top-%s but zero Binance %s markets matched; "
-            "attempting cache fallback",
-            n,
-            quote,
+    candidates = list(CURATED_TOP_30[:n])
+    resolved = _filter_to_binance_markets(candidates, exchange, quote)
+    if not resolved:
+        raise RuntimeError(
+            f"unable to resolve top-{n} {quote} watchlist: "
+            "none of the curated symbols matched an active Binance spot market — "
+            "check CURATED_TOP_30 in config.py or the exchange connection"
         )
-
-    cached = cache.get(n, quote)
-    if cached is not None:
-        logger.info(
-            "using cached top-%s %s watchlist (fresh lookup unavailable)", n, quote
-        )
-        return cached
-
-    stale = cache.get(n, quote, allow_stale=True)
-    if stale is not None:
-        logger.warning(
-            "using STALE cached top-%s %s watchlist (fresh + fresh-cache unavailable)",
-            n,
-            quote,
-        )
-        return stale
-
-    raise RuntimeError(
-        f"unable to resolve top-{n} {quote} watchlist: "
-        "coingecko unavailable and no cache present"
-    )
+    return resolved
 
 
 def _default_exchange() -> Any:
@@ -170,20 +199,23 @@ def _default_exchange() -> Any:
 def load_watchlist(
     path: Path | str = DEFAULT_WATCHLIST_PATH,
     *,
-    coingecko: CoinGeckoClient | None = None,
-    cache: WatchlistTopNCache | None = None,
     exchange: Any | None = None,
     quote: str = DEFAULT_QUOTE,
 ) -> WatchlistConfig:
     """Load a watchlist YAML file.
 
-    Backwards-compatible: Sprint 1's simple `symbols: [...]` form still loads.
-    STORY-006 additionally supports `top: N` with optional `include` / `exclude`
-    lists. `top` is resolved via CoinGecko top-by-marketcap, filtered to
-    Binance active spot pairs for the configured quote (default USDT), and
-    cached to `.cache/watchlist-top-n.json` with a 24h TTL for resilience.
+    Backwards-compatible: Sprint 1's simple ``symbols: [...]`` form still loads.
+    STORY-006 additionally supports ``top: N`` with optional ``include`` /
+    ``exclude`` lists. ``top`` is resolved from the hardcoded ``CURATED_TOP_30``
+    list (no external API), then filtered to active Binance spot pairs for the
+    configured quote currency (default USDT).
 
-    Returns a `WatchlistConfig` with a content-addressable `version` hash
+    CoinGecko was removed on 2026-04-28: it returned zero actionable data for
+    the three tested majors (BTC/ETH/SOL) and introduced a network dependency
+    that could block every scan startup. The curated list is maintained manually
+    in ``CURATED_TOP_30`` at the top of this module.
+
+    Returns a ``WatchlistConfig`` with a content-addressable ``version`` hash
     derived from the sorted resolved symbol list (per FR-005 — snapshot
     metadata can record which watchlist produced which scan).
     """
@@ -201,11 +233,9 @@ def load_watchlist(
         resolved = [_normalize_pair(s) for s in parsed.symbols if s.strip()]
     else:
         assert parsed.top is not None  # enforced by WatchlistFile validator
-        cg = coingecko if coingecko is not None else CoinGeckoClient()
-        cache_ = cache if cache is not None else WatchlistTopNCache()
         exch = exchange if exchange is not None else _default_exchange()
 
-        base = _resolve_top_n_symbols(parsed.top, quote, cg, cache_, exch)
+        base = _resolve_top_n_symbols(parsed.top, quote, exch)
         include = [_normalize_pair(s) for s in parsed.include if s.strip()]
         exclude = {_normalize_pair(s) for s in parsed.exclude if s.strip()}
 

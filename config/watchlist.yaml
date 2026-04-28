@@ -8,15 +8,16 @@
 #         - ETH/USDT
 #
 # (2) Top-N preset with optional filters (STORY-006):
-#       top: 30                 # top 30 by market cap (1..250) via CoinGecko
-#       include:                # force-add these pairs
+#       top: 30                 # top 30 from curated market-cap list (1..250)
+#       include:                # force-add these pairs (appended after top-N)
 #         - DOGE/USDT
 #       exclude:                # remove these from the resolved list
-#         - USDT/USDT
+#         - SHIB/USDT
 #
-# Top-N results are filtered to Binance active spot /USDT markets and
-# cached to .cache/watchlist-top-n.json for 24h so a CoinGecko outage
-# mid-scan doesn't block a run.
+# Top-N draws from CURATED_TOP_30 in src/caimts/common/config.py (updated
+# 2026-04-28; no external API needed). Results are filtered to Binance active
+# spot /USDT markets so only tradable pairs are returned. Update the curated
+# list in config.py when the market composition shifts materially.
 #
 # `symbols` and `top` are mutually exclusive. `include` / `exclude` are
 # only valid alongside `top`.
@@ -24,13 +25,7 @@
 # Pick ONE of the two forms below.
 
 version: "1.0"
-symbols:
-  - BTC/USDT
-  - ETH/USDT
-  - SOL/USDT
-
-# Example top-N form (uncomment to use instead):
-# top: 30
+top: 30
 # include:
 #   - DOGE/USDT
 # exclude:

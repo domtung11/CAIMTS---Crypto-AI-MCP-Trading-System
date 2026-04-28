@@ -11,9 +11,10 @@ All tools return a JSON envelope:
 - rate limit: `{"status": "rate_limited", "retry_after": 1.0}`
 - error: `{"status": "error", "reason": "<code>"}`
 
-`get_market_summary` is special: CoinGecko rate-limits/misses set
-`market_cap: null` with `market_cap_reason` but never fail the tool —
-Binance-sourced fields are the authoritative portion.
+CoinGecko was removed on 2026-04-28 (provider-rationalization decision):
+it returned null market_cap for all three tested majors (BTC/ETH/SOL)
+and added a network round-trip that could block every scan startup.
+All fields are now sourced exclusively from Binance.
 """
 
 from __future__ import annotations
@@ -32,12 +33,10 @@ from caimts.mcp_servers.ta.client import (
     ExchangeError,
     RateLimitedError,
 )
-from caimts.mcp_servers.ta.coingecko import CoinGeckoClient
 
 mcp = FastMCP("caimts-ta")
 
 _binance_client: BinanceClient | None = None
-_coingecko_client: CoinGeckoClient | None = None
 
 
 def _get_binance() -> BinanceClient:
@@ -45,13 +44,6 @@ def _get_binance() -> BinanceClient:
     if _binance_client is None:
         _binance_client = BinanceClient()
     return _binance_client
-
-
-def _get_coingecko() -> CoinGeckoClient:
-    global _coingecko_client
-    if _coingecko_client is None:
-        _coingecko_client = CoinGeckoClient()
-    return _coingecko_client
 
 
 def _ok(data: Any) -> dict[str, Any]:
@@ -98,18 +90,23 @@ def get_indicators(
     timeframe: str,
     indicators: list[str],
     limit: int = 200,
+    latest_only: bool = False,
 ) -> dict[str, Any]:
     """Compute pandas-ta indicators on OHLCV for `symbol`.
 
     Supported indicator names: rsi, macd, ema20, ema50, sma50, sma200,
     bbands, atr. Each returns `{latest, series}`; macd/bbands expand
     into their components (macd/signal/hist, lower/middle/upper).
+
+    When `latest_only=True`, each value is the latest scalar instead of
+    a `{latest, series}` dict — use in scan workflows where series data
+    is not needed.  Reduces response payload ~200× per indicator.
     """
     unknown = [n for n in indicators if n not in indicator_lib.SUPPORTED_INDICATORS]
     if unknown:
         return _error(f"unknown_indicator:{unknown[0]}")
 
-    emit("ta", f"get_indicators {symbol} {timeframe} {indicators}")
+    emit("ta", f"get_indicators {symbol} {timeframe} {indicators} latest_only={latest_only}")
     try:
         rows = _get_binance().fetch_ohlcv(symbol, timeframe, limit)
     except RateLimitedError:
@@ -127,17 +124,18 @@ def get_indicators(
         return _error(str(exc))
 
     df = pd.DataFrame(rows)
-    computed = indicator_lib.compute_many(df, indicators)
+    computed = indicator_lib.compute_many(df, indicators, latest_only=latest_only)
     return _ok(computed)
 
 
 @mcp.tool()
 def get_market_summary(symbol: str) -> dict[str, Any]:
-    """Return spot price, 24h change, volumes, and market cap for `symbol`.
+    """Return spot price, 24h change, and volumes for `symbol`.
 
-    Market cap is looked up via CoinGecko; if unavailable (unknown symbol,
-    ambiguous match, rate-limited), `market_cap` is null with a non-null
-    `market_cap_reason`. Binance-sourced fields always populate on success.
+    All fields are sourced from Binance spot markets. Market cap is not
+    returned — CoinGecko (the former source) was removed on 2026-04-28
+    after it returned null for all tested majors and added an unnecessary
+    network dependency.
     """
     emit("ta", f"get_market_summary {symbol}")
     try:
@@ -149,15 +147,7 @@ def get_market_summary(symbol: str) -> dict[str, Any]:
     except ExchangeError as exc:
         return _error(str(exc))
 
-    base_symbol = symbol.split("/")[0] if "/" in symbol else symbol
-    cap_result = _get_coingecko().get_market_cap(base_symbol)
-
-    summary = {
-        "symbol": symbol,
-        **ticker,
-        "market_cap": cap_result.value,
-        "market_cap_reason": cap_result.reason,
-    }
+    summary = {"symbol": symbol, **ticker}
     return _ok(summary)
 
 
