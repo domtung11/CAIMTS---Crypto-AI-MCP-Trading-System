@@ -52,13 +52,16 @@ REQUIRED_ONCHAIN_TOOLS_BOTH_MODES: tuple[str, ...] = (
     "mcp__onchain__get_stablecoin_supply",
 )
 
-# Alchemy tools additionally required for DEEP MODE only. Cheap mode
-# deliberately skips these (token budget; whale-activity flows are
-# deep-mode-flavored signals).
-REQUIRED_ONCHAIN_TOOLS_DEEP_MODE_ONLY: tuple[str, ...] = (
-    "mcp__onchain__get_exchange_flows",
-    "mcp__onchain__get_whale_activity",
-)
+# Alchemy tools were previously required for DEEP MODE only, but were
+# removed in the 2026-04-28 provider-rationalization decision (Alchemy
+# pagination at deep-mode scale was structurally too slow — 460-request
+# worst case per ETH call). On-chain coverage is now DeFiLlama-primary +
+# CoinMetrics-free-secondary, with an extensibility seam (the
+# ``OnChainProvider`` abstract base class + ``CompositeOnChainProvider``)
+# reserved for future paid-tier additions. The tuple is kept (empty)
+# rather than deleted to preserve the parametrize structure: future paid-
+# tier additions slot in here.
+REQUIRED_ONCHAIN_TOOLS_DEEP_MODE_ONLY: tuple[str, ...] = ()
 
 
 def _read_skill_body(path: Path) -> str:

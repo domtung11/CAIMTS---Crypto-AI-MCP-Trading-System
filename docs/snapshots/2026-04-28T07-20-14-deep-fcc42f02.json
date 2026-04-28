@@ -1,0 +1,350 @@
+{
+  "schema_version": "1.0",
+  "scan_id": "fcc42f02-9370-4259-8f2b-38deafbe4421",
+  "mode": "deep",
+  "timestamp": "2026-04-28T07:20:14.206000Z",
+  "duration_seconds": 954.78,
+  "watchlist": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT"
+  ],
+  "watchlist_version": "58d6ad38d8d1",
+  "prescreen_scores": {
+    "BTC/USDT": 0.0789,
+    "ETH/USDT": 0.1879,
+    "SOL/USDT": 0.199
+  },
+  "candidates": [
+    "SOL/USDT",
+    "ETH/USDT",
+    "BTC/USDT"
+  ],
+  "per_asset": {
+    "SOL/USDT": {
+      "ta": {
+        "last": 83.74,
+        "percentage_24h": -2.116,
+        "quote_volume": 195984746,
+        "rsi_4h_latest": 36.32,
+        "rsi_1d_latest": 46.23,
+        "rsi_1w_latest": 34.67,
+        "macd_4h_latest": {
+          "macd": -0.52,
+          "signal": -0.24,
+          "histogram": -0.281
+        },
+        "macd_1d_latest": {
+          "macd": 0.118,
+          "signal": 0.193,
+          "histogram": -0.075
+        },
+        "macd_1w_latest": {
+          "macd": -18.99,
+          "signal": -20.64,
+          "histogram": 1.64
+        },
+        "ema20_4h_latest": 85.47,
+        "ema50_4h_latest": 85.78,
+        "ema20_1d_latest": 85.36,
+        "ema50_1d_latest": 86.81,
+        "ema20_1w_latest": 101.12,
+        "ema50_1w_latest": 128.68,
+        "sma50_4h_latest": 85.97,
+        "sma200_4h_latest": 84.09,
+        "sma50_1d_latest": 85.9,
+        "sma200_1d_latest": 120.1,
+        "sma50_1w_latest": 145.04,
+        "sma200_1w_latest": 105.28,
+        "bbands_4h_latest": {
+          "lower": 83.62,
+          "mid": 85.81,
+          "upper": 87.99
+        },
+        "bbands_1d_latest": {
+          "lower": 81.84,
+          "mid": 85.47,
+          "upper": 89.1
+        },
+        "bbands_1w_latest": {
+          "lower": 55.39,
+          "mid": 99.07,
+          "upper": 142.75
+        },
+        "atr_4h_latest": 1.05,
+        "atr_1d_latest": 3.37,
+        "atr_1w_latest": 16.71
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": {
+          "chain": "Solana",
+          "current_tvl": 5490000000,
+          "pct_change": -0.87
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "chain": "Solana",
+          "total_volume": 9960000000,
+          "latest_24h": null,
+          "pct_change_vs_window_start": null
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "chain": "Solana",
+          "current_supply_usd": 15860000000,
+          "net_flow": -409000000,
+          "pct_change": null
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate": {
+          "funding_rate": -0.00011394,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "open_interest_usd": 805000000
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "long_short_ratio": 2.79
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": {
+          "article_count": 4,
+          "overall_sentiment": "neutral"
+        },
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_coverage"
+      }
+    },
+    "ETH/USDT": {
+      "ta": {
+        "last": 2276.77,
+        "percentage_24h": -1.871,
+        "quote_volume": 542901025,
+        "rsi_4h_latest": 40.17,
+        "rsi_1d_latest": 50.57,
+        "rsi_1w_latest": 42.9,
+        "macd_4h_latest": {
+          "macd": -10.22,
+          "signal": -4.03,
+          "histogram": -6.19
+        },
+        "macd_1d_latest": {
+          "macd": 39.56,
+          "signal": 50.75,
+          "histogram": -11.2
+        },
+        "macd_1w_latest": {
+          "macd": -269.18,
+          "signal": -314.41,
+          "histogram": 45.23
+        },
+        "ema20_4h_latest": 2316.92,
+        "ema50_4h_latest": 2322.37,
+        "ema20_1d_latest": 2291.81,
+        "ema50_1d_latest": 2242.83,
+        "ema20_1w_latest": 2432.02,
+        "ema50_1w_latest": 2762.49,
+        "sma50_4h_latest": 2327.66,
+        "sma200_4h_latest": 2210.71,
+        "sma50_1d_latest": 2194.13,
+        "sma200_1d_latest": 2762.2,
+        "sma50_1w_latest": 3083.17,
+        "sma200_1w_latest": 2457.03,
+        "bbands_4h_latest": {
+          "lower": 2259.76,
+          "mid": 2320.82,
+          "upper": 2381.88
+        },
+        "bbands_1d_latest": {
+          "lower": 2196.1,
+          "mid": 2313.78,
+          "upper": 2431.46
+        },
+        "bbands_1w_latest": {
+          "lower": 1463.77,
+          "mid": 2395.63,
+          "upper": 3327.5
+        },
+        "atr_4h_latest": 30.36,
+        "atr_1d_latest": 91.3,
+        "atr_1w_latest": 350.73
+      },
+      "onchain": {
+        "network_metrics": {
+          "active_addresses": 630904,
+          "transactions": 3160000
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": {
+          "chain": "Ethereum",
+          "current_tvl": 44800000000,
+          "pct_change": -3.22
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "chain": "Ethereum",
+          "total_volume": 13800000000,
+          "latest_24h": null,
+          "pct_change_vs_window_start": -62.77
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "chain": "Ethereum",
+          "current_supply_usd": 166600000000,
+          "net_flow": -169000000,
+          "pct_change": null
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate": {
+          "funding_rate": -0.00016104,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "open_interest_usd": 4670000000
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "long_short_ratio": 2.2531
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": {
+          "article_count": 6,
+          "overall_sentiment": "bearish"
+        },
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_coverage"
+      }
+    },
+    "BTC/USDT": {
+      "ta": {
+        "last": 76653.78,
+        "percentage_24h": -1.34,
+        "quote_volume": 1001765245,
+        "rsi_4h_latest": 42.34,
+        "rsi_1d_latest": 57.01,
+        "rsi_1w_latest": 45.35,
+        "macd_4h_latest": {
+          "macd": -116.21,
+          "signal": 75.94,
+          "histogram": -192.15
+        },
+        "macd_1d_latest": {
+          "macd": 1867.23,
+          "signal": 1861.28,
+          "histogram": 5.95
+        },
+        "macd_1w_latest": {
+          "macd": -6211.08,
+          "signal": -7749.21,
+          "histogram": 1538.13
+        },
+        "ema20_4h_latest": 77502.33,
+        "ema50_4h_latest": 77094.08,
+        "ema20_1d_latest": 75446.92,
+        "ema50_1d_latest": 73486.24,
+        "ema20_1w_latest": 77804.2,
+        "ema50_1w_latest": 85911.2,
+        "sma50_4h_latest": 77308.34,
+        "sma200_4h_latest": 72204.15,
+        "sma50_1d_latest": 71970.21,
+        "sma200_1d_latest": 84598.51,
+        "sma50_1w_latest": 95684.01,
+        "sma200_1w_latest": 60501.8,
+        "bbands_4h_latest": {
+          "lower": 76382.31,
+          "mid": 77636.81,
+          "upper": 78891.31
+        },
+        "bbands_1d_latest": {
+          "lower": 70989.12,
+          "mid": 75497.66,
+          "upper": 80006.2
+        },
+        "bbands_1w_latest": {
+          "lower": 56983.84,
+          "mid": 76527.9,
+          "upper": 96071.97
+        },
+        "atr_4h_latest": 793.26,
+        "atr_1d_latest": 2234.62,
+        "atr_1w_latest": 7677.6
+      },
+      "onchain": {
+        "network_metrics": {
+          "active_addresses": 639267,
+          "transactions": 577862
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": {
+          "chain": "Bitcoin",
+          "current_tvl": 5130000000,
+          "pct_change": 0.16
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "chain": "Bitcoin",
+          "total_volume": 3710000,
+          "latest_24h": null,
+          "pct_change_vs_window_start": null
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "http_error"
+      },
+      "derivatives": {
+        "funding_rate": {
+          "funding_rate": -0.00003951,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "open_interest_usd": 7540000000
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "long_short_ratio": 0.8907
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": {
+          "article_count": 18,
+          "overall_sentiment": "mixed"
+        },
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_coverage"
+      }
+    }
+  },
+  "signals_generated": [],
+  "run_metadata": {
+    "skill_id": "caimts-analyze",
+    "skill_version": "1.0",
+    "duration_seconds": 954.78,
+    "token_spend_estimate_pct": null,
+    "mcp_versions": {}
+  },
+  "market_pulse_summary": "Crypto Fear & Greed Index: 33 (Fear) as of 2026-04-28. Broad risk-off sentiment across monitored assets; all three candidates (SOL, ETH, BTC) trading down 1-2% on the session. Negative funding rates across all perp markets signal short-side dominance."
+}
