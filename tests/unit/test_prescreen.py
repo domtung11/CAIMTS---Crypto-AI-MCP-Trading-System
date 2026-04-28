@@ -698,7 +698,7 @@ def test_rank_loads_default_config_when_none(
     """With config=None, rank() calls load_analyst_config() — make sure that works."""
     # Just verify default config loads cleanly and rank can use it.
     cfg = load_analyst_config()
-    assert cfg.prescreen.top_n == 12
+    assert cfg.prescreen.top_n == 6
     # Run rank with it to confirm no exceptions.
     f = FixtureFetcher()
     _apply_rsi(f, "BTC/USDT", rsi_4h=70.0, rsi_1d=70.0)

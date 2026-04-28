@@ -1,11 +1,11 @@
 ---
 name: caimts-analyze
-description: Deep-mode multi-source crypto market scan for the CAIMTS watchlist — orchestrates a per-candidate fan-out across TA + on-chain (DeFiLlama primary + CoinMetrics free secondary) + derivatives + news for the top-12 prescreened candidates, assembles full per-candidate AssetSnapshots, and persists a `mode="deep"` snapshot. v1 is orchestration-only; emits NO signals and writes NO journal entries (deferred to STORY-011b's synthesis layer). Use when the user invokes `/caimts-analyze` for a deep multi-source market analysis. Token budget ≤40% of Max 5x session.
+description: Deep-mode multi-source crypto market scan for the CAIMTS watchlist — orchestrates a per-candidate fan-out across TA + on-chain (DeFiLlama primary + CoinMetrics free secondary) + derivatives + news for the top-6 prescreened candidates, assembles full per-candidate AssetSnapshots, and persists a `mode="deep"` snapshot. v1 is orchestration-only; emits NO signals and writes NO journal entries (deferred to STORY-011b's synthesis layer). Use when the user invokes `/caimts-analyze` for a deep multi-source market analysis. Token budget ≤40% of Max 5x session.
 ---
 
 # /caimts-analyze — Deep-Mode Multi-Source Scan (Orchestration v1 — No Signals Yet)
 
-Produce a `mode="deep"` market snapshot persisted to `docs/snapshots/`, assembled from a per-candidate fan-out across TA + on-chain (DeFiLlama primary + CoinMetrics free secondary) + derivatives + news for the top-12 prescreened candidates. Token budget ≤ 40% of one Claude Max 5x session (NFR-005). Architecture: §Component 5b. **v1 is orchestration-only — STORY-011b layers on multi-source synthesis and signal emission.**
+Produce a `mode="deep"` market snapshot persisted to `docs/snapshots/`, assembled from a per-candidate fan-out across TA + on-chain (DeFiLlama primary + CoinMetrics free secondary) + derivatives + news for the top-6 prescreened candidates. Token budget ≤ 40% of one Claude Max 5x session (NFR-005). Architecture: §Component 5b. **v1 is orchestration-only — STORY-011b layers on multi-source synthesis and signal emission.**
 
 ## DEEP MODE v1 — DO NOT EMIT SIGNALS
 
@@ -41,7 +41,7 @@ Between major phases (and once per candidate during Phase 4), emit one structure
 uv run python -c "from caimts.common.progress import emit; emit('caimts-analyze:<phase>', '<detail>')"
 ```
 
-The emit phases (unstepped per [progress.py](../../../src/caimts/common/progress.py) module docstring): `start`, `prescreen`, `trending`, `fan-out:<symbol>` (one per candidate, up to 12), `assembly`, `snapshot`. Unstepped (vs `caimts-analyze/n-of-N`) because Phase 4's per-candidate count branches on prescreen output and per-source data availability — step counting would be misleading. Maximum 17 emissions per scan; scales down with smaller watchlists.
+The emit phases (unstepped per [progress.py](../../../src/caimts/common/progress.py) module docstring): `start`, `prescreen`, `trending`, `fan-out:<symbol>` (one per candidate, up to 6), `assembly`, `snapshot`. Unstepped (vs `caimts-analyze/n-of-N`) because Phase 4's per-candidate count branches on prescreen output and per-source data availability — step counting would be misleading. Maximum 11 emissions per scan; scales down with smaller watchlists.
 
 ## Phase 1 — Load watchlist + scan_id
 
@@ -60,12 +60,12 @@ The emit phases (unstepped per [progress.py](../../../src/caimts/common/progress
 
 If the envelope is `{"status": "error", ...}`, surface the `reason` in chat and stop. Do not retry.
 
-## Phase 2 — Prescreen top-12
+## Phase 2 — Prescreen top-6
 
-1. Call `mcp__analyst__prescreen_rank(top_n=12)`. Deep mode ranks the top-12 (vs cheap mode's full ranked list per architecture line 330) — the per-candidate fan-out runs against this subset, not the full watchlist.
+1. Call `mcp__analyst__prescreen_rank(top_n=6)`. Deep mode ranks the top-6 (vs cheap mode's full ranked list per architecture line 330) — the per-candidate fan-out runs against this subset, not the full watchlist.
 2. Save `data.candidates` (list of `{symbol, score, reason}`) and `data.scores` (dict `{symbol: score}`)
 3. **If the watchlist has fewer than 12 symbols**, prescreen returns the smaller set. The Phase 4 loop iterates the actual returned count (`len(data.candidates)`), not a hardcoded 12. At watchlist=3 today, you'll loop 3 times, not 12.
-4. Emit `caimts-analyze:prescreen` with detail `"prescreening top-12 from N symbols (got K candidates)"`
+4. Emit `caimts-analyze:prescreen` with detail `"prescreening top-6 from N symbols (got K candidates)"`
 
 If the envelope is `error`, surface the reason and stop.
 
@@ -83,7 +83,7 @@ If the envelope is `error`, surface the reason and stop.
 
 For each candidate symbol from `data.candidates` (Phase 2), in series:
 
-1. Emit `caimts-analyze:fan-out:<symbol>` with detail `"TA + onchain×4 + derivs×4 + news×2 ({k}/{N})"` where `k` is the 1-indexed position and `N` is the total candidate count.
+1. Emit `caimts-analyze:fan-out:<symbol>` with detail `"TA + onchain×4 + derivs×3 + news×2 ({k}/{N})"` where `k` is the 1-indexed position and `N` is the total candidate count.
 2. In a SINGLE assistant turn for this candidate, invoke all four sources' tools in parallel:
 
 ### Phase 4a — TA per candidate (full architecture spec)
@@ -127,18 +127,19 @@ per_asset[symbol].onchain = {
 }
 ```
 
-**All eight sub-keys MUST be present for every candidate** (four data sub-keys + four paired reason sub-keys), even when the data is None and the reason captures why. The smoke test grep-verifies sub-key presence across top-12; silently dropping a tool fails verification.
+**All eight sub-keys MUST be present for every candidate** (four data sub-keys + four paired reason sub-keys), even when the data is None and the reason captures why. The smoke test grep-verifies sub-key presence across top-6; silently dropping a tool fails verification.
 
 **Per-tool error handling:** if any individual tool returns `{"status": "error", ...}` (transport failure, not null-with-reason), record the reason in the matching `<tool>_reason` sub-key with `data` set to None, and continue to the next tool. Do **not** retry. Do **not** abort the run.
 
 ### Phase 4c — Derivs per candidate
 
-Call all four derivs MCP tools:
+Call all three derivs MCP tools (liquidations skipped — always returns `binance_historical_liquidations_require_auth`):
 
 - `mcp__derivs__get_funding_rate(symbol)` — Binance Futures public. Returns the funding-rate history (default `history_limit=30`); the latest entry carries `funding_rate` and `mark_price`.
 - `mcp__derivs__get_open_interest(symbol)` — open-interest history. Trend signal for derivatives positioning.
 - `mcp__derivs__get_long_short_ratio(symbol)` — long-vs-short positioning ratio. Sentiment signal.
-- `mcp__derivs__get_liquidations(symbol)` — recent liquidation events. Volatility / cascade-risk signal.
+
+Store only the **latest entry** from each derivs series (not the full 30-row history) to keep snapshot size manageable. ``liquidations`` is always a known data gap — record as ``null`` with reason ``"binance_historical_liquidations_require_auth"``.
 
 Build the merged `derivatives` dict mirroring the on-chain shape:
 
@@ -203,14 +204,17 @@ snapshot_dict = {
     "prescreen_scores": {<data.scores from Phase 2>},
     "candidates": [<symbol for c in data.candidates from Phase 2>],
                                          # NOT empty in deep mode — reflects the actual prescreened top-N
-                                         # (up to 12). Typed list[str] per STORY-010 Divergence #2 precedent.
-    "per_asset": {                       # one entry per CANDIDATE (up to 12), NOT per watchlist symbol
+                                         # (up to 6). Typed list[str] per STORY-010 Divergence #2 precedent.
+    "per_asset": {                       # one entry per CANDIDATE (up to 6), NOT per watchlist symbol
         "<symbol>": {
             "ta": {                      # ALWAYS populated for every candidate (Phase 4a)
                 # From get_market_summary:
                 "last": <float>,
                 "percentage_24h": <float | null>,
                 "quote_volume": <float | null>,
+                # Round all TA scalars to 2 decimal places to keep snapshot JSON compact.
+                # Example: `round(rsi, 2)` for simple indicators; round each component
+                # for compound indicators (macd, bbands).
                 # From get_indicators(..., latest_only=True) — values are scalars, not {latest,series} dicts.
                 # Simple indicators: data["rsi"], data["ema20"], etc. are floats directly.
                 # Compound macd:   data["macd"], data["signal"], data["hist"]  (note: "hist" not "histogram")

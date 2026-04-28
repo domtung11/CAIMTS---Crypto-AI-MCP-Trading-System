@@ -12,7 +12,7 @@ from caimts.common.config import AnalystConfig, load_analyst_config
 _VALID_YAML = """
 version: "1.0"
 prescreen:
-  top_n: 12
+  top_n: 6
   weights:
     momentum: 0.30
     volume_spike: 0.25
@@ -40,7 +40,7 @@ def test_loads_valid_config(tmp_path: Path) -> None:
     cfg = load_analyst_config(p)
 
     assert isinstance(cfg, AnalystConfig)
-    assert cfg.prescreen.top_n == 12
+    assert cfg.prescreen.top_n == 6
     assert cfg.prescreen.weights.momentum == pytest.approx(0.30)
     assert cfg.prescreen.weights.volume_spike == pytest.approx(0.25)
     assert cfg.prescreen.weights.funding_anomaly == pytest.approx(0.20)
@@ -56,7 +56,7 @@ def test_loads_valid_config(tmp_path: Path) -> None:
 def test_committed_default_config_loads() -> None:
     """`config/analyst.yaml` in the repo root must always load cleanly."""
     cfg = load_analyst_config()
-    assert cfg.prescreen.top_n == 12
+    assert cfg.prescreen.top_n == 6
     assert cfg.prescreen.timeframes.momentum_rsi == ["4h", "1d"]
 
 
@@ -115,14 +115,14 @@ def test_negative_weight_rejected(tmp_path: Path) -> None:
 
 
 def test_top_n_zero_rejected(tmp_path: Path) -> None:
-    body = _VALID_YAML.replace("top_n: 12", "top_n: 0")
+    body = _VALID_YAML.replace("top_n: 6", "top_n: 0")
     p = _write(tmp_path, body)
     with pytest.raises(ValidationError):
         load_analyst_config(p)
 
 
 def test_top_n_negative_rejected(tmp_path: Path) -> None:
-    body = _VALID_YAML.replace("top_n: 12", "top_n: -5")
+    body = _VALID_YAML.replace("top_n: 6", "top_n: -5")
     p = _write(tmp_path, body)
     with pytest.raises(ValidationError):
         load_analyst_config(p)
@@ -144,9 +144,7 @@ def test_volume_spike_cap_at_one_rejected(tmp_path: Path) -> None:
 
 
 def test_unsupported_rsi_timeframe_rejected(tmp_path: Path) -> None:
-    body = _VALID_YAML.replace(
-        'momentum_rsi: ["4h", "1d"]', 'momentum_rsi: ["5m", "1d"]'
-    )
+    body = _VALID_YAML.replace('momentum_rsi: ["4h", "1d"]', 'momentum_rsi: ["5m", "1d"]')
     p = _write(tmp_path, body)
     with pytest.raises(ValidationError, match="unsupported timeframes"):
         load_analyst_config(p)
@@ -167,18 +165,14 @@ def test_volume_history_days_below_minimum_rejected(tmp_path: Path) -> None:
 
 
 def test_funding_history_samples_below_minimum_rejected(tmp_path: Path) -> None:
-    body = _VALID_YAML.replace(
-        "funding_history_samples: 30", "funding_history_samples: 1"
-    )
+    body = _VALID_YAML.replace("funding_history_samples: 30", "funding_history_samples: 1")
     p = _write(tmp_path, body)
     with pytest.raises(ValidationError):
         load_analyst_config(p)
 
 
 def test_unknown_nested_key_rejected(tmp_path: Path) -> None:
-    body = _VALID_YAML.replace(
-        "top_n: 12", "top_n: 12\n  unknown_knob: 42"
-    )
+    body = _VALID_YAML.replace("top_n: 6", "top_n: 6\n  unknown_knob: 42")
     p = _write(tmp_path, body)
     with pytest.raises(ValidationError, match="extra_forbidden|Extra inputs"):
         load_analyst_config(p)

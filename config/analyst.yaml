@@ -11,7 +11,7 @@ prescreen:
   # Top-N candidates forwarded to deep-mode LLM analysis.
   # Callers may override per-call (e.g., cheap-mode passes len(watchlist)
   # for a full ranked briefing).
-  top_n: 12
+  top_n: 6
 
   # Composite score = sum(weight_i * component_i). Must sum to 1.0 (± 0.01)
   # so that the composite stays bounded in [0.0, 1.0].

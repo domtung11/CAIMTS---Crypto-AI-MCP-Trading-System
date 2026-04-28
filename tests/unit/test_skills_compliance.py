@@ -5,9 +5,9 @@ The architecture decision log mandates that every analyst-flavor skill
 the full on-chain MCP tool surface in its orchestration body. CoinMetrics
 network metrics and the three DeFiLlama tools are NEVER optional —
 null-with-reason is a real data-gap signal, not justification for
-dropping the tool from the orchestration. Deep mode additionally fans
-out to Alchemy's exchange-flow + whale-activity tools per the broader
-4-source-per-candidate fan-out.
+dropping the tool from the orchestration. Alchemy was removed in the
+2026-04-28 provider-rationalization — the ``OnChainProvider`` abstract
+base class preserves the extensibility seam for future paid-tier additions.
 
 This test enforces the rule at file-grep level. Any future SKILL.md edit
 that removes a required ``mcp__onchain__<tool>`` reference from an analyst
@@ -134,7 +134,7 @@ def test_caimts_quick_skill_does_not_drop_funding_rate() -> None:
 def test_caimts_analyze_skill_references_required_onchain_tool(
     required_tool: str,
 ) -> None:
-    """Deep mode MUST call all six on-chain tools per candidate.
+    """Deep mode MUST call all four on-chain tools per candidate.
 
     Skipped today (STORY-011a not yet started). Once STORY-011a creates
     the deep-mode SKILL.md, this test starts firing automatically — any
@@ -144,7 +144,8 @@ def test_caimts_analyze_skill_references_required_onchain_tool(
     assert required_tool in body, (
         f"caimts-analyze SKILL.md missing required on-chain tool reference: "
         f"{required_tool}. Per the All-Provider On-Chain Coverage decision, "
-        "deep mode must invoke all six on-chain MCP tools (CoinMetrics + "
-        "Alchemy + DeFiLlama) per top-12 candidate. See architecture "
+        "deep mode must invoke all four on-chain MCP tools (CoinMetrics + "
+        "DeFiLlama) per top-6 candidate. Alchemy was removed in the "
+        "2026-04-28 provider-rationalization. See architecture "
         "decision log + sprint plan STORY-011a/b ACs."
     )
