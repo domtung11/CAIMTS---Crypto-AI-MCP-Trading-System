@@ -54,6 +54,7 @@ from caimts.mcp_servers.analyst.prescreen import (
     rank,
 )
 from caimts.snapshots import writer as snapshots_writer
+from caimts.snapshots.assembler import assemble_snapshot_dict
 
 mcp = FastMCP("caimts-analyst")
 
@@ -215,6 +216,67 @@ def write_snapshot(snapshot_dict: dict[str, Any]) -> dict[str, Any]:
         path = snapshots_writer.write(snapshot)
     except Exception as exc:  # noqa: BLE001
         return _error(type(exc).__name__)
+    return _ok({"path": str(path)})
+
+
+@mcp.tool()
+def assemble_and_write(
+    scan_id: str,
+    mode: str,
+    timestamp: str,
+    duration_seconds: float,
+    watchlist: list[str],
+    watchlist_version: str,
+    prescreen_scores: dict[str, float],
+    candidates: list[str],
+    per_asset: dict[str, dict[str, Any]],
+    market_pulse_summary: str | None = None,
+) -> dict[str, Any]:
+    """Assemble and atomically write a deep-mode snapshot in one call.
+
+    Combines what would otherwise be two separate steps (``assemble_snapshot_dict``
+    + ``write_snapshot``) into a single MCP tool.  The caller provides the
+    already-assembled ``per_asset`` dict (one entry per candidate, each with
+    ``ta`` / ``onchain`` / ``derivatives`` / ``news_sentiment`` panels) and
+    the top-level metadata collected during Phases 1–4.
+
+    The ``assemble_snapshot_dict`` step is still run internally so the caller
+    benefits from field-discipline enforcement (``signals_generated`` always
+    ``[]``, ``run_metadata`` populated, ``liquidations`` always null-with-reason,
+    etc.) without having to import the assembler manually.
+
+    Returns ``{path}`` on success; ``{errors: [...]}`` on validation failure.
+    """
+    emit(
+        "analyst",
+        f"assemble_and_write scan_id={scan_id[:8] if len(scan_id) >= 8 else scan_id} "
+        f"mode={mode} candidates={len(candidates)}",
+    )
+
+    snapshot_dict = assemble_snapshot_dict(
+        scan_id=scan_id,
+        mode=mode,
+        timestamp=timestamp,
+        duration_seconds=duration_seconds,
+        watchlist=watchlist,
+        watchlist_version=watchlist_version,
+        prescreen_scores=prescreen_scores,
+        candidates=candidates,
+        per_asset=per_asset,
+        market_pulse_summary=market_pulse_summary,
+    )
+
+    try:
+        snapshot = Snapshot.model_validate(snapshot_dict)
+    except ValidationError as exc:
+        errors = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+        return _error("validation_failed", errors=errors)
+
+    try:
+        path = snapshots_writer.write(snapshot)
+    except Exception as exc:  # noqa: BLE001
+        return _error(type(exc).__name__)
+
     return _ok({"path": str(path)})
 
 
