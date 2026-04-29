@@ -41,7 +41,7 @@ Between major phases (and once per candidate during Phase 4), emit one structure
 uv run python -c "from caimts.common.progress import emit; emit('caimts-analyze:<phase>', '<detail>')"
 ```
 
-The emit phases (unstepped per [progress.py](../../../src/caimts/common/progress.py) module docstring): `start`, `prescreen`, `trending`, `fan-out:<symbol>` (one per candidate, up to 6), `assembly`, `snapshot`. Unstepped (vs `caimts-analyze/n-of-N`) because Phase 4's per-candidate count branches on prescreen output and per-source data availability — step counting would be misleading. Maximum 11 emissions per scan; scales down with smaller watchlists.
+The emit phases (unstepped per [progress.py](../../../src/caimts/common/progress.py) module docstring): `start`, `prescreen`, `trending`, `fan-out:all`, `assembly`, `snapshot`. Unstepped (vs `caimts-analyze/n-of-N`) because Phase 4's per-candidate count branches on prescreen output and per-source data availability — step counting would be misleading. Maximum 6 emissions per scan; scales down with smaller watchlists.
 
 ## Phase 1 — Load watchlist + scan_id
 
@@ -79,12 +79,12 @@ If the envelope is `error`, surface the reason and stop.
 
 ## Phase 4 — Per-candidate fan-out across all 4 data sources
 
-**Interpretation of "parallel MCP fan-out":** within one assistant turn Claude can emit multiple `tool_use` blocks (true parallelism for that candidate's 4 sources). Across the candidates these turns are sequential — Claude cannot run multiple turns in parallel. So: **for each candidate, emit a SINGLE assistant turn containing parallel `tool_use` blocks for all four sources at once. Across candidates, turns are sequential.**
+**Interpretation of "parallel MCP fan-out":** OpenCode can emit tool_use blocks for all candidates in a SINGLE assistant turn — no sequential per-candidate loop. **Fire every candidate's tools in ONE turn** for maximum parallelism. For N=6 candidates this is ~78 parallel MCP calls (13 tools × 6 candidates) in one burst.
 
-For each candidate symbol from `data.candidates` (Phase 2), in series:
+For ALL N candidates from `data.candidates` (Phase 2), in a single turn:
 
-1. Emit `caimts-analyze:fan-out:<symbol>` with detail `"TA + onchain×4 + derivs×3 + news×2 ({k}/{N})"` where `k` is the 1-indexed position and `N` is the total candidate count.
-2. In a SINGLE assistant turn for this candidate, invoke all four sources' tools in parallel:
+1. Emit `caimts-analyze:fan-out:all` with detail `"parallel fan-out across N candidates (TA×4 + onchain×4 + derivs×3 + news×2 each)"`.
+2. For each candidate symbol, invoke ALL four sources' tools — every candidate's tools in the SAME assistant turn (parallel across candidates AND across sources):
 
 ### Phase 4a — TA per candidate (full architecture spec)
 
