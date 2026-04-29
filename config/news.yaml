@@ -102,3 +102,28 @@ asset_keywords:
     - optimism
   SUI:
     - sui
+  TON:
+    - toncoin
+    - ton
+  HBAR:
+    - hedera
+    - hbar
+  BCH:
+    - bitcoin cash
+    - bch
+  ICP:
+    - internet computer
+    - icp
+  ETC:
+    - ethereum classic
+    - etc
+  FIL:
+    - filecoin
+    - fil
+  VET:
+    - vechain
+    - vet
+  RENDER:
+    - render
+  PEPE:
+    - pepe

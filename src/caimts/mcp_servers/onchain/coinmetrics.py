@@ -42,28 +42,41 @@ _DEFAULT_RATE_PER_MIN = 600
 _DEFAULT_CACHE_TTL_SECONDS = 300.0  # 5 min — network metrics update daily
 
 # Lowercase slugs per CoinMetrics catalog (`GET /v4/catalog-all/assets`).
-# Starter set covers the STORY-006 watchlist majors; extend as needed.
+# Full watchlist coverage — every symbol in config/watchlist.yaml has an entry.
+# Symbols not yet confirmed in the Community tier catalogue surface as
+# unknown_slug at request time; the composite falls through to Alchemy.
 DEFAULT_TICKER_TO_CM_SLUG: dict[str, str] = {
-    "BTC": "btc",
-    "ETH": "eth",
-    "SOL": "sol",
-    "BNB": "bnb",
     "ADA": "ada",
-    "XRP": "xrp",
-    "DOGE": "doge",
-    "LTC": "ltc",
-    "TRX": "trx",
-    "MATIC": "matic",
-    "POL": "matic",
-    "AVAX": "avax",
-    "LINK": "link",
-    "SHIB": "shib",
-    "ATOM": "atom",
-    "NEAR": "near",
     "APT": "apt",
-    "SUI": "sui",
     "ARB": "arb",
+    "ATOM": "atom",
+    "AVAX": "avax",
+    "BCH": "bch",
+    "BNB": "bnb",
+    "BTC": "btc",
+    "DOGE": "doge",
+    "DOT": "dot",
+    "ETC": "etc",
+    "ETH": "eth",
+    "FIL": "fil",
+    "HBAR": "hbar",
+    "ICP": "icp",
+    "LINK": "link",
+    "LTC": "ltc",
+    "MATIC": "matic",
+    "NEAR": "near",
     "OP": "op",
+    "PEPE": "pepe",
+    "POL": "matic",
+    "RENDER": "rndr",
+    "SHIB": "shib",
+    "SOL": "sol",
+    "SUI": "sui",
+    "TON": "ton",
+    "TRX": "trx",
+    "UNI": "uni",
+    "VET": "vet",
+    "XRP": "xrp",
 }
 
 # Default metrics for the network-metrics tool. All free-tier exposed
