@@ -145,7 +145,7 @@ def test_caimts_analyze_skill_references_required_onchain_tool(
         f"caimts-analyze SKILL.md missing required on-chain tool reference: "
         f"{required_tool}. Per the All-Provider On-Chain Coverage decision, "
         "deep mode must invoke all four on-chain MCP tools (CoinMetrics + "
-        "DeFiLlama) per top-6 candidate. Alchemy was removed in the "
+        "DeFiLlama) per top-12 candidate. Alchemy was removed in the "
         "2026-04-28 provider-rationalization. See architecture "
         "decision log + sprint plan STORY-011a/b ACs."
     )

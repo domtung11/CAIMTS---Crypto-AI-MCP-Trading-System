@@ -1,6 +1,6 @@
 ---
 name: caimts-analyze
-description: Deep-mode multi-source crypto market scan for the CAIMTS watchlist — orchestrates a per-candidate fan-out across TA + on-chain (DeFiLlama primary + CoinMetrics free secondary) + derivatives + news for the top-6 prescreened candidates, assembles full per-candidate AssetSnapshots, and persists a `mode="deep"` snapshot. v1 is orchestration-only; emits NO signals and writes NO journal entries (deferred to STORY-011b's synthesis layer). Use when the user invokes `/caimts-analyze` for a deep multi-source market analysis. Token budget ≤40% of Max 5x session.
+description: Deep-mode multi-source crypto market scan for the CAIMTS watchlist — orchestrates a per-candidate fan-out across TA + on-chain (DeFiLlama primary + CoinMetrics free secondary) + derivatives + news for the top-12 prescreened candidates, assembles full per-candidate AssetSnapshots, and persists a `mode="deep"` snapshot. v1 is orchestration-only; emits NO signals and writes NO journal entries (deferred to STORY-011b's synthesis layer). Use when the user invokes `/caimts-analyze` for a deep multi-source market analysis. Token budget ≤40% of Max 5x session.
 ---
 
 # /caimts-analyze — Deep-Mode Multi-Source Scan (Orchestration v1 — No Signals Yet)
@@ -60,12 +60,12 @@ The emit phases (unstepped per [progress.py](../../../src/caimts/common/progress
 
 If the envelope is `{"status": "error", ...}`, surface the `reason` in chat and stop. Do not retry.
 
-## Phase 2 — Prescreen top-6
+## Phase 2 — Prescreen top-12
 
-1. Call `mcp__analyst__prescreen_rank(top_n=6)`. Deep mode ranks the top-6 (vs cheap mode's full ranked list per architecture line 330) — the per-candidate fan-out runs against this subset, not the full watchlist.
+1. Call `mcp__analyst__prescreen_rank(top_n=12)`. Deep mode ranks the top-12 (vs cheap mode's full ranked list per architecture line 330) — the per-candidate fan-out runs against this subset, not the full watchlist.
 2. Save `data.candidates` (list of `{symbol, score, reason}`) and `data.scores` (dict `{symbol: score}`)
 3. **If the watchlist has fewer than 12 symbols**, prescreen returns the smaller set. The Phase 4 loop iterates the actual returned count (`len(data.candidates)`), not a hardcoded 12. At watchlist=3 today, you'll loop 3 times, not 12.
-4. Emit `caimts-analyze:prescreen` with detail `"prescreening top-6 from N symbols (got K candidates)"`
+4. Emit `caimts-analyze:prescreen` with detail `"prescreening top-12 from N symbols (got K candidates)"`
 
 If the envelope is `error`, surface the reason and stop.
 
@@ -79,7 +79,7 @@ If the envelope is `error`, surface the reason and stop.
 
 ## Phase 4 — Per-candidate fan-out across all 4 data sources
 
-**Interpretation of "parallel MCP fan-out":** OpenCode can emit tool_use blocks for all candidates in a SINGLE assistant turn — no sequential per-candidate loop. **Fire every candidate's tools in ONE turn** for maximum parallelism. For N=6 candidates this is ~78 parallel MCP calls (13 tools × 6 candidates) in one burst.
+**Interpretation of "parallel MCP fan-out":** OpenCode can emit tool_use blocks for all candidates in a SINGLE assistant turn — no sequential per-candidate loop. **Fire every candidate's tools in ONE turn** for maximum parallelism. For N=12 candidates this is ~156 parallel MCP calls (13 tools × 12 candidates) in one burst.
 
 For ALL N candidates from `data.candidates` (Phase 2), in a single turn:
 
@@ -95,7 +95,9 @@ For ALL N candidates from `data.candidates` (Phase 2), in a single turn:
 
 Each `get_indicators` call returns all 8 indicators in a single response, so the TA fan-out is 1 + 3 = **4 TA calls per candidate**. With `latest_only=True` the response is a flat dict of scalars (e.g. `{"rsi": 36.32, "macd": -0.52, "signal": -0.24, "hist": 1.64, "ema20": 85.47, ...}`) — no 200-element series arrays in Claude's context.
 
-**Response key reference for `latest_only=True`:** simple indicators (`rsi`, `ema20`, `ema50`, `sma50`, `sma200`, `atr`) → single float. Compound indicators expand to component keys: `macd` → `{macd, signal, hist}` scalars; `bbands` → `{lower, middle, upper}` scalars.
+**Response key reference for `latest_only=True`:** simple indicators (`rsi`, `ema20`, `ema50`, `sma50`, `sma200`, `atr`) → single float. Compound indicators are still flat scalars at the response level: `macd`, `signal`, `hist` are three separate floats; `lower`, `middle`, `upper` are three separate floats. The assembler's `assemble_ta()` groups them back into the snapshot's compound-key format (`{"macd","signal","histogram"}` / `{"lower","middle","upper"}`).
+
+**Rounding:** the assembler's `round_ta()` uses 3 significant figures (not 2 decimal places) to preserve small values like MACD histogram (`-0.00291` stays meaningful instead of rounding to `0.00`).
 
 Build `per_asset[symbol].ta` with the actual server field names — see §Snapshot Assembly Detail below for the exact dict shape.
 
@@ -127,7 +129,7 @@ per_asset[symbol].onchain = {
 }
 ```
 
-**All eight sub-keys MUST be present for every candidate** (four data sub-keys + four paired reason sub-keys), even when the data is None and the reason captures why. The smoke test grep-verifies sub-key presence across top-6; silently dropping a tool fails verification.
+**All eight sub-keys MUST be present for every candidate** (four data sub-keys + four paired reason sub-keys), even when the data is None and the reason captures why. The smoke test grep-verifies sub-key presence across top-12; silently dropping a tool fails verification.
 
 **Per-tool error handling:** if any individual tool returns `{"status": "error", ...}` (transport failure, not null-with-reason), record the reason in the matching `<tool>_reason` sub-key with `data` set to None, and continue to the next tool. Do **not** retry. Do **not** abort the run.
 
@@ -190,112 +192,85 @@ Compute `duration_seconds` as `end_ts - start_ts` in seconds (float).
 
 Emit `caimts-analyze:assembly` with detail `"assembling snapshot for K candidates"` where `K` is the actual candidate count.
 
-Build the snapshot dict. Field names are exact — `Snapshot` and `AssetSnapshot` use `extra="forbid"`, so any drift fails loud at `write_snapshot`:
+**Build the snapshot dict using the assembler module** (`src/caimts/snapshots/assembler.py`).  Do NOT construct the dict manually — field-name drift, rounding mistakes, and missing null-with-reason keys were the #1 cause of validation failures in early runs.  The assembler was created specifically to eliminate that class of bug.
 
-```python
-snapshot_dict = {
-    "schema_version": "1.0",
-    "scan_id": "<UUID v4 from Phase 1>",
-    "mode": "deep",                      # SnapshotMode.DEEP; required (extra="forbid" + use_enum_values)
-    "timestamp": "<start ISO-8601 UTC from Phase 1>",
-    "duration_seconds": <float>,
-    "watchlist": [<symbols from Phase 1>],
-    "watchlist_version": "<data.version from Phase 1>",
-    "prescreen_scores": {<data.scores from Phase 2>},
-    "candidates": [<symbol for c in data.candidates from Phase 2>],
-                                         # NOT empty in deep mode — reflects the actual prescreened top-N
-                                         # (up to 6). Typed list[str] per STORY-010 Divergence #2 precedent.
-    "per_asset": {                       # one entry per CANDIDATE (up to 6), NOT per watchlist symbol
-        "<symbol>": {
-            "ta": {                      # ALWAYS populated for every candidate (Phase 4a)
-                # From get_market_summary:
-                "last": <float>,
-                "percentage_24h": <float | null>,
-                "quote_volume": <float | null>,
-                # Round all TA scalars to 2 decimal places to keep snapshot JSON compact.
-                # Example: `round(rsi, 2)` for simple indicators; round each component
-                # for compound indicators (macd, bbands).
-                # From get_indicators(..., latest_only=True) — values are scalars, not {latest,series} dicts.
-                # Simple indicators: data["rsi"], data["ema20"], etc. are floats directly.
-                # Compound macd:   data["macd"], data["signal"], data["hist"]  (note: "hist" not "histogram")
-                # Compound bbands: data["lower"], data["middle"], data["upper"]
-                "rsi_4h_latest":    <float | null>,   # data_4h["rsi"]
-                "rsi_1d_latest":    <float | null>,   # data_1d["rsi"]
-                "rsi_1w_latest":    <float | null>,   # data_1w["rsi"]
-                "macd_4h_latest":   <dict | null>,    # {"macd": data_4h["macd"], "signal": data_4h["signal"], "histogram": data_4h["hist"]}
-                "macd_1d_latest":   <dict | null>,
-                "macd_1w_latest":   <dict | null>,
-                "ema20_4h_latest":  <float | null>,   # data_4h["ema20"]
-                "ema50_4h_latest":  <float | null>,   # data_4h["ema50"]
-                "ema20_1d_latest":  <float | null>,
-                "ema50_1d_latest":  <float | null>,
-                "ema20_1w_latest":  <float | null>,
-                "ema50_1w_latest":  <float | null>,
-                "sma50_4h_latest":  <float | null>,   # data_4h["sma50"]
-                "sma200_4h_latest": <float | null>,   # data_4h["sma200"]
-                "sma50_1d_latest":  <float | null>,
-                "sma200_1d_latest": <float | null>,
-                "sma50_1w_latest":  <float | null>,
-                "sma200_1w_latest": <float | null>,
-                "bbands_4h_latest": <dict | null>,    # {"lower": data_4h["lower"], "middle": data_4h["middle"], "upper": data_4h["upper"]}
-                "bbands_1d_latest": <dict | null>,
-                "bbands_1w_latest": <dict | null>,
-                "atr_4h_latest":    <float | null>,   # data_4h["atr"]
-                "atr_1d_latest":    <float | null>,
-                "atr_1w_latest":    <float | null>,
-                # On TA error for this candidate, add: "error": "<reason>"
-            },
-            "onchain": {                 # ALWAYS populated (Phase 4b — DeFiLlama + CoinMetrics)
-                "network_metrics":          <dict | null>,
-                "network_metrics_reason":   <str | null>,
-                "chain_tvl":                <dict | null>,
-                "chain_tvl_reason":         <str | null>,
-                "dex_volume":               <dict | null>,
-                "dex_volume_reason":        <str | null>,
-                "stablecoin_supply":        <dict | null>,
-                "stablecoin_supply_reason": <str | null>,
-            },
-            "derivatives": {             # ALWAYS populated (Phase 4c)
-                "funding_rate":             <dict | null>,
-                "funding_rate_reason":      <str | null>,
-                "open_interest":            <dict | null>,
-                "open_interest_reason":     <str | null>,
-                "long_short_ratio":         <dict | null>,
-                "long_short_ratio_reason":  <str | null>,
-                "liquidations":             <dict | null>,
-                "liquidations_reason":      <str | null>,
-            },
-            "news_sentiment": {          # ALWAYS populated (Phase 4d)
-                "recent_news":              <dict | null>,
-                "recent_news_reason":       <str | null>,
-                "social_sentiment":         <dict | null>,
-                "social_sentiment_reason":  <str | null>,
-            },
-        },
-        # ... one entry per candidate symbol from Phase 2 ...
-    },
-    "signals_generated": [],             # MUST be empty list, not null — STORY-010 Divergence #2 precedent.
-                                         # Deep-mode v1 (011a) emits NO signals; field stays empty.
-                                         # 011b later replaces with non-empty list of signal_ids.
-    "run_metadata": {
-        "skill_id": "caimts-analyze",
-        "skill_version": "1.0",
-        "duration_seconds": <float>,     # mirrors top-level field
-        "token_spend_estimate_pct": null,    # deferred to STORY-011b — see story doc Divergence #5
-        "mcp_versions": {},
-    },
-    "market_pulse_summary": "<trending-topics summary from Phase 3, or 'trending_topics_unavailable: <reason>' if Phase 3 errored>",
-}
+**Preferred path: use the `scripts/run_deep_scan.py` orchestrator.** When available, a single invocation handles the full Phase 4 fan-out + Phase 5 assembly + write:
+
+```bash
+uv run python scripts/run_deep_scan.py
 ```
 
-Field discipline:
+If the orchestrator is unavailable or the AI must assemble manually, write a temporary Python script (use the Write tool) that imports the assembler + writer **in-process** — do NOT pipe JSON through stdout (Windows PowerShell defaults to UTF-16-LE, which breaks JSON parsing). The script should construct the Snapshot pydantic model directly and call the atomic writer:
+
+```python
+# _assemble_and_write.py (temporary, written by Write tool)
+from caimts.snapshots.assembler import assemble_per_asset_responses, assemble_snapshot_dict
+from caimts.common.models import Snapshot
+from caimts.snapshots.writer import write as write_snapshot
+
+per_asset = {}
+for candidate in cands:
+    symbol = candidate["symbol"]
+    _, per_asset[symbol] = assemble_per_asset_responses(symbol, {
+        "market_summary":     <market_summary_envelope>,
+        "indicators_4h":      <indicators_4h_envelope>,
+        "indicators_1d":      <indicators_1d_envelope>,
+        "indicators_1w":      <indicators_1w_envelope>,
+        "network_metrics":    <network_metrics_envelope>,
+        "chain_tvl":          <chain_tvl_envelope>,
+        "dex_volume":         <dex_volume_envelope>,
+        "stablecoin_supply":  <stablecoin_supply_envelope>,
+        "funding_rate":       <funding_rate_envelope>,
+        "open_interest":      <open_interest_envelope>,
+        "long_short_ratio":   <long_short_ratio_envelope>,
+        "recent_news":        <recent_news_envelope>,
+        "social_sentiment":   <social_sentiment_envelope>,
+    })
+
+snapshot_dict = assemble_snapshot_dict(
+    scan_id=scan_id,
+    mode="deep",
+    timestamp=start_ts,
+    duration_seconds=duration,
+    watchlist=watchlist_symbols,
+    watchlist_version=watchlist_version,
+    prescreen_scores=scores,
+    candidates=candidate_symbols,
+    per_asset=per_asset,
+    market_pulse_summary=market_pulse_summary,
+)
+
+# Write via pydantic model — in-process, no stdout piping
+model = Snapshot(**snapshot_dict)
+path = write_snapshot(model)
+print("SNAPSHOT_PATH:" + str(path))
+```
+
+Then execute with:
+
+```bash
+uv run python _assemble_and_write.py
+```
+
+Capture the `SNAPSHOT_PATH:...` line from stdout for the final chat output.
+
+**What the assembler handles** (no manual dict construction needed):
+
+- TA value rounding via `round_ta()` (3 significant figures — preserves small MACD/ATR values that 2-decimal-place rounding destroyed)
+- `get_indicators` flat-key to compound-key expansion (macd/signal/hist → `{"macd","signal","histogram"}`; lower/middle/upper → `{"lower","middle","upper"}`)
+- `get_indicators` server-side key `"hist"` → snapshot key `"histogram"`
+- Tool-keyed onchain merge with all 8 sub-keys (4 data + 4 paired `_reason`) always present
+- Derivatives latest-entry extraction from 30-row series arrays
+- Liquidations always `null` with reason `"binance_historical_liquidations_require_auth"`
+- `run_metadata` structure (skill_id, version, duration, null token estimate, empty mcp_versions)
+
+Field discipline (enforced by the assembler):
 
 - `mode` MUST be the string `"deep"` (NOT `"DEEP"`, NOT the enum object).
-- `candidates` is **non-empty** in deep mode (the top-N from prescreen). Cheap mode kept it empty; deep mode reflects the actual prescreened candidate list.
-- `signals_generated` MUST be empty list `[]`, not null — typed `list[str]` on the model. 011a emits NO signals; 011b populates this list.
-- All four nullable AssetSnapshot fields (`ta` / `onchain` / `derivatives` / `news_sentiment`) are dict-populated for every candidate — vs cheap mode where only `ta` was always populated. **Per-candidate completeness is the structural delta from cheap mode.**
-- `per_asset[symbol].derivatives` is the field name (NOT `derivs`). Pydantic field name; mismatch fails loud via `extra="forbid"`.
-- `token_spend_estimate_pct: null` per Divergence #5 (token-counter helper deferred to STORY-011b where output tokens dominate).
+- `candidates` is **non-empty** in deep mode (the top-N from prescreen).
+- `signals_generated` MUST be empty list `[]`, not null.
+- All four nullable AssetSnapshot fields are dict-populated for every candidate.
+- Field name: `per_asset[symbol].derivatives` (NOT `derivs`).
 
 Call `mcp__analyst__write_snapshot(snapshot_dict)`. Emit `caimts-analyze:snapshot` with detail `"writing snapshot"`.
 

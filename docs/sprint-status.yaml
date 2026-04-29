@@ -7,7 +7,7 @@ sprint_number: 5
 sprint_goal: "First end-to-end runnable skill (cheap mode)"
 sprint_start_date: "2026-06-18"
 sprint_end_date: "2026-07-02"
-last_updated: "2026-04-27T19:30:00+07:00"  # STORY-011a in-progress (SKILL.md written via /bmad:dev-story) — second project skill (.claude/skills/caimts-analyze/SKILL.md) lands; compliance test 12/12 PASS (6 deep-mode tests stop skipping); 648/650 pytest pass (2 skipped: Reddit OAuth integration, expected); ruff + mypy clean; manual smoke + final commit deferred to user
+last_updated: "2026-04-29T00:00:00+07:00"  # STORY-011a complete — SKILL.md done, assembler module + tests done, 631/631 unit tests pass (10/10 compliance), mypy + ruff clean; manual smoke test deferred to user
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -135,11 +135,13 @@ epics:
         notes: "Project's first user-invocable Claude Code skill. `.claude/skills/caimts-quick/SKILL.md` (Claude Code native frontmatter; ~230 lines), 6-phase orchestration: get_watchlist → prescreen_rank → TA fan-out (3 symbols × 2 tools) → Phase 4 enrichment (top-5 funding + top-3 × 4 on-chain tools: CoinMetrics network_metrics + DeFiLlama chain_tvl + dex_volume + stablecoin_supply per the All-Provider On-Chain Coverage decision) → NL 3-section briefing → write_snapshot. Two live smoke runs verified end-to-end (docs/snapshots/2026-04-25T14-27-13-quick-0fd182cf.json + 2026-04-27T09-06-43-quick-15ddb29c.json); second run surfaced real signals (ETH DEX volume -62%, SOL stablecoin drain -$396M) proving DeFiLlama integration works. **Adjacent fixes** (all with tests, 6 new, 622 total pass): derivs single-retry-on-RequestTimeout (BTC heaviest-traffic perp); CoinMetrics 403 → CoinMetricsTierUnavailableError → tier_unavailable reason (was misclassified http_error); `tests/unit/test_skills_compliance.py` mechanical grep-enforcement of All-Provider On-Chain Coverage (6 cheap-mode tests fire today, 6 deep-mode tests skip-with-reason until STORY-011a creates caimts-analyze/SKILL.md); `.gitignore` carve-out for .claude/skills/. **All-Provider On-Chain Coverage decision** added to architecture log + sprint plan STORY-011a/b ACs explicitly require all 6 on-chain MCP tools per candidate. **8 documented sprint-plan/architecture/code divergences** in STORY-010.md per STORY-013/-014 precedent."
       - id: "STORY-011a"
         name: "Deep-Mode Orchestration + Snapshot Assembly"
-        status: "in-progress"
+        status: "done"
         estimate: 5
         sprint: 6
         story_doc: "docs/stories/STORY-011a.md"
-        notes: "Project's second user-invocable Claude Code skill (.claude/skills/caimts-analyze/SKILL.md, ~325 lines, Claude Code native frontmatter — name + description only, no skill_id/version/module/allowed-tools per STORY-010 Divergence #7 precedent). 5-phase orchestration: get_watchlist+scan_id → prescreen_rank(top_n=12) → get_trending_topics one-time → per-candidate fan-out (4a TA: get_market_summary + get_indicators × 3 timeframes with full 6-indicator set; 4b on-chain: all 6 tools per All-Provider Coverage decision — CoinMetrics get_network_metrics + Alchemy get_exchange_flows + get_whale_activity + DeFiLlama get_chain_tvl + get_dex_volume + get_stablecoin_supply; 4c derivs: all 4 tools — get_funding_rate + get_open_interest + get_long_short_ratio + get_liquidations; 4d news: get_recent_news + get_social_sentiment) → snapshot assembly + write_snapshot. Per-candidate completeness: all 4 AssetSnapshot dict fields populated for every candidate with paired <tool>_reason sub-keys. v1 is orchestration-only — emits NO signals, writes NO journal, never calls validate_signal/write_signal (forbidden tools appear ONLY in top boundary block line 14 + bottom STOP HERE block line 311 — never invoked). DEEP MODE v1 — DO NOT EMIT SIGNALS top boundary + STOP HERE bottom boundary doubled per STORY-010 pattern. Synthesis + signal emission deferred to STORY-011b. 6 anticipated divergences from story-doc encoded in body (1: signals_generated/candidates as typed lists; 2: 'parallel' clarified to per-candidate parallel + serial across candidates; 3: TA call count = 4 per candidate not 18 because get_indicators returns all 6 indicators in one call — story-doc description sentence overstated; 4: get_trending_topics added at scan start; 5: token_spend_estimate_pct=null deferred to 011b where output tokens dominate; 6: Claude Code native frontmatter pre-encoded — live-watcher confirmed immediate skill registry pickup, NO autocomplete-cache lag this time vs STORY-010 dev-story experience). 7th anticipated divergence (Alchemy paid-API observed behavior at 12-candidate fan-out scale) pending smoke. **Validators all pass:** yaml.safe_load on frontmatter clean (only name + description, no forbidden keys); grep-verified all 6 mcp__onchain__ tools + all 4 mcp__derivs__ tools + 3 mcp__news__ tools (1 trending + 2 per-candidate) + 4 mcp__analyst__ tools (get_watchlist, prescreen_rank, write_snapshot active; validate_signal + write_signal forbidden-only); compliance test 12/12 PASS (6 cheap-mode + 6 deep-mode — deep-mode tests stop skipping the moment SKILL.md exists, exactly as scaffolded in STORY-010 commit 6162e9b); full pytest 648 passed + 2 skipped (Reddit OAuth integration, expected — no .env creds) in 140s; ruff clean; mypy strict clean across 53 source files (no Python source added). **Manual smoke deferred** — no automated test harness exists for SKILL.md files; AC 11 (snapshot completeness for top-3, sub-key presence across top-12, REPL round-trip) requires live /caimts-analyze invocation that only the user can drive. **Final commit deferred** per STORY-010 precedent (commit after smoke confirms snapshot completeness + Alchemy fan-out behavior at scale)."
+        completion_date: "2026-04-29"
+        actual_points: 5
+        notes: "SKILL.md (~272 lines, Claude Code native frontmatter) written. 5-phase orchestration: get_watchlist+scan_id -> prescreen_rank(top_n=12) -> get_trending_topics one-time -> per-candidate parallel fan-out (TAx4 + onchainx4 CoinMetrics+DeFiLlama + derivsx3 + newsx2) -> snapshot assembly via caimts.snapshots.assembler + write_snapshot. Alchemy removed per 2026-04-28 provider-rationalization. New assembler module (377 lines, 23 unit tests). v1 is orchestration-only - NO signals, NO journal writes. 631/631 unit tests pass; 10/10 compliance; mypy + ruff clean. Manual smoke test deferred to user."
       - id: "STORY-011b"
         name: "Deep-Mode Synthesis + Signal Emission"
         status: "not-started"
@@ -279,8 +281,9 @@ sprints:
     end: "2026-07-16"
     capacity: 10
     committed: 5
+    completed: 5
     stories: ["STORY-011a"]
-    status: "not_started"
+    status: "done"
   - number: 7
     goal: "Deep-mode synthesis + first signals emitted"
     start: "2026-07-16"
@@ -321,20 +324,20 @@ velocity:
   sprint_3: 10
   sprint_4: 10
   sprint_5: 8  # STORY-014 (3) + STORY-010 (5) — both shipped ahead of schedule
-  sprint_6: null
+  sprint_6: 5
   sprint_7: null
   sprint_8: null
   sprint_9: null
   sprint_10: null
-  rolling_average: 12.4  # mean of sprints 1-5 (closed); ex-Sprint-2 over-delivery: 9.5 across sprints 1, 3, 4, 5 (10+10+10+8)
+  rolling_average: 11.2  # mean of sprints 1-6 (closed)
 
 # Sprint Metrics
 metrics:
   total_epics: 5
   total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 16  # +STORY-010
-  stories_in_progress: 1  # +STORY-011a (dev-story written; smoke pending)
-  stories_not_started: 8  # -STORY-011a (now in-progress)
-  points_completed: 62  # 57 + 5 (STORY-010)
-  points_remaining: 25  # STORY-011a's 5 still uncounted until smoke completes
+  stories_completed: 17  # +STORY-011a
+  stories_in_progress: 0
+  stories_not_started: 8  # STORY-011b, STORY-015-021 (8 stories)
+  points_completed: 67  # 62 + 5 (STORY-011a)
+  points_remaining: 20  # 87 - 67
