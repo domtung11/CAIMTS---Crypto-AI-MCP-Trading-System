@@ -1,0 +1,308 @@
+{
+  "schema_version": "1.0",
+  "scan_id": "5ecfeb91-bad2-4b58-ba31-82df62669790",
+  "mode": "deep",
+  "timestamp": "2026-04-29T13:12:12.597311Z",
+  "duration_seconds": 1.23,
+  "watchlist": [
+    "ETH/USDT"
+  ],
+  "watchlist_version": "test",
+  "prescreen_scores": {
+    "ETH/USDT": 0.5
+  },
+  "candidates": [
+    "ETH/USDT"
+  ],
+  "per_asset": {
+    "ETH/USDT": {
+      "ta": {
+        "last": 2310.0,
+        "percentage_24h": 2.04,
+        "quote_volume": 531000000.0,
+        "rsi_4h_latest": 50.1,
+        "rsi_1d_latest": 53.4,
+        "rsi_1w_latest": 43.7,
+        "macd_4h_latest": {
+          "macd": -4.09,
+          "signal": -7.17,
+          "histogram": 3.09
+        },
+        "macd_1d_latest": {
+          "macd": 37.4,
+          "signal": 48.2,
+          "histogram": -10.8
+        },
+        "macd_1w_latest": {
+          "macd": -266.0,
+          "signal": -314.0,
+          "histogram": 47.6
+        },
+        "ema20_4h_latest": 2310.0,
+        "ema50_4h_latest": 2320.0,
+        "ema20_1d_latest": 2290.0,
+        "ema50_1d_latest": 2250.0,
+        "ema20_1w_latest": 2440.0,
+        "ema50_1w_latest": 2760.0,
+        "sma50_4h_latest": 2330.0,
+        "sma200_4h_latest": 2220.0,
+        "sma50_1d_latest": 2200.0,
+        "sma200_1d_latest": 2760.0,
+        "sma50_1w_latest": 3080.0,
+        "sma200_1w_latest": 2460.0,
+        "bbands_4h_latest": {
+          "lower": 2250.0,
+          "middle": 2320.0,
+          "upper": 2380.0
+        },
+        "bbands_1d_latest": {
+          "lower": 2220.0,
+          "middle": 2320.0,
+          "upper": 2420.0
+        },
+        "bbands_1w_latest": {
+          "lower": 1470.0,
+          "middle": 2400.0,
+          "upper": 3330.0
+        },
+        "atr_4h_latest": 29.3,
+        "atr_1d_latest": 90.5,
+        "atr_1w_latest": 351.0
+      },
+      "onchain": {
+        "network_metrics": {
+          "symbol": "ETH/USDT",
+          "asset_slug": "eth",
+          "window_days": 7,
+          "daily_active_addresses_latest": 609636.0,
+          "daily_active_addresses_average": 782416.7142857143,
+          "transaction_count_latest": 3627491.0,
+          "transaction_count_average": 2459114.0,
+          "series": [
+            {
+              "time": "2026-04-22T00:00:00.000000000Z",
+              "asset": "eth",
+              "AdrActCnt": 636582.0,
+              "TxCnt": 1952492.0
+            },
+            {
+              "time": "2026-04-23T00:00:00.000000000Z",
+              "asset": "eth",
+              "AdrActCnt": 726028.0,
+              "TxCnt": 1933746.0
+            },
+            {
+              "time": "2026-04-24T00:00:00.000000000Z",
+              "asset": "eth",
+              "AdrActCnt": 862409.0,
+              "TxCnt": 2035895.0
+            },
+            {
+              "time": "2026-04-25T00:00:00.000000000Z",
+              "asset": "eth",
+              "AdrActCnt": 1185408.0,
+              "TxCnt": 2114944.0
+            },
+            {
+              "time": "2026-04-26T00:00:00.000000000Z",
+              "asset": "eth",
+              "AdrActCnt": 825950.0,
+              "TxCnt": 2387950.0
+            },
+            {
+              "time": "2026-04-27T00:00:00.000000000Z",
+              "asset": "eth",
+              "AdrActCnt": 630904.0,
+              "TxCnt": 3161280.0
+            },
+            {
+              "time": "2026-04-28T00:00:00.000000000Z",
+              "asset": "eth",
+              "AdrActCnt": 609636.0,
+              "TxCnt": 3627491.0
+            }
+          ]
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": {
+          "symbol": "ETH/USDT",
+          "chain": "Ethereum",
+          "window_days": 7,
+          "current_tvl": 45711287566.0,
+          "window_start_tvl": 45834109971.0,
+          "pct_change": -0.2679716156323571,
+          "series": [
+            {
+              "date": 1776816000,
+              "tvl": 45834109971.0
+            },
+            {
+              "date": 1776902400,
+              "tvl": 46445483115.0
+            },
+            {
+              "date": 1776988800,
+              "tvl": 45660163014.0
+            },
+            {
+              "date": 1777075200,
+              "tvl": 44828009525.0
+            },
+            {
+              "date": 1777161600,
+              "tvl": 45294813178.0
+            },
+            {
+              "date": 1777248000,
+              "tvl": 46040145352.0
+            },
+            {
+              "date": 1777334400,
+              "tvl": 44963345141.0
+            },
+            {
+              "date": 1777420800,
+              "tvl": 45711287566.0
+            }
+          ]
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "symbol": "ETH/USDT",
+          "chain": "Ethereum",
+          "window_days": 7,
+          "total_volume": 12797133939.0,
+          "latest_24h": 1751697433.0,
+          "window_start_24h": 2576914442.0,
+          "pct_change_vs_window_start": -32.02345392420289,
+          "series": [
+            [
+              1776816000,
+              2576914442.0
+            ],
+            [
+              1776902400,
+              2335484357.0
+            ],
+            [
+              1776988800,
+              1331934732.0
+            ],
+            [
+              1777075200,
+              973522093.0
+            ],
+            [
+              1777161600,
+              897868092.0
+            ],
+            [
+              1777248000,
+              1173049357.0
+            ],
+            [
+              1777334400,
+              1756663433.0
+            ],
+            [
+              1777420800,
+              1751697433.0
+            ]
+          ]
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "symbol": "ETH/USDT",
+          "chain": "Ethereum",
+          "window_days": 7,
+          "current_supply_usd": 166581648665.49,
+          "window_start_supply_usd": 167588723094.0,
+          "net_flow": -1007074428.5100098,
+          "pct_change": -0.6009201633126262,
+          "series": [
+            {
+              "date": 1776816000,
+              "total_circulating_usd": 167588723094.0
+            },
+            {
+              "date": 1776902400,
+              "total_circulating_usd": 167317324794.0
+            },
+            {
+              "date": 1776988800,
+              "total_circulating_usd": 167393728694.0
+            },
+            {
+              "date": 1777075200,
+              "total_circulating_usd": 167184698398.0
+            },
+            {
+              "date": 1777161600,
+              "total_circulating_usd": 167167605186.0
+            },
+            {
+              "date": 1777248000,
+              "total_circulating_usd": 167021339876.0
+            },
+            {
+              "date": 1777334400,
+              "total_circulating_usd": 166544162937.0
+            },
+            {
+              "date": 1777420800,
+              "total_circulating_usd": 166581648665.49
+            }
+          ]
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "ETH/USDT:USDT",
+          "timestamp_ms": 1777449600011,
+          "funding_rate": 0.00004666,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "ETH/USDT:USDT",
+          "timestamp_ms": 1777467600000,
+          "open_interest_amount": 1977587.941,
+          "open_interest_value": 4578679733.275494
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "ETH/USDT:USDT",
+          "timestamp_ms": 1777467600000,
+          "long_short_ratio": 1.6759
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [
+          {
+            "source": "decrypt",
+            "timestamp": "2026-04-29T11:27:57Z",
+            "headline": "Ethereum ICO Whale Who Turned $3,100 Into $23M Wakes Up After a Decade",
+            "url": "https://decrypt.co/365926/ethereum-ico-whale-who-turned-3100-into-23m-wakes-up-after-a-decade",
+            "summary": "A wallet dormant since 2015 just moved 10,000 ETH—but analysts say a custody restructuring, not a sell, is the likely explanation."
+          }
+        ],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "reddit_auth_missing"
+      }
+    }
+  },
+  "signals_generated": [],
+  "run_metadata": {
+    "skill_id": "caimts-analyze",
+    "skill_version": "1.0",
+    "duration_seconds": 1.23,
+    "token_spend_estimate_pct": null,
+    "mcp_versions": {}
+  },
+  "market_pulse_summary": "Test pulse"
+}

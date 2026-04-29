@@ -1,0 +1,1403 @@
+{
+  "schema_version": "1.0",
+  "scan_id": "66f234de-0f13-4866-892b-2b06e7dd9e91",
+  "mode": "deep",
+  "timestamp": "2026-04-28T13:48:16.127007Z",
+  "duration_seconds": 737.73391,
+  "watchlist": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "XRP/USDT",
+    "BNB/USDT",
+    "SOL/USDT",
+    "DOGE/USDT",
+    "ADA/USDT",
+    "TRX/USDT",
+    "LINK/USDT",
+    "TON/USDT",
+    "AVAX/USDT",
+    "SHIB/USDT",
+    "SUI/USDT",
+    "HBAR/USDT",
+    "DOT/USDT",
+    "BCH/USDT",
+    "LTC/USDT",
+    "UNI/USDT",
+    "NEAR/USDT",
+    "APT/USDT",
+    "ICP/USDT",
+    "POL/USDT",
+    "ATOM/USDT",
+    "ETC/USDT",
+    "OP/USDT",
+    "ARB/USDT",
+    "FIL/USDT",
+    "VET/USDT",
+    "RENDER/USDT",
+    "PEPE/USDT"
+  ],
+  "watchlist_version": "17f1e2a25fc0",
+  "prescreen_scores": {
+    "BTC/USDT": 0.113,
+    "ETH/USDT": 0.1233,
+    "XRP/USDT": 0.1212,
+    "BNB/USDT": 0.0845,
+    "SOL/USDT": 0.0969,
+    "DOGE/USDT": 0.1379,
+    "ADA/USDT": 0.0909,
+    "TRX/USDT": 0.0637,
+    "LINK/USDT": 0.1031,
+    "TON/USDT": 0.293,
+    "AVAX/USDT": 0.0444,
+    "SHIB/USDT": 0.0257,
+    "SUI/USDT": 0.0388,
+    "HBAR/USDT": 0.1766,
+    "DOT/USDT": 0.0622,
+    "BCH/USDT": 0.0408,
+    "LTC/USDT": 0.0707,
+    "UNI/USDT": 0.0409,
+    "NEAR/USDT": 0.0872,
+    "APT/USDT": 0.072,
+    "ICP/USDT": 0.0657,
+    "POL/USDT": 0.0003,
+    "ATOM/USDT": 0.0463,
+    "ETC/USDT": 0.0264,
+    "OP/USDT": 0.2,
+    "ARB/USDT": 0.0645,
+    "FIL/USDT": 0.0465,
+    "VET/USDT": 0.0115,
+    "RENDER/USDT": 0.0006,
+    "PEPE/USDT": 0.0
+  },
+  "candidates": [
+    "TON/USDT",
+    "OP/USDT",
+    "HBAR/USDT",
+    "DOGE/USDT",
+    "ETH/USDT",
+    "XRP/USDT",
+    "BTC/USDT",
+    "LINK/USDT",
+    "SOL/USDT",
+    "ADA/USDT",
+    "NEAR/USDT",
+    "BNB/USDT"
+  ],
+  "per_asset": {
+    "TON/USDT": {
+      "ta": {
+        "last": 1.292,
+        "percentage_24h": -1.072,
+        "quote_volume": 47569118.02968,
+        "rsi_4h_latest": 38.8841097921422,
+        "rsi_1d_latest": 44.47385670508889,
+        "rsi_1w_latest": null,
+        "macd_4h_latest": {
+          "macd": -0.009669019731372464,
+          "signal": -0.009343319511599757,
+          "histogram": -0.0003257002197727069
+        },
+        "macd_1d_latest": {
+          "macd": 0.0013560964633296813,
+          "signal": 0.011572576835931476,
+          "histogram": -0.010216480372601795
+        },
+        "macd_1w_latest": null,
+        "ema20_4h_latest": 1.3110136958783951,
+        "ema50_4h_latest": 1.3267533192112724,
+        "ema20_1d_latest": 1.328621273461143,
+        "ema50_1d_latest": 1.3290004185311037,
+        "ema20_1w_latest": null,
+        "ema50_1w_latest": null,
+        "sma50_4h_latest": 1.3329999999999997,
+        "sma200_4h_latest": 1.3063499999999992,
+        "sma50_1d_latest": 1.3043600000000002,
+        "sma200_1d_latest": 1.5820949999999994,
+        "sma50_1w_latest": null,
+        "sma200_1w_latest": null,
+        "bbands_4h_latest": {
+          "lower": 1.287858618462498,
+          "middle": 1.3109,
+          "upper": 1.3339413815375019
+        },
+        "bbands_1d_latest": {
+          "lower": 1.2345342630506344,
+          "middle": 1.3559,
+          "upper": 1.4772657369493658
+        },
+        "bbands_1w_latest": null,
+        "atr_4h_latest": 0.018584652211703228,
+        "atr_1d_latest": 0.05415068042719446,
+        "atr_1w_latest": null,
+        "error": "1w indicators failed: 'NoneType' object has no attribute 'tolist'"
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": null,
+        "chain_tvl_reason": "not_a_defi_chain",
+        "dex_volume": null,
+        "dex_volume_reason": "not_a_defi_chain",
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "not_a_defi_chain"
+      },
+      "derivatives": {
+        "funding_rate": [
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1776960000004,
+            "funding_rate": -0.00001503,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1776974400006,
+            "funding_rate": -0.00003401,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1776988800006,
+            "funding_rate": 0.00005,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777003200000,
+            "funding_rate": 9.7e-6,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777017600000,
+            "funding_rate": -0.0000268,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777032000002,
+            "funding_rate": -0.00008963,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777046400000,
+            "funding_rate": -0.00003096,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777060800003,
+            "funding_rate": -4.51e-6,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777075200000,
+            "funding_rate": -0.0000945,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777089600005,
+            "funding_rate": 0.00005,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777104000002,
+            "funding_rate": -0.00009672,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777118400001,
+            "funding_rate": -0.00012257,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777132800002,
+            "funding_rate": -0.00025423,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777147200001,
+            "funding_rate": -0.00017499,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777161600003,
+            "funding_rate": -0.00002261,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777176000001,
+            "funding_rate": -0.00001945,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777190400007,
+            "funding_rate": -0.00008481,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777204800001,
+            "funding_rate": -0.00022438,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777219200004,
+            "funding_rate": -0.00016818,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777233600014,
+            "funding_rate": -0.00015621,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777248000004,
+            "funding_rate": -0.00001027,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777262400000,
+            "funding_rate": 6.89e-6,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777276800000,
+            "funding_rate": -0.00007574,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777291200004,
+            "funding_rate": -0.00007979,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777305600002,
+            "funding_rate": -0.00003588,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777320000000,
+            "funding_rate": -0.00002747,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777334400001,
+            "funding_rate": -0.00005877,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777348800006,
+            "funding_rate": -0.00005332,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777363200000,
+            "funding_rate": -1.98e-6,
+            "mark_price": null
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777377600000,
+            "funding_rate": -0.0000808,
+            "mark_price": null
+          }
+        ],
+        "funding_rate_reason": null,
+        "open_interest": [
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777276800000,
+            "open_interest_amount": 20547509.3,
+            "open_interest_value": 26602860.29071
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777280400000,
+            "open_interest_amount": 20552352.3,
+            "open_interest_value": 26776325.55295868
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777284000000,
+            "open_interest_amount": 20550609,
+            "open_interest_value": 26857590.9021
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777287600000,
+            "open_interest_amount": 20551832.6,
+            "open_interest_value": 26812974.29689908
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777291200000,
+            "open_interest_amount": 20577992.8,
+            "open_interest_value": 26897856.56155328
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777294800000,
+            "open_interest_amount": 20656983.2,
+            "open_interest_value": 26862821.2281394
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777298400000,
+            "open_interest_amount": 20689002.1,
+            "open_interest_value": 26959838.63651
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777302000000,
+            "open_interest_amount": 20667914.4,
+            "open_interest_value": 26910188.57618398
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777305600000,
+            "open_interest_amount": 20587285.3,
+            "open_interest_value": 26707885.21969
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777309200000,
+            "open_interest_amount": 20567138.3,
+            "open_interest_value": 26706079.85254167
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777312800000,
+            "open_interest_amount": 20561330.8,
+            "open_interest_value": 26709168.7092
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777316400000,
+            "open_interest_amount": 20577883.4,
+            "open_interest_value": 26664821.30972
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777320000000,
+            "open_interest_amount": 20593041.2,
+            "open_interest_value": 26713529.45275298
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777323600000,
+            "open_interest_amount": 20561844.7,
+            "open_interest_value": 26676937.31378
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777327200000,
+            "open_interest_amount": 20571536.2,
+            "open_interest_value": 26580481.92402
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777330800000,
+            "open_interest_amount": 20597201.7,
+            "open_interest_value": 26761944.16881
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777334400000,
+            "open_interest_amount": 20626311.5,
+            "open_interest_value": 26955884.40227301
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777338000000,
+            "open_interest_amount": 20551665.9,
+            "open_interest_value": 26878965.85288081
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777341600000,
+            "open_interest_amount": 20510581.3,
+            "open_interest_value": 26852739.77588657
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777345200000,
+            "open_interest_amount": 20430047.5,
+            "open_interest_value": 26775033.91113675
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777348800000,
+            "open_interest_amount": 20392716.9,
+            "open_interest_value": 26698784.07322765
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777352400000,
+            "open_interest_amount": 20390105.4,
+            "open_interest_value": 26654532.1983113
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777356000000,
+            "open_interest_amount": 20328523.3,
+            "open_interest_value": 26526690.05417
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777359600000,
+            "open_interest_amount": 20303404.4,
+            "open_interest_value": 26437062.86924
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777363200000,
+            "open_interest_amount": 20294541.8,
+            "open_interest_value": 26472200.32392
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777366800000,
+            "open_interest_amount": 20282338.5,
+            "open_interest_value": 26523523.15928874
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777370400000,
+            "open_interest_amount": 20262923.5,
+            "open_interest_value": 26422852.244
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777374000000,
+            "open_interest_amount": 20208737,
+            "open_interest_value": 26305712.9529
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777377600000,
+            "open_interest_amount": 20158186.9,
+            "open_interest_value": 26104852.0355
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777381200000,
+            "open_interest_amount": 20127976.9,
+            "open_interest_value": 26093167.738491
+          }
+        ],
+        "open_interest_reason": null,
+        "long_short_ratio": [
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777276800000,
+            "long_short_ratio": 1.0593
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777280400000,
+            "long_short_ratio": 1.0504
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777284000000,
+            "long_short_ratio": 1.0492
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777287600000,
+            "long_short_ratio": 1.0375
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777291200000,
+            "long_short_ratio": 1.0379
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777294800000,
+            "long_short_ratio": 1.0338
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777298400000,
+            "long_short_ratio": 1.0313
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777302000000,
+            "long_short_ratio": 1.0408
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777305600000,
+            "long_short_ratio": 1.0425
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777309200000,
+            "long_short_ratio": 1.0433
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777312800000,
+            "long_short_ratio": 1.045
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777316400000,
+            "long_short_ratio": 1.0471
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777320000000,
+            "long_short_ratio": 1.045
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777323600000,
+            "long_short_ratio": 1.0619
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777327200000,
+            "long_short_ratio": 1.0525
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777330800000,
+            "long_short_ratio": 1.0525
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777334400000,
+            "long_short_ratio": 1.0525
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777338000000,
+            "long_short_ratio": 1.0446
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777341600000,
+            "long_short_ratio": 1.0509
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777345200000,
+            "long_short_ratio": 1.07
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777348800000,
+            "long_short_ratio": 1.07
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777352400000,
+            "long_short_ratio": 1.0764
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777356000000,
+            "long_short_ratio": 1.073
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777359600000,
+            "long_short_ratio": 1.0768
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777363200000,
+            "long_short_ratio": 1.0619
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777366800000,
+            "long_short_ratio": 1.0678
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777370400000,
+            "long_short_ratio": 1.0614
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777374000000,
+            "long_short_ratio": 1.0938
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777377600000,
+            "long_short_ratio": 1.0982
+          },
+          {
+            "symbol": "TON/USDT:USDT",
+            "timestamp_ms": 1777381200000,
+            "long_short_ratio": 1.1017
+          }
+        ],
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": null,
+        "recent_news_reason": "no_coverage",
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_coverage"
+      }
+    },
+    "OP/USDT": {
+      "ta": {
+        "last": 0.1214,
+        "percentage_24h": 0.331,
+        "quote_volume": 2051316.015241,
+        "rsi_4h_latest": 44.78493081344839,
+        "rsi_1d_latest": 50.63514265843765,
+        "rsi_1w_latest": 30.54618585281621,
+        "macd_4h_latest": {
+          "macd": -0.0008355396974526336,
+          "signal": -0.00038735145206024197,
+          "histogram": -0.0004481882453923916
+        },
+        "macd_1d_latest": {
+          "macd": 0.0016781246280813816,
+          "signal": 0.00155629984974614,
+          "histogram": 0.00012182477833524172
+        },
+        "macd_1w_latest": {
+          "macd": -0.09996166523823952,
+          "signal": -0.1152080992268149,
+          "histogram": 0.015246433988575378
+        },
+        "ema20_4h_latest": 0.12311935347672977,
+        "ema50_4h_latest": 0.12333324725395375,
+        "ema20_1d_latest": 0.12132343678727658,
+        "ema50_1d_latest": 0.12748312785044594,
+        "ema20_1w_latest": 0.19777240272989627,
+        "ema50_1w_latest": 0.4608025639645619,
+        "sma50_4h_latest": 0.123632,
+        "sma200_4h_latest": 0.11579649999999998,
+        "sma50_1d_latest": 0.11798000000000002,
+        "sma200_1d_latest": 0.2537915,
+        "sma50_1w_latest": 0.426164,
+        "sma200_1w_latest": 1.4455360000000006,
+        "bbands_4h_latest": {
+          "lower": 0.11868119413509462,
+          "middle": 0.12405499999999998,
+          "upper": 0.12942880586490535
+        },
+        "bbands_1d_latest": {
+          "lower": 0.10770221988342193,
+          "middle": 0.12105500000000002,
+          "upper": 0.1344077801165781
+        },
+        "bbands_1w_latest": {
+          "lower": 0.01685434871892863,
+          "middle": 0.18439999999999998,
+          "upper": 0.35194565128107136
+        },
+        "atr_4h_latest": 0.002668819450426259,
+        "atr_1d_latest": 0.007387819037949716,
+        "atr_1w_latest": 0.05797627776119083
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": {
+          "symbol": "OP/USDT",
+          "chain": "OP Mainnet",
+          "window_days": 7,
+          "current_tvl": 363154236,
+          "window_start_tvl": 371407929,
+          "pct_change": -2.2222716198393275,
+          "series": [
+            {
+              "date": 1776729600,
+              "tvl": 371407929
+            },
+            {
+              "date": 1776816000,
+              "tvl": 366885255
+            },
+            {
+              "date": 1776902400,
+              "tvl": 375519064
+            },
+            {
+              "date": 1776988800,
+              "tvl": 365014395
+            },
+            {
+              "date": 1777075200,
+              "tvl": 373421839
+            },
+            {
+              "date": 1777161600,
+              "tvl": 367871444
+            },
+            {
+              "date": 1777248000,
+              "tvl": 364930704
+            },
+            {
+              "date": 1777334400,
+              "tvl": 363154236
+            }
+          ]
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "symbol": "OP/USDT",
+          "chain": "OP Mainnet",
+          "window_days": 7,
+          "total_volume": 149596894,
+          "latest_24h": 18361114,
+          "window_start_24h": 24977059,
+          "pct_change_vs_window_start": -26.4880865277213,
+          "series": [
+            [
+              1776729600,
+              24977059
+            ],
+            [
+              1776816000,
+              28034394
+            ],
+            [
+              1776902400,
+              19692543
+            ],
+            [
+              1776988800,
+              17811990
+            ],
+            [
+              1777075200,
+              9904301
+            ],
+            [
+              1777161600,
+              12250622
+            ],
+            [
+              1777248000,
+              18564871
+            ],
+            [
+              1777334400,
+              18361114
+            ]
+          ]
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "symbol": "OP/USDT",
+          "chain": "OP Mainnet",
+          "window_days": 7,
+          "current_supply_usd": 591345697.73,
+          "window_start_supply_usd": 592397842,
+          "net_flow": -1052144.269999981,
+          "pct_change": -0.1776077148505178,
+          "series": [
+            {
+              "date": 1776729600,
+              "total_circulating_usd": 592397842
+            },
+            {
+              "date": 1776816000,
+              "total_circulating_usd": 587142922
+            },
+            {
+              "date": 1776902400,
+              "total_circulating_usd": 587267082
+            },
+            {
+              "date": 1776988800,
+              "total_circulating_usd": 588898734
+            },
+            {
+              "date": 1777075200,
+              "total_circulating_usd": 590226568
+            },
+            {
+              "date": 1777161600,
+              "total_circulating_usd": 592875414
+            },
+            {
+              "date": 1777248000,
+              "total_circulating_usd": 591352288
+            },
+            {
+              "date": 1777334400,
+              "total_circulating_usd": 591345697.73
+            }
+          ]
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate": [
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776528000000,
+            "funding_rate": 0.0001,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776556800002,
+            "funding_rate": 0.00003344,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776585600010,
+            "funding_rate": 0.00006313,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776614400001,
+            "funding_rate": -0.00012445,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776643200000,
+            "funding_rate": -0.000054,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776672000000,
+            "funding_rate": 0.00004844,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776700800001,
+            "funding_rate": -0.0002782,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776729600000,
+            "funding_rate": -0.00018488,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776758400004,
+            "funding_rate": 0.00009452,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776787200004,
+            "funding_rate": 0.00008946,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776816000004,
+            "funding_rate": 0.0001,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776844800000,
+            "funding_rate": 0.00003106,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776873600000,
+            "funding_rate": 0.00002413,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776902400000,
+            "funding_rate": -0.00002263,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776931200000,
+            "funding_rate": 0.0001,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776960000004,
+            "funding_rate": 0.00008467,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1776988800006,
+            "funding_rate": 0.0001,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777017600000,
+            "funding_rate": 0.0001,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777046400000,
+            "funding_rate": 0.0001,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777075200000,
+            "funding_rate": 0.00008528,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777104000002,
+            "funding_rate": 0.0001,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777132800002,
+            "funding_rate": -0.00005994,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777161600003,
+            "funding_rate": 0.0001,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777190400007,
+            "funding_rate": 0.0000637,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777219200004,
+            "funding_rate": -0.00001109,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777248000004,
+            "funding_rate": -0.00003705,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777276800000,
+            "funding_rate": -0.00001706,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777305600002,
+            "funding_rate": -0.00006828,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777334400001,
+            "funding_rate": 0.0001,
+            "mark_price": null
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777363200000,
+            "funding_rate": -0.00038078,
+            "mark_price": null
+          }
+        ],
+        "funding_rate_reason": null,
+        "open_interest": [
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777276800000,
+            "open_interest_amount": 135101742.6,
+            "open_interest_value": 16477811.03184705
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777280400000,
+            "open_interest_amount": 135565115.7,
+            "open_interest_value": 16591741.30536052
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777284000000,
+            "open_interest_amount": 134820700.4,
+            "open_interest_value": 16502053.72896
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777287600000,
+            "open_interest_amount": 135004329.1,
+            "open_interest_value": 16462134.93105985
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777291200000,
+            "open_interest_amount": 135405638.1,
+            "open_interest_value": 16527541.77555419
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777294800000,
+            "open_interest_amount": 136184846.5,
+            "open_interest_value": 16587314.3037
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777298400000,
+            "open_interest_amount": 136629972.4,
+            "open_interest_value": 16588542.80242383
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777302000000,
+            "open_interest_amount": 135537518.7,
+            "open_interest_value": 16583294.62023352
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777305600000,
+            "open_interest_amount": 134670680,
+            "open_interest_value": 16126788.3425708
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777309200000,
+            "open_interest_amount": 134959411.8,
+            "open_interest_value": 16222121.29836
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777312800000,
+            "open_interest_amount": 134716586.8,
+            "open_interest_value": 16267518.22447595
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777316400000,
+            "open_interest_amount": 134944210.2,
+            "open_interest_value": 16281614.06459698
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777320000000,
+            "open_interest_amount": 134989659.8,
+            "open_interest_value": 16300457.68590012
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777323600000,
+            "open_interest_amount": 135008829,
+            "open_interest_value": 16310966.11742403
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777327200000,
+            "open_interest_amount": 134687755.8,
+            "open_interest_value": 16330936.18458697
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777330800000,
+            "open_interest_amount": 135058948.4,
+            "open_interest_value": 16456868.03424477
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777334400000,
+            "open_interest_amount": 135549049.2,
+            "open_interest_value": 16585342.48119259
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777338000000,
+            "open_interest_amount": 135579297.9,
+            "open_interest_value": 16574569.168275
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777341600000,
+            "open_interest_amount": 135397545.1,
+            "open_interest_value": 16504960.74769
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777345200000,
+            "open_interest_amount": 135429804.4,
+            "open_interest_value": 16491835.77249582
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777348800000,
+            "open_interest_amount": 135092355.6,
+            "open_interest_value": 16511001.21066756
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777352400000,
+            "open_interest_amount": 135096468.9,
+            "open_interest_value": 16553052.85761509
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777356000000,
+            "open_interest_amount": 135421107.2,
+            "open_interest_value": 16588973.23248102
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777359600000,
+            "open_interest_amount": 136228011.5,
+            "open_interest_value": 16635272.47090467
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777363200000,
+            "open_interest_amount": 136101482.7,
+            "open_interest_value": 16570344.63060638
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777366800000,
+            "open_interest_amount": 136424426.7,
+            "open_interest_value": 16630137.61473
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777370400000,
+            "open_interest_amount": 136907097.5,
+            "open_interest_value": 16585014.78076338
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777374000000,
+            "open_interest_amount": 137543049.7,
+            "open_interest_value": 16683971.92861
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777377600000,
+            "open_interest_amount": 136844483.6,
+            "open_interest_value": 16489760.2738
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777381200000,
+            "open_interest_amount": 137181916.6,
+            "open_interest_value": 16588277.42362605
+          }
+        ],
+        "open_interest_reason": null,
+        "long_short_ratio": [
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777276800000,
+            "long_short_ratio": 1.5694
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777280400000,
+            "long_short_ratio": 1.5504
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777284000000,
+            "long_short_ratio": 1.5304
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777287600000,
+            "long_short_ratio": 1.5094
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777291200000,
+            "long_short_ratio": 1.4546
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777294800000,
+            "long_short_ratio": 1.4073
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777298400000,
+            "long_short_ratio": 1.3776
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777302000000,
+            "long_short_ratio": 1.3624
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777305600000,
+            "long_short_ratio": 1.3283
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777309200000,
+            "long_short_ratio": 1.2889
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777312800000,
+            "long_short_ratio": 1.2543
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777316400000,
+            "long_short_ratio": 1.2457
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777320000000,
+            "long_short_ratio": 1.2311
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777323600000,
+            "long_short_ratio": 1.2282
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777327200000,
+            "long_short_ratio": 1.2153
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777330800000,
+            "long_short_ratio": 1.1949
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777334400000,
+            "long_short_ratio": 1.1829
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777338000000,
+            "long_short_ratio": 1.1791
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777341600000,
+            "long_short_ratio": 1.164
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777345200000,
+            "long_short_ratio": 1.1589
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777348800000,
+            "long_short_ratio": 1.1519
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777352400000,
+            "long_short_ratio": 1.1542
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777356000000,
+            "long_short_ratio": 1.1598
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777359600000,
+            "long_short_ratio": 1.1687
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777363200000,
+            "long_short_ratio": 1.1622
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777366800000,
+            "long_short_ratio": 1.1668
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777370400000,
+            "long_short_ratio": 1.1716
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777374000000,
+            "long_short_ratio": 1.1542
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777377600000,
+            "long_short_ratio": 1.1413
+          },
+          {
+            "symbol": "OP/USDT:USDT",
+            "timestamp_ms": 1777381200000,
+            "long_short_ratio": 1.1259
+          }
+        ],
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_coverage"
+      }
+    }
+  },
+  "signals_generated": [],
+  "run_metadata": {
+    "skill_id": "caimts-analyze",
+    "skill_version": "1.0",
+    "duration_seconds": 737.73391,
+    "token_spend_estimate_pct": null,
+    "mcp_versions": {}
+  },
+  "market_pulse_summary": "Fear & Greed Index 33 (Fear); trending topics unavailable: no Reddit coverage"
+}
