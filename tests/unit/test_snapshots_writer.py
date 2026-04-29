@@ -31,9 +31,7 @@ def _make_snapshot(
 
 
 @pytest.fixture(autouse=True)
-def _isolate_snapshot_dir(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> Path:
+def _isolate_snapshot_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Point SNAPSHOT_DIR at a per-test tmp directory."""
     monkeypatch.setattr(writer, "SNAPSHOT_DIR", tmp_path)
     return tmp_path

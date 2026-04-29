@@ -158,9 +158,7 @@ def test_fetch_asset_metrics_malformed_value_is_none() -> None:
 
 @respx.mock
 def test_fetch_asset_metrics_empty_data_is_empty_list() -> None:
-    respx.get(f"{API_BASE}/v4/timeseries/asset-metrics").respond(
-        200, json={"data": []}
-    )
+    respx.get(f"{API_BASE}/v4/timeseries/asset-metrics").respond(200, json={"data": []})
     client = _make_client()
     assert client.fetch_asset_metrics("btc", ["AdrActCnt"], window_days=1) == []
 
@@ -257,9 +255,7 @@ def test_fetch_asset_metrics_server_error_translates() -> None:
 
 @respx.mock
 def test_fetch_asset_metrics_unexpected_shape_raises() -> None:
-    respx.get(f"{API_BASE}/v4/timeseries/asset-metrics").respond(
-        200, json="not a dict"
-    )
+    respx.get(f"{API_BASE}/v4/timeseries/asset-metrics").respond(200, json="not a dict")
     client = _make_client()
     with pytest.raises(CoinMetricsHTTPError):
         client.fetch_asset_metrics("btc", ["AdrActCnt"], window_days=1)
@@ -267,9 +263,7 @@ def test_fetch_asset_metrics_unexpected_shape_raises() -> None:
 
 @respx.mock
 def test_fetch_asset_metrics_data_not_list_raises() -> None:
-    respx.get(f"{API_BASE}/v4/timeseries/asset-metrics").respond(
-        200, json={"data": "not a list"}
-    )
+    respx.get(f"{API_BASE}/v4/timeseries/asset-metrics").respond(200, json={"data": "not a list"})
     client = _make_client()
     with pytest.raises(CoinMetricsHTTPError):
         client.fetch_asset_metrics("btc", ["AdrActCnt"], window_days=1)

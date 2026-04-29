@@ -106,9 +106,7 @@ def _slice_recent_days(
     return filtered
 
 
-def _slice_recent_pairs(
-    pairs: list[list[Any]], window_days: int
-) -> list[list[Any]]:
+def _slice_recent_pairs(pairs: list[list[Any]], window_days: int) -> list[list[Any]]:
     """Same as `_slice_recent_days` but for `[[ts, value], ...]` shape."""
     if not pairs:
         return []
@@ -155,9 +153,7 @@ class DeFiLlamaClient:
         )
         self._cache = cache or TTLCache(default_ttl=_DEFAULT_CACHE_TTL_SECONDS)
         self._ticker_to_chain = (
-            dict(ticker_to_chain)
-            if ticker_to_chain is not None
-            else dict(DEFAULT_TICKER_TO_CHAIN)
+            dict(ticker_to_chain) if ticker_to_chain is not None else dict(DEFAULT_TICKER_TO_CHAIN)
         )
 
     def chain_for_ticker(self, symbol: str) -> str | None:
@@ -189,9 +185,7 @@ class DeFiLlamaClient:
         except ValueError as exc:
             raise DeFiLlamaHTTPError("non_json_response") from exc
 
-    def fetch_chain_tvl_history(
-        self, chain: str, window_days: int
-    ) -> list[dict[str, Any]]:
+    def fetch_chain_tvl_history(self, chain: str, window_days: int) -> list[dict[str, Any]]:
         """Fetch chain TVL history, sliced to the most recent `window_days`.
 
         Returns entries of shape `{"date": int, "tvl": float}`.
@@ -224,9 +218,7 @@ class DeFiLlamaClient:
         self._cache.set(cache_key, sliced)
         return sliced
 
-    def fetch_dex_volume_chart(
-        self, chain: str, window_days: int
-    ) -> list[list[float]]:
+    def fetch_dex_volume_chart(self, chain: str, window_days: int) -> list[list[float]]:
         """Fetch DEX volume chart for a chain, sliced to `window_days`.
 
         Returns `[[ts, volume], ...]` pairs.
@@ -260,9 +252,7 @@ class DeFiLlamaClient:
         self._cache.set(cache_key, sliced)
         return sliced
 
-    def fetch_stablecoin_supply(
-        self, chain: str, window_days: int
-    ) -> list[dict[str, Any]]:
+    def fetch_stablecoin_supply(self, chain: str, window_days: int) -> list[dict[str, Any]]:
         """Fetch stablecoin circulating supply history for a chain.
 
         Returns entries of shape

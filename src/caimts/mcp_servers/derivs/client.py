@@ -119,9 +119,7 @@ class BinanceFuturesClient:
             return cached  # type: ignore[no-any-return]
 
         self._acquire_or_raise()
-        raw = self._call(
-            self._exchange.fetch_funding_rate_history, symbol, None, history_limit
-        )
+        raw = self._call(self._exchange.fetch_funding_rate_history, symbol, None, history_limit)
 
         rows: list[dict[str, Any]] = []
         for entry in raw:
@@ -161,9 +159,7 @@ class BinanceFuturesClient:
             return cached  # type: ignore[no-any-return]
 
         self._acquire_or_raise()
-        raw = self._call(
-            self._exchange.fetch_open_interest_history, symbol, timeframe, None, limit
-        )
+        raw = self._call(self._exchange.fetch_open_interest_history, symbol, timeframe, None, limit)
 
         rows: list[dict[str, Any]] = []
         for entry in raw:

@@ -40,36 +40,36 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 # NOT into this list.
 # ---------------------------------------------------------------------------
 CURATED_TOP_30: tuple[str, ...] = (
-    "BTC",    # Bitcoin
-    "ETH",    # Ethereum
-    "XRP",    # XRP
-    "BNB",    # BNB
-    "SOL",    # Solana
-    "DOGE",   # Dogecoin
-    "ADA",    # Cardano
-    "TRX",    # TRON
-    "LINK",   # Chainlink
-    "TON",    # Toncoin
-    "AVAX",   # Avalanche
-    "SHIB",   # Shiba Inu
-    "SUI",    # Sui
-    "HBAR",   # Hedera
-    "DOT",    # Polkadot
-    "BCH",    # Bitcoin Cash
-    "LTC",    # Litecoin
-    "UNI",    # Uniswap
-    "NEAR",   # NEAR Protocol
-    "APT",    # Aptos
-    "ICP",    # Internet Computer
-    "POL",    # Polygon (formerly MATIC)
-    "ATOM",   # Cosmos Hub
-    "ETC",    # Ethereum Classic
-    "OP",     # Optimism
-    "ARB",    # Arbitrum
-    "FIL",    # Filecoin
-    "VET",    # VeChain
-    "RENDER", # Render Network
-    "PEPE",   # Pepe
+    "BTC",  # Bitcoin
+    "ETH",  # Ethereum
+    "XRP",  # XRP
+    "BNB",  # BNB
+    "SOL",  # Solana
+    "DOGE",  # Dogecoin
+    "ADA",  # Cardano
+    "TRX",  # TRON
+    "LINK",  # Chainlink
+    "TON",  # Toncoin
+    "AVAX",  # Avalanche
+    "SHIB",  # Shiba Inu
+    "SUI",  # Sui
+    "HBAR",  # Hedera
+    "DOT",  # Polkadot
+    "BCH",  # Bitcoin Cash
+    "LTC",  # Litecoin
+    "UNI",  # Uniswap
+    "NEAR",  # NEAR Protocol
+    "APT",  # Aptos
+    "ICP",  # Internet Computer
+    "POL",  # Polygon (formerly MATIC)
+    "ATOM",  # Cosmos Hub
+    "ETC",  # Ethereum Classic
+    "OP",  # Optimism
+    "ARB",  # Arbitrum
+    "FIL",  # Filecoin
+    "VET",  # VeChain
+    "RENDER",  # Render Network
+    "PEPE",  # Pepe
 )
 
 logger = logging.getLogger(__name__)
@@ -102,9 +102,7 @@ class WatchlistFile(BaseModel):
         if self.symbols is not None and self.top is not None:
             raise ValueError("watchlist cannot define both `symbols` and `top`")
         if self.symbols is not None and (self.include or self.exclude):
-            raise ValueError(
-                "`include`/`exclude` are only valid alongside `top`, not `symbols`"
-            )
+            raise ValueError("`include`/`exclude` are only valid alongside `top`, not `symbols`")
         if self.symbols is not None and len(self.symbols) == 0:
             raise ValueError("`symbols` cannot be an empty list")
         if self.top is not None and not (1 <= self.top <= 250):
@@ -269,12 +267,7 @@ class PrescreenWeightsConfig(BaseModel):
 
     @model_validator(mode="after")
     def _check_sum(self) -> PrescreenWeightsConfig:
-        total = (
-            self.momentum
-            + self.volume_spike
-            + self.funding_anomaly
-            + self.pct_change_24h
-        )
+        total = self.momentum + self.volume_spike + self.funding_anomaly + self.pct_change_24h
         if abs(total - 1.0) > _WEIGHT_SUM_TOLERANCE:
             raise ValueError(
                 f"prescreen weights must sum to 1.0 (± {_WEIGHT_SUM_TOLERANCE}); got {total:.4f}"

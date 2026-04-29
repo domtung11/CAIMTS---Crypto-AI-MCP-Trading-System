@@ -137,9 +137,7 @@ class CoinMetricsClient:
         )
         self._cache = cache or TTLCache(default_ttl=_DEFAULT_CACHE_TTL_SECONDS)
         self._ticker_to_slug = (
-            dict(ticker_to_slug)
-            if ticker_to_slug is not None
-            else dict(DEFAULT_TICKER_TO_CM_SLUG)
+            dict(ticker_to_slug) if ticker_to_slug is not None else dict(DEFAULT_TICKER_TO_CM_SLUG)
         )
 
     def slug_for_ticker(self, symbol: str) -> str | None:
@@ -236,9 +234,7 @@ class CoinMetricsClient:
         }
 
         self._acquire_or_raise()
-        payload = self._get_json(
-            f"{API_BASE}/v4/timeseries/asset-metrics", params
-        )
+        payload = self._get_json(f"{API_BASE}/v4/timeseries/asset-metrics", params)
         if not isinstance(payload, dict):
             raise CoinMetricsHTTPError("unexpected_shape")
         raw_data = payload.get("data")
@@ -292,9 +288,7 @@ class CoinMetricsProvider:
     def _miss(self, reason: str) -> OnChainResult:
         return OnChainResult(value=None, reason=reason, provider=self.name)
 
-    def get_exchange_flows(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_exchange_flows(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._miss("no_coverage")
 
     def get_whale_activity(
@@ -302,16 +296,12 @@ class CoinMetricsProvider:
     ) -> OnChainResult:
         return self._miss("no_coverage")
 
-    def get_network_metrics(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
         slug = self._client.slug_for_ticker(symbol)
         if slug is None:
             return self._miss("unknown_slug")
         try:
-            rows = self._client.fetch_asset_metrics(
-                slug, list(self._metrics), window_days
-            )
+            rows = self._client.fetch_asset_metrics(slug, list(self._metrics), window_days)
         except CoinMetricsRateLimitedError:
             return self._miss("rate_limited")
         except CoinMetricsTierUnavailableError:
@@ -324,15 +314,9 @@ class CoinMetricsProvider:
             return self._miss("invalid_window")
 
         daa_values = [
-            r["AdrActCnt"]
-            for r in rows
-            if "AdrActCnt" in r and r.get("AdrActCnt") is not None
+            r["AdrActCnt"] for r in rows if "AdrActCnt" in r and r.get("AdrActCnt") is not None
         ]
-        tx_values = [
-            r["TxCnt"]
-            for r in rows
-            if "TxCnt" in r and r.get("TxCnt") is not None
-        ]
+        tx_values = [r["TxCnt"] for r in rows if "TxCnt" in r and r.get("TxCnt") is not None]
 
         data: dict[str, Any] = {
             "symbol": symbol,
@@ -343,9 +327,7 @@ class CoinMetricsProvider:
                 sum(daa_values) / len(daa_values) if daa_values else None
             ),
             "transaction_count_latest": tx_values[-1] if tx_values else None,
-            "transaction_count_average": (
-                sum(tx_values) / len(tx_values) if tx_values else None
-            ),
+            "transaction_count_average": (sum(tx_values) / len(tx_values) if tx_values else None),
             "series": rows,
         }
         return OnChainResult(value=data, reason=None, provider=self.name)

@@ -80,9 +80,7 @@ def _get_provider() -> NewsProvider:
             scorer=scorer,
         )
         feargreed_provider = FearGreedProvider()
-        _provider = CompositeNewsProvider(
-            [rss_provider, reddit_provider, feargreed_provider]
-        )
+        _provider = CompositeNewsProvider([rss_provider, reddit_provider, feargreed_provider])
     return _provider
 
 
@@ -108,9 +106,7 @@ def _rate_limited(retry_after: float = 1.0) -> dict[str, Any]:
 # ---------- Trending-topics merging -------------------------------------
 
 
-def _merge_trending(
-    reddit_result: NewsResult, feargreed_result: NewsResult
-) -> NewsResult:
+def _merge_trending(reddit_result: NewsResult, feargreed_result: NewsResult) -> NewsResult:
     """Combine the Reddit subreddit topics with the Fear & Greed reading.
 
     Both providers partially populate `get_trending_topics`: Reddit owns
@@ -158,9 +154,7 @@ def _merge_trending(
 
 
 @mcp.tool()
-def get_recent_news(
-    symbol: str, hours: int = 24, include_reddit: bool = False
-) -> dict[str, Any]:
+def get_recent_news(symbol: str, hours: int = 24, include_reddit: bool = False) -> dict[str, Any]:
     """Return recent RSS news items mentioning `symbol` within the last `hours`.
 
     Sources: 5 crypto-specific RSS feeds (configured in

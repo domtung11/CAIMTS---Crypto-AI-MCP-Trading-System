@@ -19,9 +19,7 @@ class _StaticProvider:
         self.name = name
         self._result = result
 
-    def get_exchange_flows(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_exchange_flows(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._result
 
     def get_whale_activity(
@@ -29,9 +27,7 @@ class _StaticProvider:
     ) -> OnChainResult:
         return self._result
 
-    def get_network_metrics(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._result
 
 
@@ -44,15 +40,9 @@ def test_null_provider_satisfies_protocol() -> None:
 
 def test_null_provider_always_returns_no_coverage() -> None:
     null = NullOnChainProvider()
-    assert null.get_exchange_flows("BTC/USDT") == OnChainResult(
-        None, "no_coverage", "null"
-    )
-    assert null.get_whale_activity("BTC/USDT") == OnChainResult(
-        None, "no_coverage", "null"
-    )
-    assert null.get_network_metrics("BTC/USDT") == OnChainResult(
-        None, "no_coverage", "null"
-    )
+    assert null.get_exchange_flows("BTC/USDT") == OnChainResult(None, "no_coverage", "null")
+    assert null.get_whale_activity("BTC/USDT") == OnChainResult(None, "no_coverage", "null")
+    assert null.get_network_metrics("BTC/USDT") == OnChainResult(None, "no_coverage", "null")
 
 
 # ---------- Composite contract --------------------------------------------
@@ -80,10 +70,12 @@ def test_composite_single_provider_passes_through() -> None:
 def test_composite_first_none_falls_through_to_second() -> None:
     first_miss = OnChainResult(None, "no_coverage", "alpha")
     second_hit = OnChainResult(value={"k": 2}, reason=None, provider="beta")
-    composite = CompositeOnChainProvider([
-        _StaticProvider("alpha", first_miss),
-        _StaticProvider("beta", second_hit),
-    ])
+    composite = CompositeOnChainProvider(
+        [
+            _StaticProvider("alpha", first_miss),
+            _StaticProvider("beta", second_hit),
+        ]
+    )
     result = composite.get_exchange_flows("ETH/USDT")
     assert result == second_hit
     assert result.provider == "beta"
@@ -92,10 +84,12 @@ def test_composite_first_none_falls_through_to_second() -> None:
 def test_composite_all_miss_returns_last_result() -> None:
     first = OnChainResult(None, "no_coverage", "alpha")
     second = OnChainResult(None, "chain_not_supported", "beta")
-    composite = CompositeOnChainProvider([
-        _StaticProvider("alpha", first),
-        _StaticProvider("beta", second),
-    ])
+    composite = CompositeOnChainProvider(
+        [
+            _StaticProvider("alpha", first),
+            _StaticProvider("beta", second),
+        ]
+    )
     result = composite.get_whale_activity("BTC/USDT")
     # Last provider's reason is preserved so caller sees an actual attempt.
     assert result == second
@@ -108,18 +102,18 @@ def test_composite_first_hit_does_not_call_second() -> None:
         def __init__(self, name: str, result: OnChainResult) -> None:
             super().__init__(name, result)
 
-        def get_network_metrics(
-            self, symbol: str, window_days: int = 1
-        ) -> OnChainResult:
+        def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
             calls.append(self.name)
             return super().get_network_metrics(symbol, window_days)
 
     first_hit = OnChainResult(value={"ok": True}, reason=None, provider="alpha")
     second = OnChainResult(None, "no_coverage", "beta")
-    composite = CompositeOnChainProvider([
-        _Tracked("alpha", first_hit),
-        _Tracked("beta", second),
-    ])
+    composite = CompositeOnChainProvider(
+        [
+            _Tracked("alpha", first_hit),
+            _Tracked("beta", second),
+        ]
+    )
     composite.get_network_metrics("BTC/USDT")
     assert calls == ["alpha"]
 
@@ -130,9 +124,7 @@ def test_composite_passes_threshold_to_whale_activity() -> None:
     class _ThresholdCapture:
         name = "capture"
 
-        def get_exchange_flows(
-            self, symbol: str, window_days: int = 1
-        ) -> OnChainResult:
+        def get_exchange_flows(self, symbol: str, window_days: int = 1) -> OnChainResult:
             return OnChainResult(None, "no_coverage", self.name)
 
         def get_whale_activity(
@@ -142,9 +134,7 @@ def test_composite_passes_threshold_to_whale_activity() -> None:
             seen["window_days"] = window_days
             return OnChainResult(value={"ok": True}, reason=None, provider=self.name)
 
-        def get_network_metrics(
-            self, symbol: str, window_days: int = 1
-        ) -> OnChainResult:
+        def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
             return OnChainResult(None, "no_coverage", self.name)
 
     composite = CompositeOnChainProvider([_ThresholdCapture()])
@@ -164,9 +154,7 @@ def test_composite_preserves_provider_ordering() -> None:
     class _FlowsOnly:
         name = "flows_only"
 
-        def get_exchange_flows(
-            self, symbol: str, window_days: int = 1
-        ) -> OnChainResult:
+        def get_exchange_flows(self, symbol: str, window_days: int = 1) -> OnChainResult:
             return OnChainResult(value={"flow": 42}, reason=None, provider=self.name)
 
         def get_whale_activity(
@@ -174,9 +162,7 @@ def test_composite_preserves_provider_ordering() -> None:
         ) -> OnChainResult:
             return OnChainResult(None, "no_coverage", self.name)
 
-        def get_network_metrics(
-            self, symbol: str, window_days: int = 1
-        ) -> OnChainResult:
+        def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
             return OnChainResult(None, "no_coverage", self.name)
 
     composite = CompositeOnChainProvider([first, _FlowsOnly()])
@@ -187,13 +173,15 @@ def test_composite_preserves_provider_ordering() -> None:
     # First returns a value for exchange_flows too (it's _StaticProvider).
     # To check the "fall through" behavior, swap: first returns no_coverage
     # for exchange_flows via composite with the right ordering.
-    composite2 = CompositeOnChainProvider([
-        _StaticProvider(
-            "net_only",
-            OnChainResult(None, "no_coverage", "net_only"),
-        ),
-        _FlowsOnly(),
-    ])
+    composite2 = CompositeOnChainProvider(
+        [
+            _StaticProvider(
+                "net_only",
+                OnChainResult(None, "no_coverage", "net_only"),
+            ),
+            _FlowsOnly(),
+        ]
+    )
     flows = composite2.get_exchange_flows("ETH/USDT")
     assert flows.value == {"flow": 42}
     assert flows.provider == "flows_only"

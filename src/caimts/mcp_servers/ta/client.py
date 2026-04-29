@@ -87,14 +87,16 @@ class BinanceClient:
 
         rows: list[dict[str, float | int]] = []
         for ts, o, h, low, c, v in raw:
-            rows.append({
-                "timestamp_ms": int(ts),
-                "open": float(o),
-                "high": float(h),
-                "low": float(low),
-                "close": float(c),
-                "volume": float(v),
-            })
+            rows.append(
+                {
+                    "timestamp_ms": int(ts),
+                    "open": float(o),
+                    "high": float(h),
+                    "low": float(low),
+                    "close": float(c),
+                    "volume": float(v),
+                }
+            )
         self._cache.set(cache_key, rows)
         return rows
 

@@ -46,13 +46,9 @@ class NewsProvider(Protocol):
         self, symbol: str, hours: int = 24, include_reddit: bool = False
     ) -> NewsResult: ...
 
-    def get_social_sentiment(
-        self, symbol: str, window_hours: int = 24
-    ) -> NewsResult: ...
+    def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult: ...
 
-    def get_trending_topics(
-        self, window_hours: int = 24
-    ) -> NewsResult: ...
+    def get_trending_topics(self, window_hours: int = 24) -> NewsResult: ...
 
 
 class NullNewsProvider:
@@ -72,9 +68,7 @@ class NullNewsProvider:
     ) -> NewsResult:
         return self._miss()
 
-    def get_social_sentiment(
-        self, symbol: str, window_hours: int = 24
-    ) -> NewsResult:
+    def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
         return self._miss()
 
     def get_trending_topics(self, window_hours: int = 24) -> NewsResult:
@@ -121,9 +115,7 @@ class CompositeNewsProvider:
     ) -> NewsResult:
         return self._try("get_recent_news", symbol, hours, include_reddit)
 
-    def get_social_sentiment(
-        self, symbol: str, window_hours: int = 24
-    ) -> NewsResult:
+    def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
         return self._try("get_social_sentiment", symbol, window_hours)
 
     def get_trending_topics(self, window_hours: int = 24) -> NewsResult:

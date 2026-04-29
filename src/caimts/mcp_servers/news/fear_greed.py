@@ -156,9 +156,7 @@ class FearGreedProvider:
     ) -> NewsResult:
         return self._miss("no_coverage")
 
-    def get_social_sentiment(
-        self, symbol: str, window_hours: int = 24
-    ) -> NewsResult:
+    def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
         return self._miss("no_coverage")
 
     def get_trending_topics(self, window_hours: int = 24) -> NewsResult:

@@ -43,17 +43,13 @@ class OnChainProvider(Protocol):
 
     name: str
 
-    def get_exchange_flows(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult: ...
+    def get_exchange_flows(self, symbol: str, window_days: int = 1) -> OnChainResult: ...
 
     def get_whale_activity(
         self, symbol: str, threshold_usd: int = 100_000, window_days: int = 1
     ) -> OnChainResult: ...
 
-    def get_network_metrics(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult: ...
+    def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult: ...
 
 
 class NullOnChainProvider:
@@ -69,9 +65,7 @@ class NullOnChainProvider:
     def _miss(self) -> OnChainResult:
         return OnChainResult(value=None, reason="no_coverage", provider=self.name)
 
-    def get_exchange_flows(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_exchange_flows(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._miss()
 
     def get_whale_activity(
@@ -79,9 +73,7 @@ class NullOnChainProvider:
     ) -> OnChainResult:
         return self._miss()
 
-    def get_network_metrics(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._miss()
 
 
@@ -119,19 +111,13 @@ class CompositeOnChainProvider:
         assert last is not None  # provider list non-empty guarantees a result
         return last
 
-    def get_exchange_flows(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_exchange_flows(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._try("get_exchange_flows", symbol, window_days)
 
     def get_whale_activity(
         self, symbol: str, threshold_usd: int = 100_000, window_days: int = 1
     ) -> OnChainResult:
-        return self._try(
-            "get_whale_activity", symbol, threshold_usd, window_days
-        )
+        return self._try("get_whale_activity", symbol, threshold_usd, window_days)
 
-    def get_network_metrics(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._try("get_network_metrics", symbol, window_days)

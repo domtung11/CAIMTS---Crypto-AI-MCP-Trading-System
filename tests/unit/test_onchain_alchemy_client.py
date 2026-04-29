@@ -121,9 +121,7 @@ def test_latest_block_caches() -> None:
 
 @respx.mock
 def test_latest_block_non_hex_raises() -> None:
-    respx.post(_rpc_url("ethereum")).respond(
-        200, json={"jsonrpc": "2.0", "id": 1, "result": 42}
-    )
+    respx.post(_rpc_url("ethereum")).respond(200, json={"jsonrpc": "2.0", "id": 1, "result": 42})
     client = _make_client()
     with pytest.raises(AlchemyHTTPError):
         client.latest_block("ethereum")
@@ -135,46 +133,44 @@ def test_latest_block_non_hex_raises() -> None:
 @respx.mock
 def test_fetch_transfers_to_direction_parses_rows() -> None:
     # latest_block first, then getAssetTransfers — both hit the same URL.
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(
-            200, json={"jsonrpc": "2.0", "id": 1, "result": "0x100000"}
-        ),
-        httpx.Response(
-            200,
-            json={
-                "jsonrpc": "2.0",
-                "id": 1,
-                "result": {
-                    "transfers": [
-                        {
-                            "blockNum": "0xfffff",
-                            "hash": "0xabc",
-                            "from": "0xSENDER",
-                            "to": "0xRECEIVER",
-                            "value": 1.5,
-                            "asset": "ETH",
-                            "category": "external",
-                            "metadata": {"blockTimestamp": "2026-04-23T00:00:00Z"},
-                        },
-                        {
-                            "blockNum": "0xffffe",
-                            "hash": "0xdef",
-                            "from": "0xS2",
-                            "to": "0xR2",
-                            "value": 0.5,
-                            "asset": "ETH",
-                            "category": "external",
-                            "metadata": {"blockTimestamp": "2026-04-22T12:00:00Z"},
-                        },
-                    ]
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x100000"}),
+            httpx.Response(
+                200,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "transfers": [
+                            {
+                                "blockNum": "0xfffff",
+                                "hash": "0xabc",
+                                "from": "0xSENDER",
+                                "to": "0xRECEIVER",
+                                "value": 1.5,
+                                "asset": "ETH",
+                                "category": "external",
+                                "metadata": {"blockTimestamp": "2026-04-23T00:00:00Z"},
+                            },
+                            {
+                                "blockNum": "0xffffe",
+                                "hash": "0xdef",
+                                "from": "0xS2",
+                                "to": "0xR2",
+                                "value": 0.5,
+                                "asset": "ETH",
+                                "category": "external",
+                                "metadata": {"blockTimestamp": "2026-04-22T12:00:00Z"},
+                            },
+                        ]
+                    },
                 },
-            },
-        ),
-    ])
-    client = _make_client()
-    rows = client.fetch_transfers(
-        "ethereum", "0xabc", "ETH", "external", "to", 1
+            ),
+        ]
     )
+    client = _make_client()
+    rows = client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
     assert len(rows) == 2
     assert rows[0]["value"] == 1.5
     assert rows[0]["asset"] == "ETH"
@@ -188,12 +184,11 @@ def test_fetch_transfers_from_direction_uses_from_address_param() -> None:
 
     def _capture(request: httpx.Request) -> httpx.Response:
         import json as _json
+
         body = _json.loads(request.content.decode())
         requests.append(body)
         if body["method"] == "eth_blockNumber":
-            return httpx.Response(
-                200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}
-            )
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"})
         return httpx.Response(
             200,
             json={"jsonrpc": "2.0", "id": 1, "result": {"transfers": []}},
@@ -217,12 +212,11 @@ def test_fetch_transfers_to_direction_uses_to_address_param() -> None:
 
     def _capture(request: httpx.Request) -> httpx.Response:
         import json as _json
+
         body = _json.loads(request.content.decode())
         requests.append(body)
         if body["method"] == "eth_blockNumber":
-            return httpx.Response(
-                200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}
-            )
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"})
         return httpx.Response(
             200,
             json={"jsonrpc": "2.0", "id": 1, "result": {"transfers": []}},
@@ -242,16 +236,13 @@ def test_fetch_transfers_computes_from_block_using_block_time() -> None:
 
     def _capture(request: httpx.Request) -> httpx.Response:
         import json as _json
+
         body = _json.loads(request.content.decode())
         requests.append(body)
         if body["method"] == "eth_blockNumber":
             # Latest block = 1000000
-            return httpx.Response(
-                200, json={"jsonrpc": "2.0", "id": 1, "result": hex(1_000_000)}
-            )
-        return httpx.Response(
-            200, json={"jsonrpc": "2.0", "id": 1, "result": {"transfers": []}}
-        )
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": hex(1_000_000)})
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {"transfers": []}})
 
     respx.post(_rpc_url("ethereum")).mock(side_effect=_capture)
     client = _make_client()
@@ -264,22 +255,24 @@ def test_fetch_transfers_computes_from_block_using_block_time() -> None:
 
 @respx.mock
 def test_fetch_transfers_skips_rows_with_null_value() -> None:
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
-        httpx.Response(
-            200,
-            json={
-                "jsonrpc": "2.0",
-                "id": 1,
-                "result": {
-                    "transfers": [
-                        {"value": None, "asset": "ETH", "from": "a", "to": "b"},
-                        {"value": 1.0, "asset": "ETH", "from": "a", "to": "b"},
-                    ]
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+            httpx.Response(
+                200,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "transfers": [
+                            {"value": None, "asset": "ETH", "from": "a", "to": "b"},
+                            {"value": 1.0, "asset": "ETH", "from": "a", "to": "b"},
+                        ]
+                    },
                 },
-            },
-        ),
-    ])
+            ),
+        ]
+    )
     client = _make_client()
     rows = client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
     assert len(rows) == 1
@@ -288,22 +281,24 @@ def test_fetch_transfers_skips_rows_with_null_value() -> None:
 
 @respx.mock
 def test_fetch_transfers_drops_asset_mismatch() -> None:
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
-        httpx.Response(
-            200,
-            json={
-                "jsonrpc": "2.0",
-                "id": 1,
-                "result": {
-                    "transfers": [
-                        {"value": 1.0, "asset": "ETH", "from": "a", "to": "b"},
-                        {"value": 100.0, "asset": "USDC", "from": "a", "to": "b"},
-                    ]
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+            httpx.Response(
+                200,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "transfers": [
+                            {"value": 1.0, "asset": "ETH", "from": "a", "to": "b"},
+                            {"value": 100.0, "asset": "USDC", "from": "a", "to": "b"},
+                        ]
+                    },
                 },
-            },
-        ),
-    ])
+            ),
+        ]
+    )
     client = _make_client()
     rows = client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
     assert len(rows) == 1
@@ -312,12 +307,12 @@ def test_fetch_transfers_drops_asset_mismatch() -> None:
 
 @respx.mock
 def test_fetch_transfers_empty_transfers_is_empty_list() -> None:
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
-        httpx.Response(
-            200, json={"jsonrpc": "2.0", "id": 1, "result": {"transfers": []}}
-        ),
-    ])
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {"transfers": []}}),
+        ]
+    )
     client = _make_client()
     assert client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1) == []
 
@@ -325,12 +320,12 @@ def test_fetch_transfers_empty_transfers_is_empty_list() -> None:
 @respx.mock
 def test_fetch_transfers_caches_per_key() -> None:
     # Primed cache so subsequent calls don't hit the mock.
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
-        httpx.Response(
-            200, json={"jsonrpc": "2.0", "id": 1, "result": {"transfers": []}}
-        ),
-    ])
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {"transfers": []}}),
+        ]
+    )
     client = _make_client()
     client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
     # Second identical call must hit cache — no additional mock entries needed.
@@ -354,12 +349,14 @@ def _row(value: float) -> dict[str, object]:
 
 @respx.mock
 def test_fetch_transfers_walks_page_keys_until_exhausted() -> None:
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
-        httpx.Response(200, json=_tx_payload([_row(1.0), _row(2.0)], page_key="p2")),
-        httpx.Response(200, json=_tx_payload([_row(3.0), _row(4.0)], page_key="p3")),
-        httpx.Response(200, json=_tx_payload([_row(5.0)])),  # no pageKey → stop
-    ])
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+            httpx.Response(200, json=_tx_payload([_row(1.0), _row(2.0)], page_key="p2")),
+            httpx.Response(200, json=_tx_payload([_row(3.0), _row(4.0)], page_key="p3")),
+            httpx.Response(200, json=_tx_payload([_row(5.0)])),  # no pageKey → stop
+        ]
+    )
     client = _make_client()
     rows = client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
     values = [r["value"] for r in rows]
@@ -372,18 +369,15 @@ def test_fetch_transfers_second_page_includes_page_key_param() -> None:
 
     def _capture(request: httpx.Request) -> httpx.Response:
         import json as _json
+
         body = _json.loads(request.content.decode())
         captured.append(body)
         if body["method"] == "eth_blockNumber":
-            return httpx.Response(
-                200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}
-            )
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"})
         # First getAssetTransfers call returns a pageKey; second returns none.
         nth = sum(1 for c in captured if c["method"] == "alchemy_getAssetTransfers")
         if nth == 1:
-            return httpx.Response(
-                200, json=_tx_payload([_row(1.0)], page_key="cursor-abc")
-            )
+            return httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="cursor-abc"))
         return httpx.Response(200, json=_tx_payload([_row(2.0)]))
 
     respx.post(_rpc_url("ethereum")).mock(side_effect=_capture)
@@ -399,12 +393,14 @@ def test_fetch_transfers_second_page_includes_page_key_param() -> None:
 @respx.mock
 def test_fetch_transfers_stops_at_max_pages() -> None:
     # Every response has a pageKey — would loop forever without max_pages.
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
-        httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="p2")),
-        httpx.Response(200, json=_tx_payload([_row(2.0)], page_key="p3")),
-        httpx.Response(200, json=_tx_payload([_row(3.0)], page_key="p4")),
-    ])
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+            httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="p2")),
+            httpx.Response(200, json=_tx_payload([_row(2.0)], page_key="p3")),
+            httpx.Response(200, json=_tx_payload([_row(3.0)], page_key="p4")),
+        ]
+    )
     client = _make_client(max_pages=3)
     rows = client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
     # Exactly 3 pages consumed × 1 row each = 3 rows; 4th response never fetched.
@@ -415,17 +411,19 @@ def test_fetch_transfers_stops_at_max_pages() -> None:
 def test_fetch_transfers_handles_non_string_page_key() -> None:
     # Defensive: if upstream ever returns a non-string pageKey, stop rather than
     # pass garbage through as a cursor.
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
-        httpx.Response(
-            200,
-            json={
-                "jsonrpc": "2.0",
-                "id": 1,
-                "result": {"transfers": [_row(1.0)], "pageKey": 42},
-            },
-        ),
-    ])
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+            httpx.Response(
+                200,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {"transfers": [_row(1.0)], "pageKey": 42},
+                },
+            ),
+        ]
+    )
     client = _make_client()
     rows = client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
     assert [r["value"] for r in rows] == [1.0]
@@ -435,11 +433,13 @@ def test_fetch_transfers_handles_non_string_page_key() -> None:
 def test_fetch_transfers_mid_pagination_rate_limit_raises() -> None:
     # First page OK with pageKey; second page returns 429 → should raise
     # with no partial return (caller would see an inconsistent aggregate).
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
-        httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="p2")),
-        httpx.Response(429),
-    ])
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+            httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="p2")),
+            httpx.Response(429),
+        ]
+    )
     client = _make_client()
     with pytest.raises(AlchemyRateLimitedError):
         client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)
@@ -447,11 +447,13 @@ def test_fetch_transfers_mid_pagination_rate_limit_raises() -> None:
 
 @respx.mock
 def test_fetch_transfers_mid_pagination_http_error_raises() -> None:
-    respx.post(_rpc_url("ethereum")).mock(side_effect=[
-        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
-        httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="p2")),
-        httpx.Response(503),
-    ])
+    respx.post(_rpc_url("ethereum")).mock(
+        side_effect=[
+            httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "0x1000"}),
+            httpx.Response(200, json=_tx_payload([_row(1.0)], page_key="p2")),
+            httpx.Response(503),
+        ]
+    )
     client = _make_client()
     with pytest.raises(AlchemyHTTPError):
         client.fetch_transfers("ethereum", "0xabc", "ETH", "external", "to", 1)

@@ -32,9 +32,7 @@ class JournalCorruptedError(ValueError):
 
     def __init__(self, line_number: int, line_excerpt: str) -> None:
         excerpt = line_excerpt[:200]
-        super().__init__(
-            f"journal line {line_number} is not a valid Signal: {excerpt!r}"
-        )
+        super().__init__(f"journal line {line_number} is not a valid Signal: {excerpt!r}")
         self.line_number = line_number
         self.line_excerpt = excerpt
 
@@ -93,8 +91,7 @@ def window(
     selected = [
         sig
         for sig in iter_signals()
-        if (since is None or sig.timestamp >= since)
-        and (symbol is None or sig.symbol == symbol)
+        if (since is None or sig.timestamp >= since) and (symbol is None or sig.symbol == symbol)
     ]
     if n_last is not None:
         selected = selected[-n_last:] if n_last > 0 else []

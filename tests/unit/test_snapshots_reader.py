@@ -36,9 +36,7 @@ def _make_snapshot(
 
 
 @pytest.fixture(autouse=True)
-def _isolate_snapshot_dir(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> Path:
+def _isolate_snapshot_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Both writer and reader resolve SNAPSHOT_DIR off ``writer``; patch both bindings."""
     monkeypatch.setattr(writer, "SNAPSHOT_DIR", tmp_path)
     monkeypatch.setattr(reader, "SNAPSHOT_DIR", tmp_path)
@@ -71,9 +69,7 @@ def test_list_snapshots_skips_non_matching_files(
     # Stray files in the directory must be ignored.
     (_isolate_snapshot_dir / ".keep").write_text("")
     (_isolate_snapshot_dir / "notes.txt").write_text("hello")
-    (_isolate_snapshot_dir / "2026-04-25T14-30-00-deep-deadbeef.json.tmp").write_text(
-        "{}"
-    )
+    (_isolate_snapshot_dir / "2026-04-25T14-30-00-deep-deadbeef.json.tmp").write_text("{}")
     write(_make_snapshot())
 
     paths = list_snapshots()
@@ -94,11 +90,7 @@ def test_list_snapshots_sorted_newest_first(
     _isolate_snapshot_dir: Path,
 ) -> None:
     base = datetime(2026, 4, 25, 12, 0, 0, tzinfo=UTC)
-    write(
-        _make_snapshot(
-            scan_id="11111111-aaaa-bbbb-cccc-dddddddddddd", timestamp=base
-        )
-    )
+    write(_make_snapshot(scan_id="11111111-aaaa-bbbb-cccc-dddddddddddd", timestamp=base))
     write(
         _make_snapshot(
             scan_id="22222222-aaaa-bbbb-cccc-dddddddddddd",
@@ -150,16 +142,8 @@ def test_list_snapshots_filter_by_mode(_isolate_snapshot_dir: Path) -> None:
 def test_list_snapshots_filter_by_since(_isolate_snapshot_dir: Path) -> None:
     base = datetime(2026, 4, 25, 12, 0, 0, tzinfo=UTC)
     write(_make_snapshot(scan_id="11111111-x", timestamp=base))
-    write(
-        _make_snapshot(
-            scan_id="22222222-x", timestamp=base + timedelta(hours=1)
-        )
-    )
-    write(
-        _make_snapshot(
-            scan_id="33333333-x", timestamp=base + timedelta(hours=2)
-        )
-    )
+    write(_make_snapshot(scan_id="22222222-x", timestamp=base + timedelta(hours=1)))
+    write(_make_snapshot(scan_id="33333333-x", timestamp=base + timedelta(hours=2)))
 
     cutoff = base + timedelta(hours=1)
     out = list_snapshots(since=cutoff)
@@ -172,11 +156,7 @@ def test_list_snapshots_filter_combines_with_and(
     _isolate_snapshot_dir: Path,
 ) -> None:
     base = datetime(2026, 4, 25, 12, 0, 0, tzinfo=UTC)
-    write(
-        _make_snapshot(
-            scan_id="11111111-x", timestamp=base, mode=SnapshotMode.QUICK
-        )
-    )
+    write(_make_snapshot(scan_id="11111111-x", timestamp=base, mode=SnapshotMode.QUICK))
     write(
         _make_snapshot(
             scan_id="22222222-x",
@@ -280,16 +260,8 @@ def test_load_latest_missing_dir_returns_none(
 def test_load_latest_returns_newest(_isolate_snapshot_dir: Path) -> None:
     base = datetime(2026, 4, 25, 12, 0, 0, tzinfo=UTC)
     write(_make_snapshot(scan_id="11111111-x", timestamp=base))
-    write(
-        _make_snapshot(
-            scan_id="22222222-x", timestamp=base + timedelta(hours=1)
-        )
-    )
-    write(
-        _make_snapshot(
-            scan_id="33333333-x", timestamp=base + timedelta(hours=2)
-        )
-    )
+    write(_make_snapshot(scan_id="22222222-x", timestamp=base + timedelta(hours=1)))
+    write(_make_snapshot(scan_id="33333333-x", timestamp=base + timedelta(hours=2)))
     latest = load_latest()
     assert latest is not None
     assert latest.scan_id == "33333333-x"
@@ -297,11 +269,7 @@ def test_load_latest_returns_newest(_isolate_snapshot_dir: Path) -> None:
 
 def test_load_latest_filter_by_mode(_isolate_snapshot_dir: Path) -> None:
     base = datetime(2026, 4, 25, 12, 0, 0, tzinfo=UTC)
-    write(
-        _make_snapshot(
-            scan_id="11111111-x", timestamp=base, mode=SnapshotMode.QUICK
-        )
-    )
+    write(_make_snapshot(scan_id="11111111-x", timestamp=base, mode=SnapshotMode.QUICK))
     write(
         _make_snapshot(
             scan_id="22222222-x",
@@ -333,9 +301,7 @@ def test_load_latest_corrupt_propagates(_isolate_snapshot_dir: Path) -> None:
 
     # Hand-craft a "newer" file that is corrupt — same filename pattern.
     corrupt_name = "2026-04-25T14-30-00-deep-22222222.json"
-    (_isolate_snapshot_dir / corrupt_name).write_text(
-        "{not valid json", encoding="utf-8"
-    )
+    (_isolate_snapshot_dir / corrupt_name).write_text("{not valid json", encoding="utf-8")
 
     with pytest.raises(SnapshotCorruptedError):
         load_latest()

@@ -35,9 +35,7 @@ from caimts.mcp_servers.news.reddit import (
 from caimts.mcp_servers.news.sentiment import KeywordMatcher, SentimentScorer
 
 _FIXTURE = json.loads(
-    Path("tests/fixtures/reddit_cryptocurrency_hot_sample.json").read_text(
-        encoding="utf-8"
-    )
+    Path("tests/fixtures/reddit_cryptocurrency_hot_sample.json").read_text(encoding="utf-8")
 )
 _SUB = "cryptocurrency"
 _HOT_URL = f"{API_BASE}/r/{_SUB}/hot"
@@ -168,9 +166,7 @@ def test_ensure_token_missing_access_token_in_body() -> None:
 def test_fetch_subreddit_hot_happy_path() -> None:
     client = _make_client()
     with respx.mock() as mock:
-        mock.post(TOKEN_URL).respond(
-            200, json={"access_token": "tok", "expires_in": 3600}
-        )
+        mock.post(TOKEN_URL).respond(200, json={"access_token": "tok", "expires_in": 3600})
         mock.get(_HOT_URL).respond(200, json=_FIXTURE)
         posts = client.fetch_subreddit_hot(_SUB)
     # Empty-title post filtered out — 4 with titles.
@@ -181,9 +177,7 @@ def test_fetch_subreddit_hot_happy_path() -> None:
 def test_fetch_subreddit_hot_cached() -> None:
     client = _make_client()
     with respx.mock() as mock:
-        mock.post(TOKEN_URL).respond(
-            200, json={"access_token": "tok", "expires_in": 3600}
-        )
+        mock.post(TOKEN_URL).respond(200, json={"access_token": "tok", "expires_in": 3600})
         route = mock.get(_HOT_URL).respond(200, json=_FIXTURE)
         client.fetch_subreddit_hot(_SUB)
         client.fetch_subreddit_hot(_SUB)
@@ -205,9 +199,7 @@ def test_fetch_subreddit_hot_rate_limited_bucket() -> None:
 def test_fetch_subreddit_hot_upstream_429() -> None:
     client = _make_client()
     with respx.mock() as mock:
-        mock.post(TOKEN_URL).respond(
-            200, json={"access_token": "tok", "expires_in": 3600}
-        )
+        mock.post(TOKEN_URL).respond(200, json={"access_token": "tok", "expires_in": 3600})
         mock.get(_HOT_URL).respond(429)
         with pytest.raises(RedditRateLimitedError):
             client.fetch_subreddit_hot(_SUB)
@@ -216,9 +208,7 @@ def test_fetch_subreddit_hot_upstream_429() -> None:
 def test_fetch_subreddit_hot_401_flushes_token() -> None:
     client = _make_client()
     with respx.mock() as mock:
-        mock.post(TOKEN_URL).respond(
-            200, json={"access_token": "tok", "expires_in": 3600}
-        )
+        mock.post(TOKEN_URL).respond(200, json={"access_token": "tok", "expires_in": 3600})
         mock.get(_HOT_URL).respond(401)
         with pytest.raises(RedditAuthError):
             client.fetch_subreddit_hot(_SUB)
@@ -228,9 +218,7 @@ def test_fetch_subreddit_hot_401_flushes_token() -> None:
 def test_fetch_subreddit_hot_5xx_http_error() -> None:
     client = _make_client()
     with respx.mock() as mock:
-        mock.post(TOKEN_URL).respond(
-            200, json={"access_token": "tok", "expires_in": 3600}
-        )
+        mock.post(TOKEN_URL).respond(200, json={"access_token": "tok", "expires_in": 3600})
         mock.get(_HOT_URL).respond(503)
         with pytest.raises(RedditHTTPError):
             client.fetch_subreddit_hot(_SUB)
@@ -260,10 +248,7 @@ def test_extract_topics_filters_stopwords() -> None:
 
 
 def test_extract_topics_respects_top_n() -> None:
-    posts = [
-        {"title": f"unique{i}", "permalink": f"p{i}"}
-        for i in range(20)
-    ]
+    posts = [{"title": f"unique{i}", "permalink": f"p{i}"} for i in range(20)]
     topics = extract_topics(posts, top_n=3)
     assert len(topics) <= 3
 
@@ -285,9 +270,7 @@ def test_provider_social_sentiment_success() -> None:
     provider = _provider()
     # Swap cache so freshly-fetched posts pass cutoff regardless of wall clock.
     with respx.mock() as mock:
-        mock.post(TOKEN_URL).respond(
-            200, json={"access_token": "tok", "expires_in": 3600}
-        )
+        mock.post(TOKEN_URL).respond(200, json={"access_token": "tok", "expires_in": 3600})
         mock.get(_HOT_URL).respond(200, json=_FIXTURE)
         result = provider.get_social_sentiment("BTC", 24 * 365 * 10)
     assert result.value is not None
@@ -332,13 +315,9 @@ def test_provider_recent_news_include_reddit_false_returns_no_coverage() -> None
 def test_provider_recent_news_include_reddit_true() -> None:
     provider = _provider()
     with respx.mock() as mock:
-        mock.post(TOKEN_URL).respond(
-            200, json={"access_token": "tok", "expires_in": 3600}
-        )
+        mock.post(TOKEN_URL).respond(200, json={"access_token": "tok", "expires_in": 3600})
         mock.get(_HOT_URL).respond(200, json=_FIXTURE)
-        result = provider.get_recent_news(
-            "BTC", 24 * 365 * 10, include_reddit=True
-        )
+        result = provider.get_recent_news("BTC", 24 * 365 * 10, include_reddit=True)
     assert result.value is not None
     assert any("bitcoin" in (r["headline"] + r["summary"]).lower() for r in result.value)
 
@@ -346,9 +325,7 @@ def test_provider_recent_news_include_reddit_true() -> None:
 def test_provider_trending_topics_success() -> None:
     provider = _provider()
     with respx.mock() as mock:
-        mock.post(TOKEN_URL).respond(
-            200, json={"access_token": "tok", "expires_in": 3600}
-        )
+        mock.post(TOKEN_URL).respond(200, json={"access_token": "tok", "expires_in": 3600})
         mock.get(_HOT_URL).respond(200, json=_FIXTURE)
         result = provider.get_trending_topics(24 * 365 * 10)
     assert result.value is not None
@@ -360,9 +337,7 @@ def test_provider_trending_topics_success() -> None:
 def test_provider_trending_topics_http_error_all_subs() -> None:
     provider = _provider()
     with respx.mock() as mock:
-        mock.post(TOKEN_URL).respond(
-            200, json={"access_token": "tok", "expires_in": 3600}
-        )
+        mock.post(TOKEN_URL).respond(200, json={"access_token": "tok", "expires_in": 3600})
         mock.get(_HOT_URL).respond(500)
         result = provider.get_trending_topics(24)
     assert result.value is None

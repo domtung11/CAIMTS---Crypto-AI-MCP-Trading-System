@@ -89,9 +89,7 @@ def get_funding_rate(symbol: str, history_limit: int = 30) -> dict[str, Any]:
 
 
 @mcp.tool()
-def get_open_interest(
-    symbol: str, timeframe: str = "1h", limit: int = 30
-) -> dict[str, Any]:
+def get_open_interest(symbol: str, timeframe: str = "1h", limit: int = 30) -> dict[str, Any]:
     """Return open-interest history for `symbol` at `timeframe`.
 
     Supported timeframes: 5m, 15m, 30m, 1h, 2h, 4h, 6h, 12h, 1d.
@@ -112,9 +110,7 @@ def get_open_interest(
 
 
 @mcp.tool()
-def get_long_short_ratio(
-    symbol: str, timeframe: str = "1h", limit: int = 30
-) -> dict[str, Any]:
+def get_long_short_ratio(symbol: str, timeframe: str = "1h", limit: int = 30) -> dict[str, Any]:
     """Return top-trader long/short account-ratio history for `symbol`.
 
     Values >1 indicate net long skew; values <1 indicate net short.

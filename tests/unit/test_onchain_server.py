@@ -42,9 +42,7 @@ class _FakeProvider:
         self.calls.append(("whales", symbol, window_days))
         return self.responses["whales"]
 
-    def get_network_metrics(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
         self.calls.append(("network", symbol, window_days))
         return self.responses["network"]
 
@@ -91,9 +89,7 @@ class _FakeDeFiLlama:
         return self.stablecoin_response
 
 
-def _install_defillama(
-    monkeypatch: pytest.MonkeyPatch, fake: _FakeDeFiLlama
-) -> None:
+def _install_defillama(monkeypatch: pytest.MonkeyPatch, fake: _FakeDeFiLlama) -> None:
     monkeypatch.setattr(onchain_server, "_defillama_client", fake)
 
 

@@ -144,7 +144,9 @@ def test_get_indicators_unknown_indicator(monkeypatch: pytest.MonkeyPatch) -> No
 def test_get_indicators_latest_only_returns_scalars(monkeypatch: pytest.MonkeyPatch) -> None:
     """latest_only=True: values are floats, not {latest, series} dicts."""
     _install_binance(monkeypatch)
-    result = ta_server.get_indicators("BTC/USDT", "1d", ["rsi", "ema20"], limit=60, latest_only=True)
+    result = ta_server.get_indicators(
+        "BTC/USDT", "1d", ["rsi", "ema20"], limit=60, latest_only=True
+    )
     assert result["status"] == "ok"
     data = result["data"]
     assert set(data.keys()) == {"rsi", "ema20"}

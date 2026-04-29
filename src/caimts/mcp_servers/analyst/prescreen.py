@@ -161,9 +161,7 @@ class DefaultPrescreenFetcher:
         rsi_ohlcv_limit: int = 100,
     ) -> None:
         self._ta = ta_client if ta_client is not None else BinanceClient()
-        self._futures = (
-            futures_client if futures_client is not None else BinanceFuturesClient()
-        )
+        self._futures = futures_client if futures_client is not None else BinanceFuturesClient()
         self._rsi_ohlcv_limit = rsi_ohlcv_limit
 
     def fetch_rsi(self, symbol: str, timeframe: str) -> float | None:
@@ -226,11 +224,7 @@ class DefaultPrescreenFetcher:
         except DerivsExchangeError as exc:
             raise PrescreenExchangeError(type(exc).__name__) from exc
 
-        return [
-            float(row["funding_rate"])
-            for row in rows
-            if row.get("funding_rate") is not None
-        ]
+        return [float(row["funding_rate"]) for row in rows if row.get("funding_rate") is not None]
 
 
 # --- scoring helpers --------------------------------------------------------
@@ -373,9 +367,7 @@ def _format_reason(
     pct_24h: float,
     flags: list[str],
 ) -> str:
-    base = (
-        f"mom={momentum:.2f} vol={volume:.2f} fund={funding:.2f} d24={pct_24h:.2f}"
-    )
+    base = f"mom={momentum:.2f} vol={volume:.2f} fund={funding:.2f} d24={pct_24h:.2f}"
     if flags:
         return f"{base} [{' '.join(flags)}]"
     return base
@@ -395,9 +387,7 @@ def _score_symbol(
     flags: list[str] = []
 
     try:
-        momentum = _score_momentum(
-            fetcher, symbol, prescreen.timeframes.momentum_rsi, flags
-        )
+        momentum = _score_momentum(fetcher, symbol, prescreen.timeframes.momentum_rsi, flags)
     except PrescreenBadSymbolError:
         return 0.0, _format_reason(0.0, 0.0, 0.0, 0.0, ["bad_symbol"])
 

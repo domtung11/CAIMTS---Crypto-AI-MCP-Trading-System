@@ -37,20 +37,20 @@ def _binance_markets_fixture() -> dict[str, dict]:
     """Fixture covering the first 10 CURATED_TOP_30 entries + edge cases."""
     return {
         # First 10 curated symbols — all active spot /USDT.
-        "BTC/USDT":    _market("BTC"),
-        "ETH/USDT":    _market("ETH"),
-        "XRP/USDT":    _market("XRP"),
-        "BNB/USDT":    _market("BNB"),
-        "SOL/USDT":    _market("SOL"),
-        "DOGE/USDT":   _market("DOGE"),
-        "ADA/USDT":    _market("ADA"),
-        "TRX/USDT":    _market("TRX"),
-        "LINK/USDT":   _market("LINK"),
-        "TON/USDT":    _market("TON"),
+        "BTC/USDT": _market("BTC"),
+        "ETH/USDT": _market("ETH"),
+        "XRP/USDT": _market("XRP"),
+        "BNB/USDT": _market("BNB"),
+        "SOL/USDT": _market("SOL"),
+        "DOGE/USDT": _market("DOGE"),
+        "ADA/USDT": _market("ADA"),
+        "TRX/USDT": _market("TRX"),
+        "LINK/USDT": _market("LINK"),
+        "TON/USDT": _market("TON"),
         # Edge cases: inactive, non-spot, wrong quote — must be filtered out.
-        "DEAD/USDT":   _market("DEAD", active=False),
+        "DEAD/USDT": _market("DEAD", active=False),
         "BTC/USDT:USDT": _market("BTC", spot=False),
-        "BTC/BUSD":    _market("BTC", quote="BUSD"),
+        "BTC/BUSD": _market("BTC", quote="BUSD"),
     }
 
 

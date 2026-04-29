@@ -95,9 +95,7 @@ def _ok(data: Any) -> dict[str, Any]:
     return {"status": "ok", "data": data}
 
 
-def _error(
-    reason: str, errors: list[dict[str, Any]] | None = None
-) -> dict[str, Any]:
+def _error(reason: str, errors: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     payload: dict[str, Any] = {"status": "error", "reason": reason}
     if errors is not None:
         payload["errors"] = errors
@@ -211,10 +209,7 @@ def write_snapshot(snapshot_dict: dict[str, Any]) -> dict[str, Any]:
     try:
         snapshot = Snapshot.model_validate(snapshot_dict)
     except ValidationError as exc:
-        errors = [
-            {"loc": e["loc"], "msg": e["msg"], "type": e["type"]}
-            for e in exc.errors()
-        ]
+        errors = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
         return _error("validation_failed", errors=errors)
     try:
         path = snapshots_writer.write(snapshot)

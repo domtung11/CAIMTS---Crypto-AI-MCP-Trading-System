@@ -31,9 +31,7 @@ class _Fake:
     ) -> NewsResult:
         return self._news
 
-    def get_social_sentiment(
-        self, symbol: str, window_hours: int = 24
-    ) -> NewsResult:
+    def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
         return self._sentiment
 
     def get_trending_topics(self, window_hours: int = 24) -> NewsResult:
@@ -86,12 +84,16 @@ def test_composite_falls_through_misses() -> None:
 
 def test_composite_returns_last_miss_when_all_miss() -> None:
     a = _Fake(
-        "a", _miss("a", "first_reason"),
-        _miss("a"), _miss("a"),
+        "a",
+        _miss("a", "first_reason"),
+        _miss("a"),
+        _miss("a"),
     )
     b = _Fake(
-        "b", _miss("b", "second_reason"),
-        _miss("b"), _miss("b"),
+        "b",
+        _miss("b", "second_reason"),
+        _miss("b"),
+        _miss("b"),
     )
     comp = CompositeNewsProvider([a, b])
     result = comp.get_recent_news("BTC", 24)
@@ -109,15 +111,20 @@ def test_composite_requires_non_empty_providers() -> None:
 
 def test_composite_routes_different_methods_independently() -> None:
     rss = _Fake(
-        "rss", _hit("rss", ["news"]), _miss("rss"), _miss("rss"),
+        "rss",
+        _hit("rss", ["news"]),
+        _miss("rss"),
+        _miss("rss"),
     )
     reddit = _Fake(
-        "reddit", _miss("reddit"),
+        "reddit",
+        _miss("reddit"),
         _hit("reddit", {"score": 0.3}),
         _hit("reddit", {"topics": []}),
     )
     fear_greed = _Fake(
-        "feargreed", _miss("feargreed"),
+        "feargreed",
+        _miss("feargreed"),
         _miss("feargreed"),
         _hit("feargreed", {"fng": 50}),
     )

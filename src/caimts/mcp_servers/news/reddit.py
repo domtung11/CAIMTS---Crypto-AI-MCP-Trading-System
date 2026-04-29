@@ -99,11 +99,7 @@ class RedditClient:
         bucket: TokenBucket | None = None,
         cache: TTLCache | None = None,
     ) -> None:
-        cid = (
-            client_id
-            if client_id is not None
-            else os.environ.get("REDDIT_CLIENT_ID", "")
-        )
+        cid = client_id if client_id is not None else os.environ.get("REDDIT_CLIENT_ID", "")
         csec = (
             client_secret
             if client_secret is not None
@@ -115,9 +111,7 @@ class RedditClient:
             else os.environ.get("REDDIT_USER_AGENT", "caimts/0.1 news MCP")
         )
         if not cid or not csec:
-            raise RedditAuthError(
-                "REDDIT_CLIENT_ID and/or REDDIT_CLIENT_SECRET unset"
-            )
+            raise RedditAuthError("REDDIT_CLIENT_ID and/or REDDIT_CLIENT_SECRET unset")
         self._client_id = cid
         self._client_secret = csec
         self._user_agent = ua
@@ -305,25 +299,93 @@ class RedditClient:
 # single-character tokens before counting.
 _STOPWORDS = frozenset(
     {
-        "the", "and", "for", "you", "are", "was", "this", "that", "with",
-        "from", "have", "has", "had", "but", "not", "its", "your", "all",
-        "any", "can", "why", "who", "what", "when", "will", "would",
-        "could", "should", "they", "them", "their", "there", "these",
-        "those", "just", "been", "being", "into", "over", "under",
-        "more", "most", "some", "such", "about", "only", "than",
-        "even", "also", "here", "after", "before", "while", "where",
-        "how", "new", "now", "get", "got", "out", "one", "two", "don",
-        "didn", "doesn", "isn", "wasn", "aren", "won", "off", "our",
-        "ours", "yours", "him", "her", "his", "hers", "let",
-        "lets", "via", "per",
+        "the",
+        "and",
+        "for",
+        "you",
+        "are",
+        "was",
+        "this",
+        "that",
+        "with",
+        "from",
+        "have",
+        "has",
+        "had",
+        "but",
+        "not",
+        "its",
+        "your",
+        "all",
+        "any",
+        "can",
+        "why",
+        "who",
+        "what",
+        "when",
+        "will",
+        "would",
+        "could",
+        "should",
+        "they",
+        "them",
+        "their",
+        "there",
+        "these",
+        "those",
+        "just",
+        "been",
+        "being",
+        "into",
+        "over",
+        "under",
+        "more",
+        "most",
+        "some",
+        "such",
+        "about",
+        "only",
+        "than",
+        "even",
+        "also",
+        "here",
+        "after",
+        "before",
+        "while",
+        "where",
+        "how",
+        "new",
+        "now",
+        "get",
+        "got",
+        "out",
+        "one",
+        "two",
+        "don",
+        "didn",
+        "doesn",
+        "isn",
+        "wasn",
+        "aren",
+        "won",
+        "off",
+        "our",
+        "ours",
+        "yours",
+        "him",
+        "her",
+        "his",
+        "hers",
+        "let",
+        "lets",
+        "via",
+        "per",
     }
 )
 _TOKEN_RE = re.compile(r"[a-zA-Z][a-zA-Z0-9\-]{2,}")
 
 
-def extract_topics(
-    posts: list[dict[str, Any]], top_n: int = 10
-) -> list[dict[str, Any]]:
+def extract_topics(posts: list[dict[str, Any]], top_n: int = 10) -> list[dict[str, Any]]:
     """Return top-N repeating tokens across post titles with a sample permalink."""
     counter: Counter[str] = Counter()
     permalinks: dict[str, str] = {}
@@ -448,9 +510,7 @@ class RedditProvider:
         )
         return NewsResult(value=items, reason=None, provider=self.name)
 
-    def get_social_sentiment(
-        self, symbol: str, window_hours: int = 24
-    ) -> NewsResult:
+    def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
         if not self._matcher.has_keywords(symbol):
             return NewsResult(value=None, reason="no_keywords", provider="config")
         if window_hours <= 0:
@@ -476,16 +536,12 @@ class RedditProvider:
         if not matched:
             return self._miss("no_matching_posts")
 
-        texts = [
-            f"{p.get('title', '')} {p.get('selftext', '')}" for p in matched
-        ]
+        texts = [f"{p.get('title', '')} {p.get('selftext', '')}" for p in matched]
         score = self._scorer.aggregate(texts)
 
         # Top 5 by score for `sample_posts` — gives the analyst the most
         # visible reddit context without flooding the response.
-        matched_sorted = sorted(
-            matched, key=lambda p: int(p.get("score", 0)), reverse=True
-        )[:5]
+        matched_sorted = sorted(matched, key=lambda p: int(p.get("score", 0)), reverse=True)[:5]
         sample_posts: list[dict[str, Any]] = []
         for post in matched_sorted:
             sample_posts.append(
@@ -517,8 +573,7 @@ class RedditProvider:
         recent_posts = [
             p
             for p in posts
-            if p.get("score", 0) >= self._min_post_score
-            and self._post_created(p) >= cutoff
+            if p.get("score", 0) >= self._min_post_score and self._post_created(p) >= cutoff
         ]
         topics = extract_topics(recent_posts)
         if not topics:
@@ -553,9 +608,7 @@ class RedditAuthErrorProvider:
     ) -> NewsResult:
         return self._miss()
 
-    def get_social_sentiment(
-        self, symbol: str, window_hours: int = 24
-    ) -> NewsResult:
+    def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
         return self._miss()
 
     def get_trending_topics(self, window_hours: int = 24) -> NewsResult:

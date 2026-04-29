@@ -72,9 +72,7 @@ def _get_provider() -> OnChainProvider:
     """
     global _provider
     if _provider is None:
-        _provider = CompositeOnChainProvider(
-            [CoinMetricsProvider(), build_alchemy_or_stub()]
-        )
+        _provider = CompositeOnChainProvider([CoinMetricsProvider(), build_alchemy_or_stub()])
     return _provider
 
 
@@ -166,9 +164,7 @@ def get_whale_activity(
         return _invalid("invalid_window")
     if threshold_usd < 100_000:
         return _invalid("threshold_too_low")
-    return _envelope(
-        _get_provider().get_whale_activity(symbol, threshold_usd, window_days)
-    )
+    return _envelope(_get_provider().get_whale_activity(symbol, threshold_usd, window_days))
 
 
 @mcp.tool()

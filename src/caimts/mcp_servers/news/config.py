@@ -67,14 +67,10 @@ class NewsConfig(BaseModel):
             if not ticker_clean:
                 raise ValueError("asset_keywords has an empty ticker key")
             if not isinstance(kws, list) or not kws:
-                raise ValueError(
-                    f"asset_keywords[{ticker_clean}] must be a non-empty list"
-                )
+                raise ValueError(f"asset_keywords[{ticker_clean}] must be a non-empty list")
             cleaned = [k.strip() for k in kws if k and k.strip()]
             if not cleaned:
-                raise ValueError(
-                    f"asset_keywords[{ticker_clean}] has no non-empty keywords"
-                )
+                raise ValueError(f"asset_keywords[{ticker_clean}] has no non-empty keywords")
             out[ticker_clean] = cleaned
         return out
 

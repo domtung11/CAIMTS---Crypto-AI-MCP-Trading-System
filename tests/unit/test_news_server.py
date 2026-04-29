@@ -33,9 +33,7 @@ class _FakeProvider:
         self.calls.append(("news", (symbol, hours, include_reddit)))
         return self.responses.get("news", NewsResult(None, "no_coverage", "fake"))
 
-    def get_social_sentiment(
-        self, symbol: str, window_hours: int = 24
-    ) -> NewsResult:
+    def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
         self.calls.append(("sentiment", (symbol, window_hours)))
         return self.responses.get("sentiment", NewsResult(None, "no_coverage", "fake"))
 
@@ -171,9 +169,7 @@ def test_get_trending_topics_merges_subpanels_via_composite(
         ) -> NewsResult:
             return NewsResult([], None, self.name)
 
-        def get_social_sentiment(
-            self, symbol: str, window_hours: int = 24
-        ) -> NewsResult:
+        def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
             return NewsResult(None, "no_coverage", self.name)
 
         def get_trending_topics(self, window_hours: int = 24) -> NewsResult:
@@ -191,9 +187,7 @@ def test_get_trending_topics_merges_subpanels_via_composite(
         ) -> NewsResult:
             return NewsResult(None, "no_coverage", self.name)
 
-        def get_social_sentiment(
-            self, symbol: str, window_hours: int = 24
-        ) -> NewsResult:
+        def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
             return NewsResult(None, "no_coverage", self.name)
 
         def get_trending_topics(self, window_hours: int = 24) -> NewsResult:
@@ -215,9 +209,7 @@ def test_get_trending_topics_merges_subpanels_via_composite(
     assert out["status"] == "ok"
     assert out["provider"] == "composite"
     assert out["data"]["fear_greed_index"] == 42
-    assert out["data"]["top_subreddit_topics"] == [
-        {"topic": "bitcoin", "mentions": 5}
-    ]
+    assert out["data"]["top_subreddit_topics"] == [{"topic": "bitcoin", "mentions": 5}]
 
 
 def test_get_trending_topics_fallback_on_fake_provider(
@@ -242,9 +234,7 @@ def test_get_trending_topics_fallback_on_fake_provider(
     out = news_server.get_trending_topics(24)
     assert out["status"] == "ok"
     # Subreddit topics pass through from the fake's result.
-    assert out["data"]["top_subreddit_topics"] == [
-        {"topic": "bitcoin", "mentions": 3}
-    ]
+    assert out["data"]["top_subreddit_topics"] == [{"topic": "bitcoin", "mentions": 3}]
     # Fear & Greed sub-panel reports `no_coverage` — the fake provider
     # can't stand in for a real Fear & Greed provider via this path.
     assert out["data"]["fear_greed_index"] is None

@@ -90,9 +90,7 @@ def test_fetch_latest_bad_json_body() -> None:
 def test_fetch_latest_bad_value_string() -> None:
     client = _make_client()
     payload = {
-        "data": [
-            {"value": "oops", "value_classification": "Fear", "timestamp": "123"}
-        ],
+        "data": [{"value": "oops", "value_classification": "Fear", "timestamp": "123"}],
         "metadata": {"error": None},
     }
     with respx.mock() as mock:
@@ -104,9 +102,7 @@ def test_fetch_latest_bad_value_string() -> None:
 def test_fetch_latest_value_out_of_range() -> None:
     client = _make_client()
     payload = {
-        "data": [
-            {"value": "150", "value_classification": "Fear", "timestamp": "123"}
-        ],
+        "data": [{"value": "150", "value_classification": "Fear", "timestamp": "123"}],
         "metadata": {"error": None},
     }
     with respx.mock() as mock:
@@ -118,9 +114,7 @@ def test_fetch_latest_value_out_of_range() -> None:
 def test_fetch_latest_http_transport_error() -> None:
     client = _make_client()
     with respx.mock() as mock:
-        mock.get(API_URL).mock(
-            side_effect=httpx.ConnectError("boom")
-        )
+        mock.get(API_URL).mock(side_effect=httpx.ConnectError("boom"))
         with pytest.raises(FearGreedHTTPError):
             client.fetch_latest()
 

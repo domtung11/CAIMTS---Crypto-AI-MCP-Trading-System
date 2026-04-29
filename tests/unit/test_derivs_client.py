@@ -181,9 +181,7 @@ def test_funding_rate_request_timeout_retries_once_and_succeeds(
     occasionally under network load. The client retries once before
     surfacing the error so callers don't see transient failures.
     """
-    monkeypatch.setattr(
-        "caimts.mcp_servers.derivs.client._TIMEOUT_RETRY_BACKOFF_SECONDS", 0.0
-    )
+    monkeypatch.setattr("caimts.mcp_servers.derivs.client._TIMEOUT_RETRY_BACKOFF_SECONDS", 0.0)
     client, exchange = _make_client()
     exchange.timeout_attempts = 1  # fail once, then succeed
     rows = client.fetch_funding_rate_history("BTC/USDT", history_limit=3)
@@ -199,9 +197,7 @@ def test_funding_rate_request_timeout_persistent_translates(
     The retry budget is exactly one — a second timeout surfaces as a
     caller-visible error rather than retrying indefinitely.
     """
-    monkeypatch.setattr(
-        "caimts.mcp_servers.derivs.client._TIMEOUT_RETRY_BACKOFF_SECONDS", 0.0
-    )
+    monkeypatch.setattr("caimts.mcp_servers.derivs.client._TIMEOUT_RETRY_BACKOFF_SECONDS", 0.0)
     client, exchange = _make_client()
     exchange.timeout_attempts = 2  # fail both attempts
     with pytest.raises(ExchangeError) as exc_info:

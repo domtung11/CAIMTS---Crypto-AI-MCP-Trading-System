@@ -226,9 +226,7 @@ def test_write_snapshot_extra_field_rejected(
 # ---------- get_watchlist --------------------------------------------------
 
 
-def test_get_watchlist_happy(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_get_watchlist_happy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_path = tmp_path / "watchlist.yaml"
     fake_path.write_text("symbols: [BTC/USDT]\n", encoding="utf-8")
 

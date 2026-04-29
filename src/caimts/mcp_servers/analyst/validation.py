@@ -52,10 +52,7 @@ def parse_signal_dict(
     try:
         signal = Signal.model_validate(signal_dict)
     except ValidationError as exc:
-        return None, [
-            {"loc": e["loc"], "msg": e["msg"], "type": e["type"]}
-            for e in exc.errors()
-        ]
+        return None, [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
     return signal, []
 
 

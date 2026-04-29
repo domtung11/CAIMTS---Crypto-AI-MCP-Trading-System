@@ -19,9 +19,7 @@ from caimts.mcp_servers.onchain.provider import OnChainProvider, OnChainResult
 class _FakeClient:
     """In-memory CoinMetricsClient stand-in for provider unit tests."""
 
-    def __init__(
-        self, ticker_to_slug: dict[str, str] | None = None
-    ) -> None:
+    def __init__(self, ticker_to_slug: dict[str, str] | None = None) -> None:
         self._ticker_to_slug = (
             dict(ticker_to_slug) if ticker_to_slug is not None else {"BTC": "btc", "ETH": "eth"}
         )
@@ -120,9 +118,7 @@ def test_network_metrics_unknown_ticker_returns_unknown_slug_miss() -> None:
 
 def test_network_metrics_symbol_normalization() -> None:
     fake = _FakeClient()
-    fake.set_rows(
-        [{"time": "a", "asset": "btc", "AdrActCnt": 1.0, "TxCnt": 2.0}]
-    )
+    fake.set_rows([{"time": "a", "asset": "btc", "AdrActCnt": 1.0, "TxCnt": 2.0}])
     provider = _provider(fake)
     for sym in ("BTC/USDT", "btc/usdt", "  BTC/BUSD  ", "BTC"):
         result = provider.get_network_metrics(sym)
@@ -143,9 +139,7 @@ def test_network_metrics_symbol_normalization() -> None:
         (ValueError("bad window"), "invalid_window"),
     ],
 )
-def test_client_exception_translates_to_reason(
-    exc: Exception, expected_reason: str
-) -> None:
+def test_client_exception_translates_to_reason(exc: Exception, expected_reason: str) -> None:
     fake = _FakeClient()
     fake.set_raise(exc)
     result = _provider(fake).get_network_metrics("BTC/USDT")
@@ -173,9 +167,7 @@ def test_whale_activity_returns_no_coverage_unconditionally() -> None:
 
 def test_provider_honors_custom_metrics_tuple() -> None:
     fake = _FakeClient()
-    fake.set_rows(
-        [{"time": "a", "asset": "btc", "HashRate": 500.0, "BlkCnt": 144.0}]
-    )
+    fake.set_rows([{"time": "a", "asset": "btc", "HashRate": 500.0, "BlkCnt": 144.0}])
     provider = CoinMetricsProvider(
         client=fake,  # type: ignore[arg-type]
         metrics=("HashRate", "BlkCnt"),

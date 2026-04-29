@@ -177,9 +177,7 @@ def test_exchange_flows_usd_nulls_when_price_unavailable() -> None:
         (ValueError("bad"), "invalid_window"),
     ],
 )
-def test_exchange_flows_client_exception_translates(
-    exc: Exception, expected_reason: str
-) -> None:
+def test_exchange_flows_client_exception_translates(exc: Exception, expected_reason: str) -> None:
     fake = _FakeClient()
     fake.set_transfers("ethereum", "0xabc", "to", exc)
     provider = _provider(fake)
@@ -198,9 +196,7 @@ def test_whale_activity_happy_path_filters_by_threshold() -> None:
     fake.set_transfers("ethereum", "0xabc", "to", [_tx(600.0), _tx(400.0)])
     fake.set_transfers("ethereum", "0xabc", "from", [_tx(700.0)])
     provider = _provider(fake, price={"ETH": 2000.0})
-    result = provider.get_whale_activity(
-        "ETH/USDT", threshold_usd=1_000_000, window_days=1
-    )
+    result = provider.get_whale_activity("ETH/USDT", threshold_usd=1_000_000, window_days=1)
     assert result.reason is None
     assert result.value is not None
     data = result.value
@@ -248,9 +244,7 @@ def test_whale_activity_zero_price_is_price_unavailable() -> None:
         (ValueError("bad"), "invalid_window"),
     ],
 )
-def test_whale_activity_client_exception_translates(
-    exc: Exception, expected_reason: str
-) -> None:
+def test_whale_activity_client_exception_translates(exc: Exception, expected_reason: str) -> None:
     fake = _FakeClient()
     fake.set_transfers("ethereum", "0xabc", "to", exc)
     provider = _provider(fake)

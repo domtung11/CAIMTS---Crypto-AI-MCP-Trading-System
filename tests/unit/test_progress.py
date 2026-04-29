@@ -74,9 +74,7 @@ def test_emit_multiple_calls_each_produce_one_line(capfd: pytest.CaptureFixture[
     emit("derivs", "second")
     emit("onchain", "third")
     assert capfd.readouterr().err == (
-        "[CAIMTS ta] first\n"
-        "[CAIMTS derivs] second\n"
-        "[CAIMTS onchain] third\n"
+        "[CAIMTS ta] first\n[CAIMTS derivs] second\n[CAIMTS onchain] third\n"
     )
 
 

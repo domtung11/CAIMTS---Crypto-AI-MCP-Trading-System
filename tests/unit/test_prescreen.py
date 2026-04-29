@@ -399,8 +399,7 @@ def test_format_reason_with_flags() -> None:
     flags = ["volume_spike_missing", "funding_missing:no_perpetual"]
     got = _format_reason(0.5, 0.0, 0.0, 0.7, flags)
     assert got == (
-        "mom=0.50 vol=0.00 fund=0.00 d24=0.70 "
-        "[volume_spike_missing funding_missing:no_perpetual]"
+        "mom=0.50 vol=0.00 fund=0.00 d24=0.70 [volume_spike_missing funding_missing:no_perpetual]"
     )
 
 
@@ -821,8 +820,10 @@ def test_default_fetcher_ticker_returns_float() -> None:
 
 
 def test_default_fetcher_volume_history_returns_floats() -> None:
-    rows = [{"volume": float(i), "open": 0, "high": 0, "low": 0, "close": 0, "timestamp_ms": i}
-            for i in range(31)]
+    rows = [
+        {"volume": float(i), "open": 0, "high": 0, "low": 0, "close": 0, "timestamp_ms": i}
+        for i in range(31)
+    ]
     ta = _FakeBinanceClient(ohlcv_result=rows)
     futures = _FakeFuturesClient()
     fetcher = DefaultPrescreenFetcher(ta_client=ta, futures_client=futures)  # type: ignore[arg-type]

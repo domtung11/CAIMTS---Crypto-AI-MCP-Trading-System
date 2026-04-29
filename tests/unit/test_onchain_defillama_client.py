@@ -119,9 +119,7 @@ def test_fetch_chain_tvl_history_parses_and_slices() -> None:
         {"date": base - 3 * _DAY_S, "tvl": 300.0},
         {"date": base, "tvl": 400.0},
     ]
-    respx.get(f"{API_BASE}/v2/historicalChainTvl/Ethereum").respond(
-        200, json=full_payload
-    )
+    respx.get(f"{API_BASE}/v2/historicalChainTvl/Ethereum").respond(200, json=full_payload)
     client = _make_client()
     rows = client.fetch_chain_tvl_history("Ethereum", window_days=5)
     assert len(rows) == 2
@@ -178,9 +176,7 @@ def test_fetch_chain_tvl_history_handles_url_encoding_for_spaces() -> None:
 
 @respx.mock
 def test_fetch_chain_tvl_history_unexpected_shape_raises() -> None:
-    respx.get(f"{API_BASE}/v2/historicalChainTvl/Ethereum").respond(
-        200, json={"not": "a list"}
-    )
+    respx.get(f"{API_BASE}/v2/historicalChainTvl/Ethereum").respond(200, json={"not": "a list"})
     client = _make_client()
     with pytest.raises(DeFiLlamaHTTPError):
         client.fetch_chain_tvl_history("Ethereum", window_days=1)

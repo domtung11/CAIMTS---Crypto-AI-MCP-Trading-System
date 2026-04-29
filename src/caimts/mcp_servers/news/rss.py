@@ -52,8 +52,9 @@ class _HTMLTextExtractor(HTMLParser):
     block-level elements so "foo<br>bar" becomes "foo bar" not "foobar".
     """
 
-    _BLOCK_TAGS = frozenset({"p", "br", "div", "li", "tr", "h1", "h2", "h3",
-                              "h4", "h5", "h6", "article", "section"})
+    _BLOCK_TAGS = frozenset(
+        {"p", "br", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "article", "section"}
+    )
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -118,9 +119,7 @@ def _entry_timestamp(entry: Any) -> datetime | None:
     Tries `published_parsed` then `updated_parsed`. Returns None if both
     are missing or malformed — the caller filters such rows out.
     """
-    struct = getattr(entry, "published_parsed", None) or getattr(
-        entry, "updated_parsed", None
-    )
+    struct = getattr(entry, "published_parsed", None) or getattr(entry, "updated_parsed", None)
     if struct is None:
         return None
     try:
@@ -297,9 +296,7 @@ class RSSProvider:
         self, symbol: str, hours: int = 24, include_reddit: bool = False
     ) -> NewsResult:
         if not self._matcher.has_keywords(symbol):
-            return NewsResult(
-                value=None, reason="no_keywords", provider="config"
-            )
+            return NewsResult(value=None, reason="no_keywords", provider="config")
         if hours <= 0:
             return self._miss("invalid_window")
 
@@ -332,9 +329,7 @@ class RSSProvider:
                     or self._matcher.matches(summary, symbol)
                 ):
                     continue
-                key = _dedup_key(
-                    feed_name, headline, row.get("url", "") or ""
-                )
+                key = _dedup_key(feed_name, headline, row.get("url", "") or "")
                 if key in seen:
                     continue
                 seen.add(key)
@@ -353,9 +348,7 @@ class RSSProvider:
         )
         return NewsResult(value=items, reason=None, provider=self.name)
 
-    def get_social_sentiment(
-        self, symbol: str, window_hours: int = 24
-    ) -> NewsResult:
+    def get_social_sentiment(self, symbol: str, window_hours: int = 24) -> NewsResult:
         return self._miss("no_coverage")
 
     def get_trending_topics(self, window_hours: int = 24) -> NewsResult:

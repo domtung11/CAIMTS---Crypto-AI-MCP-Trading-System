@@ -132,9 +132,7 @@ def test_fetch_entries_ttl_fallback_skips_refetch() -> None:
         feed_ttl_seconds=600.0,
     )
     with respx.mock() as mock:
-        route = mock.get(_FEED_URL).respond(
-            200, content=_RSS_FIXTURE
-        )  # no ETag, no Last-Modified
+        route = mock.get(_FEED_URL).respond(200, content=_RSS_FIXTURE)  # no ETag, no Last-Modified
         client.fetch_entries(_FEED_NAME, _FEED_URL)
         client.fetch_entries(_FEED_NAME, _FEED_URL)
     assert route.call_count == 1

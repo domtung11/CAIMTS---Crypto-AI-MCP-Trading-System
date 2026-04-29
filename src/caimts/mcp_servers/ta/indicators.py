@@ -15,16 +15,18 @@ import math
 import pandas as pd
 import pandas_ta as ta
 
-SUPPORTED_INDICATORS = frozenset({
-    "rsi",
-    "macd",
-    "ema20",
-    "ema50",
-    "sma50",
-    "sma200",
-    "bbands",
-    "atr",
-})
+SUPPORTED_INDICATORS = frozenset(
+    {
+        "rsi",
+        "macd",
+        "ema20",
+        "ema50",
+        "sma50",
+        "sma200",
+        "bbands",
+        "atr",
+    }
+)
 
 
 def _series_to_list(series: pd.Series) -> list[float | None]:
@@ -60,27 +62,27 @@ def compute(df: pd.DataFrame, name: str) -> dict[str, dict[str, object]]:
     - `bbands` → `{"lower": ..., "middle": ..., "upper": ...}`
     """
     if name == "rsi":
-        series = (ta.rsi(df["close"], length=14))
+        series = ta.rsi(df["close"], length=14)
         return {"rsi": _packaged(series)}
 
     if name == "ema20":
-        series = (ta.ema(df["close"], length=20))
+        series = ta.ema(df["close"], length=20)
         return {"ema20": _packaged(series)}
 
     if name == "ema50":
-        series = (ta.ema(df["close"], length=50))
+        series = ta.ema(df["close"], length=50)
         return {"ema50": _packaged(series)}
 
     if name == "sma50":
-        series = (ta.sma(df["close"], length=50))
+        series = ta.sma(df["close"], length=50)
         return {"sma50": _packaged(series)}
 
     if name == "sma200":
-        series = (ta.sma(df["close"], length=200))
+        series = ta.sma(df["close"], length=200)
         return {"sma200": _packaged(series)}
 
     if name == "atr":
-        series = (ta.atr(df["high"], df["low"], df["close"], length=14))
+        series = ta.atr(df["high"], df["low"], df["close"], length=14)
         return {"atr": _packaged(series)}
 
     if name == "macd":

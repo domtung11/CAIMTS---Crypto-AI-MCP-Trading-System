@@ -90,9 +90,7 @@ def test_exchange_flows_live_ethereum() -> None:
 @pytest.mark.network
 @pytest.mark.skipif(not _HAS_ALCHEMY_KEY, reason=_ALCHEMY_SKIP_REASON)
 def test_whale_activity_live_ethereum_1m_threshold() -> None:
-    result = onchain_server.get_whale_activity(
-        "ETH/USDT", threshold_usd=1_000_000, window_days=1
-    )
+    result = onchain_server.get_whale_activity("ETH/USDT", threshold_usd=1_000_000, window_days=1)
     assert result["status"] == "ok"
     assert result["provider"] == "alchemy"
     # May return `price_unavailable` if Binance is throttling — accept

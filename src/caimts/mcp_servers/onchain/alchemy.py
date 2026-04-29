@@ -127,11 +127,11 @@ class AlchemyRoute:
 # Starter route map — native-currency transfers on the chains we have
 # curated CEX addresses for. Extend in lock-step with `exchange_addresses.py`.
 DEFAULT_TICKER_TO_ALCHEMY_ROUTE: dict[str, AlchemyRoute] = {
-    "ETH":   AlchemyRoute("ethereum",  "ETH",   "external", "ETH"),
-    "BNB":   AlchemyRoute("bsc",       "BNB",   "external", "BNB"),
-    "MATIC": AlchemyRoute("matic",     "MATIC", "external", "MATIC"),
-    "POL":   AlchemyRoute("matic",     "MATIC", "external", "MATIC"),
-    "AVAX":  AlchemyRoute("avalanche", "AVAX",  "external", "AVAX"),
+    "ETH": AlchemyRoute("ethereum", "ETH", "external", "ETH"),
+    "BNB": AlchemyRoute("bsc", "BNB", "external", "BNB"),
+    "MATIC": AlchemyRoute("matic", "MATIC", "external", "MATIC"),
+    "POL": AlchemyRoute("matic", "MATIC", "external", "MATIC"),
+    "AVAX": AlchemyRoute("avalanche", "AVAX", "external", "AVAX"),
 }
 
 
@@ -199,9 +199,7 @@ class AlchemyClient:
             raise AlchemyHTTPError(f"unsupported_chain:{chain}")
         return f"{base}/{self._api_key}"
 
-    def _rpc(
-        self, chain: str, method: str, params: list[Any]
-    ) -> Any:
+    def _rpc(self, chain: str, method: str, params: list[Any]) -> Any:
         """Issue a single JSON-RPC call; translate errors.
 
         Returns the JSON-RPC `result` value verbatim. Caller is
@@ -210,9 +208,7 @@ class AlchemyClient:
         url = self._url_for_chain(chain)
         body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
         try:
-            resp = self._http.post(
-                url, json=body, headers={"Content-Type": "application/json"}
-            )
+            resp = self._http.post(url, json=body, headers={"Content-Type": "application/json"})
         except httpx.HTTPError as exc:
             raise AlchemyHTTPError(type(exc).__name__) from exc
 
@@ -261,9 +257,7 @@ class AlchemyClient:
         self._cache.set(cache_key, block_int)
         return block_int
 
-    def _parse_transfer_entry(
-        self, entry: Any, target_asset: str
-    ) -> dict[str, Any] | None:
+    def _parse_transfer_entry(self, entry: Any, target_asset: str) -> dict[str, Any] | None:
         """Normalize one raw transfer dict from the JSON-RPC response.
 
         Returns None on any shape / value parse failure so the caller
@@ -348,7 +342,12 @@ class AlchemyClient:
 
         cache_key = (
             "alchemy_transfers",
-            chain, address.lower(), asset.upper(), category, direction, window_days,
+            chain,
+            address.lower(),
+            asset.upper(),
+            category,
+            direction,
+            window_days,
         )
         cached = self._cache.get(cache_key)
         if cached is not None:
@@ -428,16 +427,13 @@ class AlchemyProvider:
         self._client = client if client is not None else AlchemyClient()
         self._address_map_fn = address_map_fn or addresses_for_network
         self._price_snapshot = (
-            price_snapshot if price_snapshot is not None
-            else _make_default_price_snapshot()
+            price_snapshot if price_snapshot is not None else _make_default_price_snapshot()
         )
 
     def _miss(self, reason: str) -> OnChainResult:
         return OnChainResult(value=None, reason=reason, provider=self.name)
 
-    def get_network_metrics(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._miss("no_coverage")
 
     def _fetch_address_transfers(
@@ -458,8 +454,12 @@ class AlchemyProvider:
             for direction, bucket in (("to", inbound), ("from", outbound)):
                 try:
                     rows = self._client.fetch_transfers(
-                        route.chain, addr, route.asset, route.category,
-                        direction, window_days,
+                        route.chain,
+                        addr,
+                        route.asset,
+                        route.category,
+                        direction,
+                        window_days,
                     )
                 except AlchemyRateLimitedError:
                     return self._miss("rate_limited")
@@ -472,9 +472,7 @@ class AlchemyProvider:
                 bucket.extend(rows)
         return inbound, outbound
 
-    def get_exchange_flows(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_exchange_flows(self, symbol: str, window_days: int = 1) -> OnChainResult:
         route = self._client.route_for_ticker(symbol)
         if route is None:
             return self._miss("chain_not_supported")
@@ -539,10 +537,7 @@ class AlchemyProvider:
             return fetched
         inbound, outbound = fetched
 
-        whales = [
-            row for row in (inbound + outbound)
-            if row["value"] >= min_amount_native
-        ]
+        whales = [row for row in (inbound + outbound) if row["value"] >= min_amount_native]
         total_native = sum(row["value"] for row in whales)
 
         data: dict[str, Any] = {
@@ -629,9 +624,7 @@ class AlchemyAuthErrorProvider:
     def _miss(self) -> OnChainResult:
         return OnChainResult(value=None, reason="auth_error", provider=self.name)
 
-    def get_exchange_flows(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_exchange_flows(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._miss()
 
     def get_whale_activity(
@@ -639,9 +632,7 @@ class AlchemyAuthErrorProvider:
     ) -> OnChainResult:
         return self._miss()
 
-    def get_network_metrics(
-        self, symbol: str, window_days: int = 1
-    ) -> OnChainResult:
+    def get_network_metrics(self, symbol: str, window_days: int = 1) -> OnChainResult:
         return self._miss()
 
 

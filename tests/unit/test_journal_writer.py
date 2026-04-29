@@ -111,9 +111,7 @@ def test_append_serializes_enums_as_string_values(_isolate_journal: Path) -> Non
 
 
 def test_append_unicode_synthesis_passthrough(_isolate_journal: Path) -> None:
-    sig = _make_signal().model_copy(
-        update={"synthesis": "café — naïve résumé ✓ — wagmi"}
-    )
+    sig = _make_signal().model_copy(update={"synthesis": "café — naïve résumé ✓ — wagmi"})
     append_signal(sig)
     text = _isolate_journal.read_text(encoding="utf-8")
     round_trip = Signal.model_validate_json(text.splitlines()[0])
