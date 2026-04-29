@@ -40,6 +40,11 @@ from __future__ import annotations
 
 import sys
 
+# Ensure stderr uses UTF-8 on all platforms.  On Windows, sys.stderr defaults
+# to cp1252 / ASCII, which silently corrupts non-ASCII characters.  The
+# reconfigure() call is a no-op if stderr is already UTF-8 (Linux / macOS).
+sys.stderr.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+
 
 def emit(phase: str, detail: str) -> None:
     """Emit a progress line to stderr.

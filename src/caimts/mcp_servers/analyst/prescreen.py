@@ -178,7 +178,8 @@ class DefaultPrescreenFetcher:
             return None
         df = pd.DataFrame(rows)
         computed = indicator_lib.compute_many(df, ["rsi"])
-        latest = computed.get("rsi", {}).get("latest")
+        rsi = computed.get("rsi", {})
+        latest = rsi.get("latest") if isinstance(rsi, dict) else None
         if isinstance(latest, (int, float)) and not math.isnan(float(latest)):
             return float(latest)
         return None

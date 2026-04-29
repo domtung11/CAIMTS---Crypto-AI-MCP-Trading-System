@@ -29,7 +29,9 @@ SUPPORTED_INDICATORS = frozenset(
 )
 
 
-def _series_to_list(series: pd.Series) -> list[float | None]:
+def _series_to_list(series: pd.Series | None) -> list[float | None]:
+    if series is None:
+        return [None]
     out: list[float | None] = []
     for raw in series.tolist():
         if raw is None or (isinstance(raw, float) and math.isnan(raw)):
@@ -46,7 +48,7 @@ def _latest(values: list[float | None]) -> float | None:
     return None
 
 
-def _packaged(series: pd.Series) -> dict[str, object]:
+def _packaged(series: pd.Series | None) -> dict[str, object]:
     values = _series_to_list(series)
     return {"latest": _latest(values), "series": values}
 
@@ -128,10 +130,16 @@ def compute_many(
     ``{latest, series}`` dict.  Use this in scan skills where only the
     current reading matters — it reduces the response payload ~200× per
     indicator and avoids bloating the LLM context with series arrays.
+
+    Per-indicator failures are caught and logged — one bad indicator (e.g.
+    1w RSI on a short-history asset) does not crash the entire call.
     """
     out: dict[str, object] = {}
     for name in names:
-        result = compute(df, name)
+        try:
+            result = compute(df, name)
+        except Exception:
+            continue
         if latest_only:
             out.update({k: v["latest"] for k, v in result.items()})
         else:

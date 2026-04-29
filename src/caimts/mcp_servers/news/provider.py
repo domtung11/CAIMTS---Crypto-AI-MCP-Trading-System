@@ -103,11 +103,16 @@ class CompositeNewsProvider:
 
     def _try(self, method: str, *args: Any, **kwargs: Any) -> NewsResult:
         last: NewsResult | None = None
+        most_specific_miss: NewsResult | None = None
         for provider in self._providers:
             last = getattr(provider, method)(*args, **kwargs)
             if last.value is not None:
                 return last
+            if last.reason is not None and last.reason != "no_coverage":
+                most_specific_miss = last
         assert last is not None
+        if most_specific_miss is not None:
+            return most_specific_miss
         return last
 
     def get_recent_news(
