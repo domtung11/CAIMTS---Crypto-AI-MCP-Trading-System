@@ -1,11 +1,9 @@
-"""Unit tests for Reddit client + provider (respx-mocked).
+"""Unit tests for Reddit clients + providers (respx-mocked).
 
-Critical coverage targets:
-- OAuth token refresh at `expiry - now <= SKEW_SECONDS` (the latent-bug
-  class the story called out)
-- `build_reddit_or_stub` returns a stub when creds are missing
-- Keyword filtering + VADER scoring wire together correctly
-- Rate-limit envelope surfaces when the bucket drains
+Covers both OAuth2 (RedditClient/RedditProvider) and keyless
+(KeylessRedditClient/KeylessRedditProvider) paths.  The keyless tier
+is the architectural default — OAuth2 is a premium fallthrough when
+credentials happen to be set.
 """
 
 from __future__ import annotations
@@ -22,7 +20,10 @@ from caimts.common.rate_limit import TokenBucket
 from caimts.mcp_servers.news.cache import TTLCache
 from caimts.mcp_servers.news.reddit import (
     API_BASE,
+    PUBLIC_API_BASE,
     TOKEN_URL,
+    KeylessRedditClient,
+    KeylessRedditProvider,
     RedditAuthError,
     RedditAuthErrorProvider,
     RedditClient,
@@ -39,6 +40,7 @@ _FIXTURE = json.loads(
 )
 _SUB = "cryptocurrency"
 _HOT_URL = f"{API_BASE}/r/{_SUB}/hot"
+_KEYLESS_HOT_URL = f"{PUBLIC_API_BASE}/r/{_SUB}/hot.json"
 
 
 def _matcher() -> KeywordMatcher:
@@ -75,9 +77,10 @@ def test_client_raises_when_creds_missing(monkeypatch: pytest.MonkeyPatch) -> No
         RedditClient()
 
 
-def test_build_reddit_or_stub_returns_stub_when_no_creds(
+def test_build_reddit_or_stub_returns_keyless_when_no_creds(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """When OAuth2 creds are missing, falls through to keyless provider."""
     monkeypatch.delenv("REDDIT_CLIENT_ID", raising=False)
     monkeypatch.delenv("REDDIT_CLIENT_SECRET", raising=False)
     matcher = _matcher()
@@ -87,10 +90,15 @@ def test_build_reddit_or_stub_returns_stub_when_no_creds(
         keyword_matcher=matcher,
         scorer=scorer,
     )
-    assert isinstance(provider, RedditAuthErrorProvider)
-    result = provider.get_social_sentiment("BTC")
-    assert result.value is None
-    assert result.reason == "reddit_auth_missing"
+    assert isinstance(provider, KeylessRedditProvider)
+    # Keyless provider works with the public API — verify it returns
+    # structured results (not null-with-reason) when given a mock.
+    with respx.mock() as mock:
+        mock.get(_KEYLESS_HOT_URL).respond(200, json=_FIXTURE)
+        result = provider.get_social_sentiment("BTC", 24 * 365 * 10)
+    assert result.value is not None
+    assert -1.0 <= result.value["score"] <= 1.0
+    assert result.value["sample_count"] >= 1
 
 
 def test_build_reddit_or_stub_returns_real_when_creds_present(
@@ -354,3 +362,96 @@ def test_stub_provider_always_returns_reddit_auth_missing() -> None:
         assert result.value is None
         assert result.reason == "reddit_auth_missing"
         assert result.provider == "reddit"
+
+
+# ---------- keyless client ---------------------------------------------------
+
+
+def _make_keyless_client(cache: TTLCache | None = None) -> KeylessRedditClient:
+    return KeylessRedditClient(
+        http=httpx.Client(timeout=5.0),
+        cache=cache or TTLCache(default_ttl=300),
+    )
+
+
+def test_keyless_fetch_subreddit_hot_happy_path() -> None:
+    client = _make_keyless_client()
+    with respx.mock() as mock:
+        mock.get(_KEYLESS_HOT_URL).respond(200, json=_FIXTURE)
+        posts = client.fetch_subreddit_hot(_SUB)
+    assert len(posts) == 4
+    assert posts[0]["permalink"].startswith("https://reddit.com/")
+
+
+def test_keyless_fetch_subreddit_hot_cached() -> None:
+    client = _make_keyless_client()
+    with respx.mock() as mock:
+        route = mock.get(_KEYLESS_HOT_URL).respond(200, json=_FIXTURE)
+        client.fetch_subreddit_hot(_SUB)
+        client.fetch_subreddit_hot(_SUB)
+        assert route.call_count == 1
+
+
+def test_keyless_fetch_subreddit_hot_upstream_429() -> None:
+    client = _make_keyless_client()
+    with respx.mock() as mock:
+        mock.get(_KEYLESS_HOT_URL).respond(429)
+        with pytest.raises(RedditRateLimitedError):
+            client.fetch_subreddit_hot(_SUB)
+
+
+def test_keyless_fetch_subreddit_hot_5xx_http_error() -> None:
+    client = _make_keyless_client()
+    with respx.mock() as mock:
+        mock.get(_KEYLESS_HOT_URL).respond(503)
+        with pytest.raises(RedditHTTPError):
+            client.fetch_subreddit_hot(_SUB)
+
+
+# ---------- keyless provider -------------------------------------------------
+
+
+def _keyless_provider() -> KeylessRedditProvider:
+    client = _make_keyless_client()
+    return KeylessRedditProvider(
+        client=client,
+        subreddits=[_SUB],
+        keyword_matcher=_matcher(),
+        scorer=SentimentScorer(),
+    )
+
+
+def test_keyless_provider_social_sentiment_success() -> None:
+    provider = _keyless_provider()
+    with respx.mock() as mock:
+        mock.get(_KEYLESS_HOT_URL).respond(200, json=_FIXTURE)
+        result = provider.get_social_sentiment("BTC", 24 * 365 * 10)
+    assert result.value is not None
+    data = result.value
+    assert -1.0 <= data["score"] <= 1.0
+    assert data["sample_count"] >= 1
+
+
+def test_keyless_provider_social_sentiment_no_keywords() -> None:
+    provider = _keyless_provider()
+    result = provider.get_social_sentiment("UNKNOWN", 24)
+    assert result.value is None
+    assert result.reason == "no_keywords"
+
+
+def test_keyless_provider_trending_topics_success() -> None:
+    provider = _keyless_provider()
+    with respx.mock() as mock:
+        mock.get(_KEYLESS_HOT_URL).respond(200, json=_FIXTURE)
+        result = provider.get_trending_topics(24 * 365 * 10)
+    assert result.value is not None
+    assert "top_subreddit_topics" in result.value
+
+
+def test_keyless_provider_trending_topics_http_error() -> None:
+    provider = _keyless_provider()
+    with respx.mock() as mock:
+        mock.get(_KEYLESS_HOT_URL).respond(500)
+        result = provider.get_trending_topics(24)
+    assert result.value is None
+    assert result.reason == "http_error"
