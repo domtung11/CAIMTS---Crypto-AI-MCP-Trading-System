@@ -7,7 +7,7 @@ sprint_number: 5
 sprint_goal: "First end-to-end runnable skill (cheap mode)"
 sprint_start_date: "2026-06-18"
 sprint_end_date: "2026-07-02"
-last_updated: "2026-04-29T00:00:00+07:00"  # STORY-011a complete — SKILL.md done, assembler module + tests done, 631/631 unit tests pass (10/10 compliance), mypy + ruff clean; manual smoke test deferred to user
+last_updated: "2026-05-03T00:00:00+07:00"  # STORY-011b complete — SKILL.md v2 with synthesis+signals done, assembler signals_generated param done, 26/26 assembler tests pass, story doc written; sprint 7 done; EPIC-002 complete
 sprint_plan_path: "docs/sprint-plan-caimts-2026-04-22.md"
 
 # Capacity assumptions (solo, spare-time)
@@ -96,7 +96,7 @@ epics:
   - id: "EPIC-002"
     name: "Signal Engine (Dual-Mode)"
     description: "Analyst skills (quick + deep) + reasoning logic + signal emission"
-    status: "not-started"
+    status: "done"
     stories:
       - id: "STORY-007"
         name: "Signal Schema & Models"
@@ -144,9 +144,13 @@ epics:
         notes: "SKILL.md (~272 lines, Claude Code native frontmatter) written. 5-phase orchestration: get_watchlist+scan_id -> prescreen_rank(top_n=12) -> get_trending_topics one-time -> per-candidate parallel fan-out (TAx4 + onchainx4 CoinMetrics+DeFiLlama + derivsx3 + newsx2) -> snapshot assembly via caimts.snapshots.assembler + write_snapshot. Alchemy removed per 2026-04-28 provider-rationalization. New assembler module (377 lines, 23 unit tests). v1 is orchestration-only - NO signals, NO journal writes. 631/631 unit tests pass; 10/10 compliance; mypy + ruff clean. Manual smoke test deferred to user."
       - id: "STORY-011b"
         name: "Deep-Mode Synthesis + Signal Emission"
-        status: "not-started"
+        status: "done"
         estimate: 5
         sprint: 7
+        story_doc: "docs/stories/STORY-011b.md"
+        completion_date: "2026-05-03"
+        actual_points: 5
+        notes: "SKILL.md v2 (~380 lines) with full synthesis+signal emission pipeline. Phases 6-8 added: multi-source reasoning per candidate (the synthesis core with per-source reasoning instructions, confidence ladder, entry/stop/target derivation), signal validation + journal write, final snapshot with signal IDs. assembler.py assemble_snapshot_dict() extended with signals_generated param (backward-compat default None→[]). 3 new assembler tests. Frontmatter + boundary block updated. On-chain reasoning MUST cite all 4 sub-panels per All-Provider On-Chain Coverage. Zero-signal 'noteworthy mentions' fallback. Structured chat output per FR-009. Sprint 7 complete; EPIC-002 complete."
       - id: "STORY-012"
         name: "Progress Logging Helper"
         status: "done"
@@ -290,8 +294,9 @@ sprints:
     end: "2026-07-30"
     capacity: 10
     committed: 5
+    completed: 5  # STORY-011b (5)
     stories: ["STORY-011b"]
-    status: "not_started"
+    status: "done"
   - number: 8
     goal: "Outcome capture + validation gates"
     start: "2026-07-30"
@@ -325,19 +330,19 @@ velocity:
   sprint_4: 10
   sprint_5: 8  # STORY-014 (3) + STORY-010 (5) — both shipped ahead of schedule
   sprint_6: 5
-  sprint_7: null
+  sprint_7: 5
   sprint_8: null
   sprint_9: null
   sprint_10: null
-  rolling_average: 11.2  # mean of sprints 1-6 (closed)
+  rolling_average: 10.3  # mean of sprints 1-7 (closed)
 
 # Sprint Metrics
 metrics:
   total_epics: 5
   total_stories: 25  # 22 original + STORY-003b (2.5) + STORY-003c (2.7) + STORY-003d (2.8)
   total_points: 87
-  stories_completed: 17  # +STORY-011a
+  stories_completed: 18  # +STORY-011b
   stories_in_progress: 0
-  stories_not_started: 8  # STORY-011b, STORY-015-021 (8 stories)
-  points_completed: 67  # 62 + 5 (STORY-011a)
-  points_remaining: 20  # 87 - 67
+  stories_not_started: 7  # STORY-015-021 (7 stories)
+  points_completed: 72  # 67 + 5 (STORY-011b)
+  points_remaining: 15  # 87 - 72
