@@ -1,0 +1,363 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1050" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+  <defs>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="50%" stop-color="#161b22"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="taGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f78166" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#f78166" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="onchainGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7ee787" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#7ee787" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="derivsGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#58a6ff" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#58a6ff" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="newsGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bc8cff" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#bc8cff" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="analystGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff8ad4" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ff8ad4" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="outputGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#58a6ff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#58a6ff" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="progressBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3fb950"/>
+      <stop offset="72%" stop-color="#3fb950"/>
+      <stop offset="72%" stop-color="#484f58"/>
+      <stop offset="100%" stop-color="#484f58"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="1050" fill="#0d1117"/>
+
+  <!-- ===== HEADER ===== -->
+  <rect x="0" y="0" width="1400" height="62" fill="url(#headerGrad)"/>
+  <text x="700" y="26" text-anchor="middle" fill="#c9d1d9" font-size="17" font-weight="bold" letter-spacing="1">
+    CAIMTS — Crypto AI MCP Trading System
+  </text>
+  <text x="700" y="48" text-anchor="middle" fill="#8b949e" font-size="11">
+    Architecture &amp; Deep-Scan Workflow  ·  Scan f3f9d82f  ·  F&amp;G=29 Fear  ·  665/665 tests  ·  ruff + mypy clean
+  </text>
+
+  <!-- ===== SECTION 1: ARCHITECTURE ===== -->
+  <text x="30" y="96" fill="#c9d1d9" font-size="13" font-weight="bold">▌ARCHITECTURE — 5 MCP Servers + Analyst + Persistence</text>
+
+  <!-- Column 1: Data Sources -->
+  <rect x="30" y="110" width="400" height="425" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="230" y="138" text-anchor="middle" fill="#8b949e" font-size="11" letter-spacing="2">DATA SOURCES · 4 MCP SERVERS</text>
+  <line x1="50" y1="147" x2="410" y2="147" stroke="#30363d" stroke-width="1"/>
+
+  <!-- TA Card -->
+  <rect x="45" y="158" width="370" height="82" rx="5" fill="url(#taGrad)" stroke="#f78166" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="62" y="180" fill="#f78166" font-size="13" font-weight="bold">TA Server</text>
+  <rect x="315" y="166" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="335" y="178" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="62" y="198" fill="#8b949e" font-size="10">Binance spot via ccxt  ·  pd‑ta indicators</text>
+  <text x="62" y="212" fill="#c9d1d9" font-size="10">market_summary  ·  ohlcv  ·  indicators (rsi, macd, ema, sma, bbands, atr)</text>
+  <text x="62" y="226" fill="#8b949e" font-size="9">4h / 1d / 1w  ·  latest_only scalar mode</text>
+
+  <!-- OnChain Card -->
+  <rect x="45" y="250" width="370" height="82" rx="5" fill="url(#onchainGrad)" stroke="#7ee787" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="62" y="272" fill="#7ee787" font-size="13" font-weight="bold">On‑Chain Server</text>
+  <rect x="315" y="258" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="335" y="270" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="62" y="290" fill="#8b949e" font-size="10">CoinMetrics Community (keyless) + DeFiLlama (keyless)</text>
+  <text x="62" y="304" fill="#c9d1d9" font-size="10">network_metrics  ·  chain_tvl  ·  dex_volume  ·  stablecoin_supply</text>
+  <text x="62" y="318" fill="#8b949e" font-size="9">30‑asset slug map  ·  window 7d  ·  null‑with‑reason data gaps</text>
+
+  <!-- Derivs Card -->
+  <rect x="45" y="342" width="370" height="82" rx="5" fill="url(#derivsGrad)" stroke="#58a6ff" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="62" y="364" fill="#58a6ff" font-size="13" font-weight="bold">Derivatives Server</text>
+  <rect x="315" y="350" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="335" y="362" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="62" y="382" fill="#8b949e" font-size="10">Binance Futures public REST</text>
+  <text x="62" y="396" fill="#c9d1d9" font-size="10">funding_rate  ·  open_interest  ·  long_short_ratio</text>
+  <text x="62" y="410" fill="#8b949e" font-size="9">liquidations → null (requires auth)  ·  30‑row history window</text>
+
+  <!-- News Card -->
+  <rect x="45" y="434" width="370" height="91" rx="5" fill="url(#newsGrad)" stroke="#bc8cff" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="62" y="456" fill="#bc8cff" font-size="13" font-weight="bold">News &amp; Sentiment Server</text>
+  <rect x="315" y="442" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="335" y="454" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="62" y="474" fill="#8b949e" font-size="10">5 RSS feeds + Reddit keyless (public .json) + Fear &amp; Greed</text>
+  <text x="62" y="488" fill="#c9d1d9" font-size="10">get_recent_news  ·  get_social_sentiment (VADER)</text>
+  <text x="62" y="502" fill="#c9d1d9" font-size="10">get_trending_topics  ·  crypto‑slang booster  ·  5min cache</text>
+  <text x="62" y="516" fill="#8b949e" font-size="9">keyless Reddit enabled 2026‑04‑30  ·  OAuth2 fallthrough preserved</text>
+
+  <!-- Column 2: Analyst -->
+  <rect x="450" y="110" width="500" height="425" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="700" y="138" text-anchor="middle" fill="#8b949e" font-size="11" letter-spacing="2">ANALYST LAYER</text>
+  <line x1="470" y1="147" x2="930" y2="147" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Watchlist Config -->
+  <rect x="465" y="158" width="470" height="52" rx="5" fill="url(#analystGrad)" stroke="#ff8ad4" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="482" y="178" fill="#ff8ad4" font-size="12" font-weight="bold">Watchlist Configuration</text>
+  <rect x="875" y="167" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="895" y="179" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="482" y="198" fill="#8b949e" font-size="10">30 curated USDT spot pairs  ·  version 17f1e2a2  ·  YAML‑driven</text>
+
+  <!-- Prescreen -->
+  <rect x="465" y="220" width="470" height="52" rx="5" fill="url(#analystGrad)" stroke="#ff8ad4" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="482" y="240" fill="#ff8ad4" font-size="12" font-weight="bold">Prescreen Ranking Engine</text>
+  <rect x="875" y="229" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="895" y="241" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="482" y="260" fill="#8b949e" font-size="10">Composite score: momentum(rsi) + volume_spike + funding_anomaly + |pct_24h|</text>
+
+  <!-- Skills -->
+  <rect x="465" y="282" width="470" height="115" rx="5" fill="url(#analystGrad)" stroke="#ff8ad4" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="482" y="302" fill="#ff8ad4" font-size="12" font-weight="bold">Dual‑Mode Analysis Skills</text>
+
+  <rect x="482" y="312" width="210" height="38" rx="4" fill="#161b22" stroke="#3fb950" stroke-width="1"/>
+  <text x="587" y="330" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">/caimts‑quick</text>
+  <text x="587" y="343" text-anchor="middle" fill="#8b949e" font-size="9">cheap mode · top‑3 · ~30s</text>
+  <rect x="698" y="312" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="718" y="324" text-anchor="middle" fill="#0d1117" font-size="9" font-weight="bold">DONE</text>
+
+  <rect x="482" y="358" width="210" height="38" rx="4" fill="#161b22" stroke="#3fb950" stroke-width="1"/>
+  <text x="587" y="376" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">/caimts‑analyze (v1)</text>
+  <text x="587" y="389" text-anchor="middle" fill="#8b949e" font-size="9">deep mode · top‑12 · ~120s</text>
+  <rect x="698" y="358" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="718" y="370" text-anchor="middle" fill="#0d1117" font-size="9" font-weight="bold">DONE</text>
+
+  <rect x="790" y="312" width="135" height="84" rx="4" fill="#161b22" stroke="#d29922" stroke-width="1.5" filter="url(#glow)"/>
+  <text x="857" y="332" text-anchor="middle" fill="#d29922" font-size="10" font-weight="bold">/caimts‑analyze</text>
+  <text x="857" y="347" text-anchor="middle" fill="#d29922" font-size="10" font-weight="bold">(v2 / 011b)</text>
+  <text x="857" y="365" text-anchor="middle" fill="#8b949e" font-size="9">synthesis + signals</text>
+  <text x="857" y="382" text-anchor="middle" fill="#8b949e" font-size="9">→ journal writes</text>
+  <rect x="810" y="348" width="80" height="14" rx="7" fill="#d29922"/>
+  <text x="850" y="359" text-anchor="middle" fill="#0d1117" font-size="9" font-weight="bold">IN PROGRESS</text>
+
+  <!-- Assembler -->
+  <rect x="465" y="407" width="470" height="52" rx="5" fill="url(#analystGrad)" stroke="#ff8ad4" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="482" y="427" fill="#ff8ad4" font-size="12" font-weight="bold">Snapshot Assembler (STORY‑011a)</text>
+  <rect x="875" y="416" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="895" y="428" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="482" y="447" fill="#8b949e" font-size="10">round_ta (3‑sig‑fig)  ·  flat→compound key expansion  ·  null‑with‑reason enforcement</text>
+
+  <!-- Analyst MCP Server -->
+  <rect x="465" y="469" width="470" height="56" rx="5" fill="url(#analystGrad)" stroke="#ff8ad4" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="482" y="489" fill="#ff8ad4" font-size="12" font-weight="bold">Analyst MCP Server (6 tools)</text>
+  <rect x="875" y="478" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="895" y="490" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="482" y="509" fill="#8b949e" font-size="10">prescreen_rank  ·  get_watchlist  ·  validate_signal  ·  write_signal  ·  write_snapshot  ·  assemble_and_write</text>
+
+  <!-- Column 3: Output/Persistence -->
+  <rect x="970" y="110" width="400" height="425" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="1170" y="138" text-anchor="middle" fill="#8b949e" font-size="11" letter-spacing="2">PERSISTENCE &amp; REVIEW</text>
+  <line x1="990" y1="147" x2="1350" y2="147" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Signal Journal -->
+  <rect x="985" y="158" width="370" height="60" rx="5" fill="url(#outputGrad)" stroke="#58a6ff" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="1002" y="178" fill="#58a6ff" font-size="12" font-weight="bold">Signal Journal</text>
+  <rect x="1295" y="167" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="1315" y="179" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="1002" y="196" fill="#8b949e" font-size="10">JSONL · atomic append · rewrite‑on‑update · 100% coverage</text>
+  <text x="1002" y="210" fill="#8b949e" font-size="9">writer.append_signal / update_outcome  ·  reader.iter / find_by_id / window</text>
+
+  <!-- Snapshots -->
+  <rect x="985" y="228" width="370" height="60" rx="5" fill="url(#outputGrad)" stroke="#58a6ff" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="1002" y="248" fill="#58a6ff" font-size="12" font-weight="bold">Market‑Snapshot Archive</text>
+  <rect x="1295" y="237" width="40" height="16" rx="8" fill="#3fb950"/>
+  <text x="1315" y="249" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">DONE</text>
+  <text x="1002" y="266" fill="#8b949e" font-size="10">JSON · atomic write · versioned schema · 100% coverage</text>
+  <text x="1002" y="280" fill="#8b949e" font-size="9">filename: {ISO‑ts}‑{mode}‑{scan_id_short}.json  ·  lexicographically sortable</text>
+
+  <!-- Outcomes -->
+  <rect x="985" y="298" width="370" height="48" rx="5" fill="#161b22" stroke="#484f58" stroke-width="1"/>
+  <text x="1002" y="318" fill="#484f58" font-size="12" font-weight="bold">Outcome Capture (STORY‑015)</text>
+  <rect x="1295" y="307" width="50" height="16" rx="8" fill="#484f58"/>
+  <text x="1320" y="319" text-anchor="middle" fill="#8b949e" font-size="9">NOT STARTED</text>
+  <text x="1002" y="336" fill="#8b949e" font-size="10">forward‑test gate  ·  P&amp;L tracking  ·  win‑rate rollup</text>
+
+  <!-- Dashboard -->
+  <rect x="985" y="356" width="370" height="60" rx="5" fill="#161b22" stroke="#484f58" stroke-width="1"/>
+  <text x="1002" y="376" fill="#484f58" font-size="12" font-weight="bold">Streamlit Dashboard (STORY‑016‑019)</text>
+  <rect x="1295" y="365" width="50" height="16" rx="8" fill="#484f58"/>
+  <text x="1320" y="377" text-anchor="middle" fill="#8b949e" font-size="9">NOT STARTED</text>
+  <text x="1002" y="394" fill="#8b949e" font-size="10">latest‑scan view  ·  asset deep‑dive  ·  cross‑run comparison</text>
+  <text x="1002" y="408" fill="#8b949e" font-size="9">journal review skill  ·  epic‑004 in sprints 9–10</text>
+
+  <!-- Validation -->
+  <rect x="985" y="426" width="370" height="48" rx="5" fill="#161b22" stroke="#484f58" stroke-width="1"/>
+  <text x="1002" y="446" fill="#484f58" font-size="12" font-weight="bold">Validation &amp; Monitoring (STORY‑020‑021)</text>
+  <rect x="1295" y="435" width="50" height="16" rx="8" fill="#484f58"/>
+  <text x="1320" y="447" text-anchor="middle" fill="#8b949e" font-size="9">NOT STARTED</text>
+  <text x="1002" y="464" fill="#8b949e" font-size="10">forward‑test gate computation  ·  rolling win‑rate monitor</text>
+
+  <!-- Monetization -->
+  <rect x="985" y="484" width="370" height="41" rx="5" fill="#161b22" stroke="#484f58" stroke-width="1"/>
+  <text x="1002" y="502" fill="#484f58" font-size="12" font-weight="bold">Epic 6: Monetization (3Commas + VN)</text>
+  <rect x="1295" y="493" width="50" height="16" rx="8" fill="#484f58"/>
+  <text x="1320" y="505" text-anchor="middle" fill="#8b949e" font-size="9">PLANNED</text>
+  <text x="1002" y="518" fill="#8b949e" font-size="10">all analysis/planning docs done  ·  stories + sprint pending</text>
+
+  <!-- ===== Data flow arrows between columns ===== -->
+  <line x1="415" y1="340" x2="450" y2="240" stroke="#30363d" stroke-width="1" stroke-dasharray="5,3"/>
+  <line x1="415" y1="340" x2="450" y2="300" stroke="#30363d" stroke-width="1" stroke-dasharray="5,3"/>
+  <line x1="415" y1="430" x2="450" y2="360" stroke="#30363d" stroke-width="1" stroke-dasharray="5,3"/>
+  <line x1="415" y1="480" x2="450" y2="420" stroke="#30363d" stroke-width="1" stroke-dasharray="5,3"/>
+
+  <line x1="950" y1="340" x2="970" y2="200" stroke="#30363d" stroke-width="1" stroke-dasharray="5,3"/>
+  <line x1="950" y1="340" x2="970" y2="270" stroke="#30363d" stroke-width="1" stroke-dasharray="5,3"/>
+  <text x="932" y="248" fill="#484f58" font-size="8" text-anchor="end">snapshot →</text>
+  <text x="932" y="302" fill="#484f58" font-size="8" text-anchor="end">signals →</text>
+
+  <!-- ===== SECTION 2: DEEP SCAN WORKFLOW ===== -->
+  <rect x="30" y="555" width="1340" height="250" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="700" y="583" text-anchor="middle" fill="#c9d1d9" font-size="13" font-weight="bold">▌DEEP SCAN WORKFLOW — /caimts‑analyze (5 Phases)</text>
+  <line x1="50" y1="594" x2="1350" y2="594" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Phase 1 -->
+  <rect x="50" y="610" width="230" height="180" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <circle cx="90" cy="630" r="12" fill="#f78166"/>
+  <text x="90" y="635" text-anchor="middle" fill="#0d1117" font-size="11" font-weight="bold">1</text>
+  <text x="112" y="634" fill="#f78166" font-size="11" font-weight="bold">LOAD</text>
+  <text x="165" y="654" text-anchor="middle" fill="#c9d1d9" font-size="10">get_watchlist()</text>
+  <text x="165" y="672" text-anchor="middle" fill="#8b949e" font-size="9">→ 30 symbols</text>
+  <text x="165" y="688" text-anchor="middle" fill="#8b949e" font-size="9">→ version hash</text>
+  <line x1="85" y1="700" x2="245" y2="700" stroke="#30363d" stroke-width="0.5"/>
+  <text x="165" y="716" text-anchor="middle" fill="#8b949e" font-size="9">uuid4() scan_id</text>
+  <text x="165" y="732" text-anchor="middle" fill="#8b949e" font-size="9">capture start_ts (UTC)</text>
+  <text x="165" y="750" text-anchor="middle" fill="#58a6ff" font-size="9">emit: caimts-analyze:start</text>
+
+  <!-- Arrow 1→2 -->
+  <line x1="280" y1="700" x2="310" y2="700" stroke="#f78166" stroke-width="2"/>
+  <polygon points="310,695 320,700 310,705" fill="#f78166"/>
+
+  <!-- Phase 2 -->
+  <rect x="320" y="610" width="230" height="180" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <circle cx="360" cy="630" r="12" fill="#7ee787"/>
+  <text x="360" y="635" text-anchor="middle" fill="#0d1117" font-size="11" font-weight="bold">2</text>
+  <text x="382" y="634" fill="#7ee787" font-size="11" font-weight="bold">PRESCREEN</text>
+  <text x="435" y="654" text-anchor="middle" fill="#c9d1d9" font-size="10">prescreen_rank(top_n=12)</text>
+  <text x="435" y="672" text-anchor="middle" fill="#8b949e" font-size="9">→ top‑12 candidates</text>
+  <text x="435" y="688" text-anchor="middle" fill="#8b949e" font-size="9">→ scores dict {30}</text>
+  <line x1="355" y1="700" x2="515" y2="700" stroke="#30363d" stroke-width="0.5"/>
+  <text x="435" y="716" text-anchor="middle" fill="#8b949e" font-size="9">Composite = ∑ wᵢ · cᵢ</text>
+  <text x="435" y="732" text-anchor="middle" fill="#8b949e" font-size="9">rsi_delta  ·  vol_spike</text>
+  <text x="435" y="750" text-anchor="middle" fill="#58a6ff" font-size="9">emit: caimts-analyze:prescreen</text>
+
+  <!-- Arrow 2→3 -->
+  <line x1="550" y1="700" x2="580" y2="700" stroke="#7ee787" stroke-width="2"/>
+  <polygon points="580,695 590,700 580,705" fill="#7ee787"/>
+
+  <!-- Phase 3 -->
+  <rect x="590" y="610" width="200" height="180" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <circle cx="630" cy="630" r="12" fill="#bc8cff"/>
+  <text x="630" y="635" text-anchor="middle" fill="#0d1117" font-size="11" font-weight="bold">3</text>
+  <text x="652" y="634" fill="#bc8cff" font-size="11" font-weight="bold">TRENDING</text>
+  <text x="690" y="654" text-anchor="middle" fill="#c9d1d9" font-size="10">get_trending_topics()</text>
+  <text x="690" y="672" text-anchor="middle" fill="#8b949e" font-size="9">→ Fear &amp; Greed index</text>
+  <text x="690" y="688" text-anchor="middle" fill="#8b949e" font-size="9">→ Reddit topic tokens</text>
+  <line x1="625" y1="700" x2="755" y2="700" stroke="#30363d" stroke-width="0.5"/>
+  <text x="690" y="716" text-anchor="middle" fill="#8b949e" font-size="9">alternative.me (keyless)</text>
+  <text x="690" y="732" text-anchor="middle" fill="#8b949e" font-size="9">Reddit keyless .json</text>
+  <text x="690" y="750" text-anchor="middle" fill="#58a6ff" font-size="9">emit: caimts-analyze:trending</text>
+
+  <!-- Arrow 3→4 -->
+  <line x1="790" y1="700" x2="820" y2="700" stroke="#bc8cff" stroke-width="2"/>
+  <polygon points="820,695 830,700 820,705" fill="#bc8cff"/>
+
+  <!-- Phase 4 -->
+  <rect x="830" y="610" width="240" height="180" rx="5" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
+  <circle cx="870" cy="630" r="12" fill="#58a6ff"/>
+  <text x="870" y="635" text-anchor="middle" fill="#0d1117" font-size="11" font-weight="bold">4</text>
+  <text x="892" y="634" fill="#58a6ff" font-size="11" font-weight="bold">FAN‑OUT</text>
+  <text x="950" y="654" text-anchor="middle" fill="#c9d1d9" font-size="10">12 candidates × 13 tools</text>
+  <text x="950" y="670" text-anchor="middle" fill="#8b949e" font-size="9">TA: market_summary +</text>
+  <text x="950" y="684" text-anchor="middle" fill="#8b949e" font-size="9">     indicators × 3 TF</text>
+  <text x="950" y="698" text-anchor="middle" fill="#8b949e" font-size="9">onchain: net_metrics +</text>
+  <text x="950" y="712" text-anchor="middle" fill="#8b949e" font-size="9">  chain_tvl + dex + stables</text>
+  <text x="950" y="726" text-anchor="middle" fill="#8b949e" font-size="9">derivs: funding + oi + lsr</text>
+  <text x="950" y="740" text-anchor="middle" fill="#8b949e" font-size="9">news: recent + sentiment</text>
+  <text x="950" y="756" text-anchor="middle" fill="#8b949e" font-size="9">per‑candidate: assemble_per_asset</text>
+  <text x="950" y="772" text-anchor="middle" fill="#58a6ff" font-size="9">emit: caimts-analyze:fan-out:all</text>
+
+  <!-- Arrow 4→5 -->
+  <line x1="1070" y1="700" x2="1100" y2="700" stroke="#58a6ff" stroke-width="2"/>
+  <polygon points="1100,695 1110,700 1100,705" fill="#58a6ff"/>
+
+  <!-- Phase 5 -->
+  <rect x="1110" y="610" width="250" height="180" rx="5" fill="#0d1117" stroke="#3fb950" stroke-width="1.5"/>
+  <circle cx="1150" cy="630" r="12" fill="#3fb950"/>
+  <text x="1150" y="635" text-anchor="middle" fill="#0d1117" font-size="11" font-weight="bold">5</text>
+  <text x="1172" y="634" fill="#3fb950" font-size="11" font-weight="bold">ASSEMBLE</text>
+  <text x="1235" y="658" text-anchor="middle" fill="#c9d1d9" font-size="10">assemble_snapshot_dict()</text>
+  <text x="1235" y="676" text-anchor="middle" fill="#8b949e" font-size="9">→ Snapshot model validate</text>
+  <text x="1235" y="694" text-anchor="middle" fill="#8b949e" font-size="9">→ atomic_write_text()</text>
+  <line x1="1145" y1="706" x2="1325" y2="706" stroke="#30363d" stroke-width="0.5"/>
+  <text x="1235" y="722" text-anchor="middle" fill="#8b949e" font-size="9">docs/snapshots/</text>
+  <text x="1235" y="738" text-anchor="middle" fill="#8b949e" font-size="9">2026‑04‑30T05‑22‑43‑deep‑f3f9d82f.json</text>
+  <text x="1235" y="758" text-anchor="middle" fill="#58a6ff" font-size="9">emit: assembly + snapshot</text>
+  <text x="1235" y="776" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">→ "Deep-mode snapshot written to ..."</text>
+
+  <!-- ===== SECTION 3: SPRINT PROGRESS ===== -->
+  <rect x="30" y="820" width="1340" height="62" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="50" y="844" fill="#c9d1d9" font-size="12" font-weight="bold">SPRINT PROGRESS</text>
+
+  <!-- Sprint blocks -->
+  <rect x="50" y="856" width="180" height="16" rx="3" fill="#3fb950"/>
+  <text x="140" y="868" text-anchor="middle" fill="#0d1117" font-size="9" font-weight="bold">S1‑6 DONE (17 stories)</text>
+
+  <rect x="240" y="856" width="140" height="16" rx="3" fill="#d29922"/>
+  <text x="310" y="868" text-anchor="middle" fill="#0d1117" font-size="9" font-weight="bold">S7 IN‑PROGRESS</text>
+
+  <rect x="390" y="856" width="180" height="16" rx="3" fill="#484f58"/>
+  <text x="480" y="868" text-anchor="middle" fill="#8b949e" font-size="9">S8‑10 NOT STARTED (7)</text>
+
+  <!-- Progress bar -->
+  <rect x="580" y="854" width="400" height="20" rx="10" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+  <rect x="582" y="856" width="286" height="16" rx="8" fill="url(#progressBar)"/>
+  <rect x="582" y="856" width="286" height="16" rx="8" fill="#3fb950" opacity="0.8"/>
+  <text x="780" y="869" text-anchor="middle" fill="#0d1117" font-size="10" font-weight="bold">17/25 stories · 67/87 pts (77%)</text>
+
+  <!-- Velocity -->
+  <text x="1000" y="868" fill="#8b949e" font-size="10">velocity: 11.2 pts/sprint avg  ·  20 pts remaining  ·  STORY‑011b next</text>
+
+  <!-- ===== FOOTER / LEGEND ===== -->
+  <rect x="30" y="895" width="1340" height="55" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="50" y="918" fill="#8b949e" font-size="10" font-weight="bold">LEGEND:</text>
+  <rect x="120" y="908" width="14" height="14" rx="3" fill="#3fb950"/>
+  <text x="140" y="920" fill="#8b949e" font-size="10">DONE (17)</text>
+  <rect x="230" y="908" width="14" height="14" rx="3" fill="#d29922"/>
+  <text x="250" y="920" fill="#8b949e" font-size="10">IN‑PROGRESS (1)</text>
+  <rect x="370" y="908" width="14" height="14" rx="3" fill="#484f58"/>
+  <text x="390" y="920" fill="#8b949e" font-size="10">NOT STARTED (7)</text>
+
+  <text x="520" y="920" fill="#484f58" font-size="10">|</text>
+  <text x="540" y="920" fill="#8b949e" font-size="10">Data sources:</text>
+  <rect x="630" y="908" width="12" height="12" rx="2" fill="#f78166" opacity="0.6"/>
+  <text x="648" y="920" fill="#8b949e" font-size="10">TA</text>
+  <rect x="680" y="908" width="12" height="12" rx="2" fill="#7ee787" opacity="0.6"/>
+  <text x="698" y="920" fill="#8b949e" font-size="10">OnChain</text>
+  <rect x="760" y="908" width="12" height="12" rx="2" fill="#58a6ff" opacity="0.6"/>
+  <text x="778" y="920" fill="#8b949e" font-size="10">Derivs</text>
+  <rect x="830" y="908" width="12" height="12" rx="2" fill="#bc8cff" opacity="0.6"/>
+  <text x="848" y="920" fill="#8b949e" font-size="10">News</text>
+
+  <text x="970" y="920" fill="#8b949e" font-size="10">v1 architecture — STORY‑011b synthesis + signals ships next</text>
+
+  <!-- Phase labels at workflow bottom -->
+  <text x="165" y="796" text-anchor="middle" fill="#f78166" font-size="9" opacity="0.7">&lt; 1s</text>
+  <text x="435" y="796" text-anchor="middle" fill="#7ee787" font-size="9" opacity="0.7">&lt; 3s</text>
+  <text x="690" y="796" text-anchor="middle" fill="#bc8cff" font-size="9" opacity="0.7">&lt; 2s</text>
+  <text x="950" y="796" text-anchor="middle" fill="#58a6ff" font-size="9" opacity="0.7">~110s</text>
+  <text x="1235" y="796" text-anchor="middle" fill="#3fb950" font-size="9" opacity="0.7">&lt; 1s</text>
+
+  <!-- Total duration -->
+  <text x="700" y="810" text-anchor="middle" fill="#484f58" font-size="9">total: ~121s (F&amp;G=29 Fear, 30 Apr 2026 05:22 UTC)</text>
+</svg>
