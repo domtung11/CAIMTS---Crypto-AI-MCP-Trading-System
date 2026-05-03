@@ -1,0 +1,2174 @@
+{
+  "schema_version": "1.0",
+  "scan_id": "5de5b391-9fb3-4550-8461-c6204d3d7d0c",
+  "mode": "deep",
+  "timestamp": "2026-05-03T10:43:43.158539Z",
+  "duration_seconds": 70.10731510000005,
+  "watchlist": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "XRP/USDT",
+    "BNB/USDT",
+    "SOL/USDT",
+    "DOGE/USDT",
+    "ADA/USDT",
+    "TRX/USDT",
+    "LINK/USDT",
+    "TON/USDT",
+    "AVAX/USDT",
+    "SHIB/USDT",
+    "SUI/USDT",
+    "HBAR/USDT",
+    "DOT/USDT",
+    "BCH/USDT",
+    "LTC/USDT",
+    "UNI/USDT",
+    "NEAR/USDT",
+    "APT/USDT",
+    "ICP/USDT",
+    "POL/USDT",
+    "ATOM/USDT",
+    "ETC/USDT",
+    "OP/USDT",
+    "ARB/USDT",
+    "FIL/USDT",
+    "VET/USDT",
+    "RENDER/USDT",
+    "PEPE/USDT"
+  ],
+  "watchlist_version": "17f1e2a25fc0",
+  "prescreen_scores": {
+    "BTC/USDT": 0.0928,
+    "ETH/USDT": 0.0727,
+    "XRP/USDT": 0.0955,
+    "BNB/USDT": 0.0731,
+    "SOL/USDT": 0.0436,
+    "DOGE/USDT": 0.195,
+    "ADA/USDT": 0.0668,
+    "TRX/USDT": 0.2718,
+    "LINK/USDT": 0.2253,
+    "TON/USDT": 0.1162,
+    "AVAX/USDT": 0.227,
+    "SHIB/USDT": 0.0386,
+    "SUI/USDT": 0.1173,
+    "HBAR/USDT": 0.1327,
+    "DOT/USDT": 0.0399,
+    "BCH/USDT": 0.1552,
+    "LTC/USDT": 0.2329,
+    "UNI/USDT": 0.0775,
+    "NEAR/USDT": 0.0034,
+    "APT/USDT": 0.1767,
+    "ICP/USDT": 0.0541,
+    "POL/USDT": 0.0127,
+    "ATOM/USDT": 0.0437,
+    "ETC/USDT": 0.0649,
+    "OP/USDT": 0.0478,
+    "ARB/USDT": 0.1101,
+    "FIL/USDT": 0.2,
+    "VET/USDT": 0.0436,
+    "RENDER/USDT": 0.049,
+    "PEPE/USDT": 0.0
+  },
+  "candidates": [
+    "TRX/USDT",
+    "LTC/USDT",
+    "AVAX/USDT",
+    "LINK/USDT",
+    "FIL/USDT",
+    "DOGE/USDT",
+    "APT/USDT",
+    "BCH/USDT",
+    "HBAR/USDT",
+    "SUI/USDT",
+    "TON/USDT",
+    "ARB/USDT"
+  ],
+  "per_asset": {
+    "TRX/USDT": {
+      "ta": {
+        "last": 0.338,
+        "percentage_24h": 1.99,
+        "quote_volume": 57500000.0,
+        "rsi_4h_latest": 81.1,
+        "rsi_1d_latest": 71.6,
+        "rsi_1w_latest": 63.7,
+        "macd_4h_latest": {
+          "macd": 0.00264,
+          "signal": 0.00164,
+          "histogram": 0.00101
+        },
+        "macd_1d_latest": {
+          "macd": 0.00334,
+          "signal": 0.00319,
+          "histogram": 0.000147
+        },
+        "macd_1w_latest": {
+          "macd": 0.0086,
+          "signal": 0.00398,
+          "histogram": 0.00462
+        },
+        "ema20_4h_latest": 0.33,
+        "ema50_4h_latest": 0.327,
+        "ema20_1d_latest": 0.326,
+        "ema50_1d_latest": 0.318,
+        "ema20_1w_latest": 0.309,
+        "ema50_1w_latest": 0.292,
+        "sma50_4h_latest": 0.326,
+        "sma200_4h_latest": 0.323,
+        "sma50_1d_latest": 0.319,
+        "sma200_1d_latest": 0.297,
+        "sma50_1w_latest": 0.305,
+        "sma200_1w_latest": 0.167,
+        "bbands_4h_latest": {
+          "lower": 0.321,
+          "middle": 0.329,
+          "upper": 0.336
+        },
+        "bbands_1d_latest": {
+          "lower": 0.32,
+          "middle": 0.327,
+          "upper": 0.335
+        },
+        "bbands_1w_latest": {
+          "lower": 0.265,
+          "middle": 0.302,
+          "upper": 0.339
+        },
+        "atr_4h_latest": 0.00272,
+        "atr_1d_latest": 0.0055,
+        "atr_1w_latest": 0.0176
+      },
+      "onchain": {
+        "network_metrics": {
+          "symbol": "TRX/USDT",
+          "asset_slug": "trx",
+          "window_days": 7,
+          "daily_active_addresses_latest": 3545337.0,
+          "daily_active_addresses_average": 3458164.285714286,
+          "transaction_count_latest": 10284495.0,
+          "transaction_count_average": 10799938.285714285,
+          "series": [
+            {
+              "time": "2026-04-26T00:00:00.000000000Z",
+              "asset": "trx",
+              "AdrActCnt": 3130358.0,
+              "TxCnt": 9346825.0
+            },
+            {
+              "time": "2026-04-27T00:00:00.000000000Z",
+              "asset": "trx",
+              "AdrActCnt": 3497695.0,
+              "TxCnt": 11332261.0
+            },
+            {
+              "time": "2026-04-28T00:00:00.000000000Z",
+              "asset": "trx",
+              "AdrActCnt": 3514435.0,
+              "TxCnt": 11265453.0
+            },
+            {
+              "time": "2026-04-29T00:00:00.000000000Z",
+              "asset": "trx",
+              "AdrActCnt": 3575699.0,
+              "TxCnt": 11317027.0
+            },
+            {
+              "time": "2026-04-30T00:00:00.000000000Z",
+              "asset": "trx",
+              "AdrActCnt": 3607163.0,
+              "TxCnt": 11434828.0
+            },
+            {
+              "time": "2026-05-01T00:00:00.000000000Z",
+              "asset": "trx",
+              "AdrActCnt": 3336463.0,
+              "TxCnt": 10618679.0
+            },
+            {
+              "time": "2026-05-02T00:00:00.000000000Z",
+              "asset": "trx",
+              "AdrActCnt": 3545337.0,
+              "TxCnt": 10284495.0
+            }
+          ]
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": {
+          "symbol": "TRX/USDT",
+          "chain": "Tron",
+          "window_days": 7,
+          "current_tvl": 5085046174.0,
+          "window_start_tvl": 5051766321.0,
+          "pct_change": 0.6587765721002755,
+          "series": [
+            {
+              "date": 1777161600,
+              "tvl": 5051766321.0
+            },
+            {
+              "date": 1777248000,
+              "tvl": 5116086779.0
+            },
+            {
+              "date": 1777334400,
+              "tvl": 5084549182.0
+            },
+            {
+              "date": 1777420800,
+              "tvl": 5045022079.0
+            },
+            {
+              "date": 1777507200,
+              "tvl": 5035256534.0
+            },
+            {
+              "date": 1777593600,
+              "tvl": 5054075347.0
+            },
+            {
+              "date": 1777680000,
+              "tvl": 5086058400.0
+            },
+            {
+              "date": 1777766400,
+              "tvl": 5085046174.0
+            }
+          ]
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "symbol": "TRX/USDT",
+          "chain": "Tron",
+          "window_days": 7,
+          "total_volume": 385966745.0,
+          "latest_24h": 62058437.0,
+          "window_start_24h": 22993064.0,
+          "pct_change_vs_window_start": 169.90068396278113,
+          "series": [
+            [
+              1777161600,
+              22993064.0
+            ],
+            [
+              1777248000,
+              45759130.0
+            ],
+            [
+              1777334400,
+              46461819.0
+            ],
+            [
+              1777420800,
+              62200546.0
+            ],
+            [
+              1777507200,
+              41417064.0
+            ],
+            [
+              1777593600,
+              43214922.0
+            ],
+            [
+              1777680000,
+              61861763.0
+            ],
+            [
+              1777766400,
+              62058437.0
+            ]
+          ]
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "symbol": "TRX/USDT",
+          "chain": "Tron",
+          "window_days": 7,
+          "current_supply_usd": 88568759625.81,
+          "window_start_supply_usd": 86918752066.0,
+          "net_flow": 1650007559.8099976,
+          "pct_change": 1.8983332371788972,
+          "series": [
+            {
+              "date": 1777161600,
+              "total_circulating_usd": 86918752066.0
+            },
+            {
+              "date": 1777248000,
+              "total_circulating_usd": 86921986009.0
+            },
+            {
+              "date": 1777334400,
+              "total_circulating_usd": 86923779880.0
+            },
+            {
+              "date": 1777420800,
+              "total_circulating_usd": 87032259679.0
+            },
+            {
+              "date": 1777507200,
+              "total_circulating_usd": 87019324818.0
+            },
+            {
+              "date": 1777593600,
+              "total_circulating_usd": 88543266792.0
+            },
+            {
+              "date": 1777680000,
+              "total_circulating_usd": 88559633299.0
+            },
+            {
+              "date": 1777766400,
+              "total_circulating_usd": 88568759625.81
+            }
+          ]
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "TRX/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": 0.00004739,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "TRX/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 321822560.0,
+          "open_interest_value": 109376124.5894064
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "TRX/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 1.3629
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_matching_posts"
+      }
+    },
+    "LTC/USDT": {
+      "ta": {
+        "last": 55.1,
+        "percentage_24h": -0.596,
+        "quote_volume": 10600000.0,
+        "rsi_4h_latest": 44.2,
+        "rsi_1d_latest": 48.4,
+        "rsi_1w_latest": 35.3,
+        "macd_4h_latest": {
+          "macd": -0.121,
+          "signal": -0.091,
+          "histogram": -0.0304
+        },
+        "macd_1d_latest": {
+          "macd": 0.137,
+          "signal": 0.231,
+          "histogram": -0.0938
+        },
+        "macd_1w_latest": {
+          "macd": -9.26,
+          "signal": -10.3,
+          "histogram": 1.08
+        },
+        "ema20_4h_latest": 55.3,
+        "ema50_4h_latest": 55.5,
+        "ema20_1d_latest": 55.4,
+        "ema50_1d_latest": 55.6,
+        "ema20_1w_latest": 62.5,
+        "ema50_1w_latest": 76.1,
+        "sma50_4h_latest": 55.6,
+        "sma200_4h_latest": 54.8,
+        "sma50_1d_latest": 55.1,
+        "sma200_1d_latest": 70.5,
+        "sma50_1w_latest": 84.7,
+        "sma200_1w_latest": 80.9,
+        "bbands_4h_latest": {
+          "lower": 54.9,
+          "middle": 55.4,
+          "upper": 55.8
+        },
+        "bbands_1d_latest": {
+          "lower": 54.2,
+          "middle": 55.5,
+          "upper": 56.9
+        },
+        "bbands_1w_latest": {
+          "lower": 39.9,
+          "middle": 61.0,
+          "upper": 82.1
+        },
+        "atr_4h_latest": 0.477,
+        "atr_1d_latest": 1.43,
+        "atr_1w_latest": 8.53
+      },
+      "onchain": {
+        "network_metrics": {
+          "symbol": "LTC/USDT",
+          "asset_slug": "ltc",
+          "window_days": 7,
+          "daily_active_addresses_latest": 280551.0,
+          "daily_active_addresses_average": 279631.71428571426,
+          "transaction_count_latest": 186774.0,
+          "transaction_count_average": 179588.7142857143,
+          "series": [
+            {
+              "time": "2026-04-26T00:00:00.000000000Z",
+              "asset": "ltc",
+              "AdrActCnt": 234389.0,
+              "TxCnt": 158506.0
+            },
+            {
+              "time": "2026-04-27T00:00:00.000000000Z",
+              "asset": "ltc",
+              "AdrActCnt": 279381.0,
+              "TxCnt": 168539.0
+            },
+            {
+              "time": "2026-04-28T00:00:00.000000000Z",
+              "asset": "ltc",
+              "AdrActCnt": 281114.0,
+              "TxCnt": 173629.0
+            },
+            {
+              "time": "2026-04-29T00:00:00.000000000Z",
+              "asset": "ltc",
+              "AdrActCnt": 286312.0,
+              "TxCnt": 181573.0
+            },
+            {
+              "time": "2026-04-30T00:00:00.000000000Z",
+              "asset": "ltc",
+              "AdrActCnt": 296989.0,
+              "TxCnt": 190999.0
+            },
+            {
+              "time": "2026-05-01T00:00:00.000000000Z",
+              "asset": "ltc",
+              "AdrActCnt": 298686.0,
+              "TxCnt": 197101.0
+            },
+            {
+              "time": "2026-05-02T00:00:00.000000000Z",
+              "asset": "ltc",
+              "AdrActCnt": 280551.0,
+              "TxCnt": 186774.0
+            }
+          ]
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": null,
+        "chain_tvl_reason": "not_a_defi_chain",
+        "dex_volume": null,
+        "dex_volume_reason": "not_a_defi_chain",
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "not_a_defi_chain"
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "LTC/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.00010504,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "LTC/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 1255997.689,
+          "open_interest_value": 69127748.57531011
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "LTC/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 1.777
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_matching_posts"
+      }
+    },
+    "AVAX/USDT": {
+      "ta": {
+        "last": 9.06,
+        "percentage_24h": -0.549,
+        "quote_volume": 11200000.0,
+        "rsi_4h_latest": 42.6,
+        "rsi_1d_latest": 45.0,
+        "rsi_1w_latest": 36.0,
+        "macd_4h_latest": {
+          "macd": -0.0336,
+          "signal": -0.0333,
+          "histogram": -0.000386
+        },
+        "macd_1d_latest": {
+          "macd": -0.0467,
+          "signal": -0.0133,
+          "histogram": -0.0334
+        },
+        "macd_1w_latest": {
+          "macd": -2.38,
+          "signal": -2.8,
+          "histogram": 0.411
+        },
+        "ema20_4h_latest": 9.13,
+        "ema50_4h_latest": 9.19,
+        "ema20_1d_latest": 9.23,
+        "ema50_1d_latest": 9.35,
+        "ema20_1w_latest": 10.9,
+        "ema50_1w_latest": 15.7,
+        "sma50_4h_latest": 9.22,
+        "sma200_4h_latest": 9.23,
+        "sma50_1d_latest": 9.29,
+        "sma200_1d_latest": 12.2,
+        "sma50_1w_latest": 17.0,
+        "sma200_1w_latest": 22.3,
+        "bbands_4h_latest": {
+          "lower": 9.03,
+          "middle": 9.12,
+          "upper": 9.21
+        },
+        "bbands_1d_latest": {
+          "lower": 8.91,
+          "middle": 9.3,
+          "upper": 9.7
+        },
+        "bbands_1w_latest": {
+          "lower": 6.58,
+          "middle": 10.3,
+          "upper": 14.0
+        },
+        "atr_4h_latest": 0.11,
+        "atr_1d_latest": 0.366,
+        "atr_1w_latest": 2.13
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": {
+          "symbol": "AVAX/USDT",
+          "chain": "Avalanche",
+          "window_days": 7,
+          "current_tvl": 625893468.0,
+          "window_start_tvl": 645713557.0,
+          "pct_change": -3.0694862737720094,
+          "series": [
+            {
+              "date": 1777161600,
+              "tvl": 645713557.0
+            },
+            {
+              "date": 1777248000,
+              "tvl": 653605745.0
+            },
+            {
+              "date": 1777334400,
+              "tvl": 645540284.0
+            },
+            {
+              "date": 1777420800,
+              "tvl": 640819016.0
+            },
+            {
+              "date": 1777507200,
+              "tvl": 633333026.0
+            },
+            {
+              "date": 1777593600,
+              "tvl": 624160697.0
+            },
+            {
+              "date": 1777680000,
+              "tvl": 626660904.0
+            },
+            {
+              "date": 1777766400,
+              "tvl": 625893468.0
+            }
+          ]
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "symbol": "AVAX/USDT",
+          "chain": "Avalanche",
+          "window_days": 7,
+          "total_volume": 597002793.0,
+          "latest_24h": 48742074.0,
+          "window_start_24h": 99257265.0,
+          "pct_change_vs_window_start": -50.89319255371383,
+          "series": [
+            [
+              1777161600,
+              99257265.0
+            ],
+            [
+              1777248000,
+              98635507.0
+            ],
+            [
+              1777334400,
+              62663069.0
+            ],
+            [
+              1777420800,
+              94573853.0
+            ],
+            [
+              1777507200,
+              76997831.0
+            ],
+            [
+              1777593600,
+              72055071.0
+            ],
+            [
+              1777680000,
+              44078123.0
+            ],
+            [
+              1777766400,
+              48742074.0
+            ]
+          ]
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "symbol": "AVAX/USDT",
+          "chain": "Avalanche",
+          "window_days": 7,
+          "current_supply_usd": 1528911668.31,
+          "window_start_supply_usd": 1547204762.0,
+          "net_flow": -18293093.690000057,
+          "pct_change": -1.1823317856360152,
+          "series": [
+            {
+              "date": 1777161600,
+              "total_circulating_usd": 1547204762.0
+            },
+            {
+              "date": 1777248000,
+              "total_circulating_usd": 1540937966.0
+            },
+            {
+              "date": 1777334400,
+              "total_circulating_usd": 1518273167.0
+            },
+            {
+              "date": 1777420800,
+              "total_circulating_usd": 1545319840.0
+            },
+            {
+              "date": 1777507200,
+              "total_circulating_usd": 1543894787.0
+            },
+            {
+              "date": 1777593600,
+              "total_circulating_usd": 1523612564.0
+            },
+            {
+              "date": 1777680000,
+              "total_circulating_usd": 1534361371.0
+            },
+            {
+              "date": 1777766400,
+              "total_circulating_usd": 1528911668.31
+            }
+          ]
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "AVAX/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.00020803,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "AVAX/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 8880704.0,
+          "open_interest_value": 80330493.02033728
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "AVAX/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 1.3987
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_matching_posts"
+      }
+    },
+    "LINK/USDT": {
+      "ta": {
+        "last": 9.14,
+        "percentage_24h": 0.55,
+        "quote_volume": 10400000.0,
+        "rsi_4h_latest": 47.7,
+        "rsi_1d_latest": 48.8,
+        "rsi_1w_latest": 38.2,
+        "macd_4h_latest": {
+          "macd": -0.0259,
+          "signal": -0.0325,
+          "histogram": 0.00652
+        },
+        "macd_1d_latest": {
+          "macd": 0.0208,
+          "signal": 0.057,
+          "histogram": -0.0362
+        },
+        "macd_1w_latest": {
+          "macd": -1.71,
+          "signal": -1.96,
+          "histogram": 0.251
+        },
+        "ema20_4h_latest": 9.15,
+        "ema50_4h_latest": 9.2,
+        "ema20_1d_latest": 9.2,
+        "ema50_1d_latest": 9.21,
+        "ema20_1w_latest": 10.4,
+        "ema50_1w_latest": 13.0,
+        "sma50_4h_latest": 9.24,
+        "sma200_4h_latest": 9.1,
+        "sma50_1d_latest": 9.1,
+        "sma200_1d_latest": 11.7,
+        "sma50_1w_latest": 14.6,
+        "sma200_1w_latest": 12.5,
+        "bbands_4h_latest": {
+          "lower": 9.06,
+          "middle": 9.14,
+          "upper": 9.21
+        },
+        "bbands_1d_latest": {
+          "lower": 8.94,
+          "middle": 9.28,
+          "upper": 9.61
+        },
+        "bbands_1w_latest": {
+          "lower": 6.34,
+          "middle": 10.1,
+          "upper": 13.8
+        },
+        "atr_4h_latest": 0.0962,
+        "atr_1d_latest": 0.324,
+        "atr_1w_latest": 1.76
+      },
+      "onchain": {
+        "network_metrics": {
+          "symbol": "LINK/USDT",
+          "asset_slug": "link",
+          "window_days": 7,
+          "daily_active_addresses_latest": 2352.0,
+          "daily_active_addresses_average": 2641.0,
+          "transaction_count_latest": 3355.0,
+          "transaction_count_average": 3612.285714285714,
+          "series": [
+            {
+              "time": "2026-04-26T00:00:00.000000000Z",
+              "asset": "link",
+              "AdrActCnt": 2421.0,
+              "TxCnt": 3355.0
+            },
+            {
+              "time": "2026-04-27T00:00:00.000000000Z",
+              "asset": "link",
+              "AdrActCnt": 2727.0,
+              "TxCnt": 3826.0
+            },
+            {
+              "time": "2026-04-28T00:00:00.000000000Z",
+              "asset": "link",
+              "AdrActCnt": 2559.0,
+              "TxCnt": 3301.0
+            },
+            {
+              "time": "2026-04-29T00:00:00.000000000Z",
+              "asset": "link",
+              "AdrActCnt": 2858.0,
+              "TxCnt": 3788.0
+            },
+            {
+              "time": "2026-04-30T00:00:00.000000000Z",
+              "asset": "link",
+              "AdrActCnt": 2725.0,
+              "TxCnt": 3567.0
+            },
+            {
+              "time": "2026-05-01T00:00:00.000000000Z",
+              "asset": "link",
+              "AdrActCnt": 2845.0,
+              "TxCnt": 4094.0
+            },
+            {
+              "time": "2026-05-02T00:00:00.000000000Z",
+              "asset": "link",
+              "AdrActCnt": 2352.0,
+              "TxCnt": 3355.0
+            }
+          ]
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": null,
+        "chain_tvl_reason": "not_a_defi_chain",
+        "dex_volume": null,
+        "dex_volume_reason": "not_a_defi_chain",
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "not_a_defi_chain"
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "LINK/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.00019549,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "LINK/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 9743668.33,
+          "open_interest_value": 89101234.90731937
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "LINK/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 1.4207
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": {
+          "score": 0.786,
+          "sample_count": 2,
+          "sample_posts": [
+            {
+              "title": "Tool for Analyzing Bitcoin-Core Governance Conversations",
+              "permalink": "https://reddit.com/r/Bitcoin/comments/1t23byd/tool_for_analyzing_bitcoincore_governance/",
+              "score": 11,
+              "num_comments": 2,
+              "created_utc": "2026-05-02T22:08:12Z"
+            },
+            {
+              "title": "Daily Crypto Discussion - May 2, 2026 (GMT+0)",
+              "permalink": "https://reddit.com/r/CryptoCurrency/comments/1t24jhq/daily_crypto_discussion_may_2_2026_gmt0/",
+              "score": 5,
+              "num_comments": 23,
+              "created_utc": "2026-05-02T23:00:35Z"
+            }
+          ]
+        },
+        "social_sentiment_reason": null
+      }
+    },
+    "FIL/USDT": {
+      "ta": {
+        "last": 0.921,
+        "percentage_24h": 0.218,
+        "quote_volume": 3150000.0,
+        "rsi_4h_latest": 48.1,
+        "rsi_1d_latest": 50.6,
+        "rsi_1w_latest": 37.7,
+        "macd_4h_latest": {
+          "macd": -0.00115,
+          "signal": -0.00116,
+          "histogram": 0.0000111
+        },
+        "macd_1d_latest": {
+          "macd": 0.00586,
+          "signal": 0.00829,
+          "histogram": -0.00243
+        },
+        "macd_1w_latest": {
+          "macd": -0.269,
+          "signal": -0.316,
+          "histogram": 0.0464
+        },
+        "ema20_4h_latest": 0.924,
+        "ema50_4h_latest": 0.926,
+        "ema20_1d_latest": 0.921,
+        "ema50_1d_latest": 0.926,
+        "ema20_1w_latest": 1.11,
+        "ema50_1w_latest": 1.77,
+        "sma50_4h_latest": 0.928,
+        "sma200_4h_latest": 0.905,
+        "sma50_1d_latest": 0.9,
+        "sma200_1d_latest": 1.27,
+        "sma50_1w_latest": 1.75,
+        "sma200_1w_latest": 4.14,
+        "bbands_4h_latest": {
+          "lower": 0.913,
+          "middle": 0.924,
+          "upper": 0.935
+        },
+        "bbands_1d_latest": {
+          "lower": 0.882,
+          "middle": 0.931,
+          "upper": 0.98
+        },
+        "bbands_1w_latest": {
+          "lower": 0.592,
+          "middle": 1.05,
+          "upper": 1.51
+        },
+        "atr_4h_latest": 0.014,
+        "atr_1d_latest": 0.0432,
+        "atr_1w_latest": 0.27
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": null,
+        "chain_tvl_reason": "not_a_defi_chain",
+        "dex_volume": null,
+        "dex_volume_reason": "not_a_defi_chain",
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "not_a_defi_chain"
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "FIL/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.00015595,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "FIL/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 40892970.1,
+          "open_interest_value": 37600993.99776728
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "FIL/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 1.1725
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_matching_posts"
+      }
+    },
+    "DOGE/USDT": {
+      "ta": {
+        "last": 0.108,
+        "percentage_24h": 0.204,
+        "quote_volume": 55000000.0,
+        "rsi_4h_latest": 57.4,
+        "rsi_1d_latest": 71.7,
+        "rsi_1w_latest": 43.6,
+        "macd_4h_latest": {
+          "macd": 0.00137,
+          "signal": 0.00175,
+          "histogram": -0.000372
+        },
+        "macd_1d_latest": {
+          "macd": 0.00352,
+          "signal": 0.00231,
+          "histogram": 0.0012
+        },
+        "macd_1w_latest": {
+          "macd": -0.0199,
+          "signal": -0.0239,
+          "histogram": 0.00404
+        },
+        "ema20_4h_latest": 0.107,
+        "ema50_4h_latest": 0.104,
+        "ema20_1d_latest": 0.101,
+        "ema50_1d_latest": 0.0983,
+        "ema20_1w_latest": 0.112,
+        "ema50_1w_latest": 0.147,
+        "sma50_4h_latest": 0.103,
+        "sma200_4h_latest": 0.0962,
+        "sma50_1d_latest": 0.0957,
+        "sma200_1d_latest": 0.125,
+        "sma50_1w_latest": 0.164,
+        "sma200_1w_latest": 0.136,
+        "bbands_4h_latest": {
+          "lower": 0.106,
+          "middle": 0.108,
+          "upper": 0.11
+        },
+        "bbands_1d_latest": {
+          "lower": 0.0891,
+          "middle": 0.0994,
+          "upper": 0.11
+        },
+        "bbands_1w_latest": {
+          "lower": 0.0695,
+          "middle": 0.107,
+          "upper": 0.144
+        },
+        "atr_4h_latest": 0.0017,
+        "atr_1d_latest": 0.00396,
+        "atr_1w_latest": 0.0212
+      },
+      "onchain": {
+        "network_metrics": {
+          "symbol": "DOGE/USDT",
+          "asset_slug": "doge",
+          "window_days": 7,
+          "daily_active_addresses_latest": 35603.0,
+          "daily_active_addresses_average": 37942.28571428572,
+          "transaction_count_latest": 24604.0,
+          "transaction_count_average": 32985.42857142857,
+          "series": [
+            {
+              "time": "2026-04-26T00:00:00.000000000Z",
+              "asset": "doge",
+              "AdrActCnt": 34524.0,
+              "TxCnt": 54813.0
+            },
+            {
+              "time": "2026-04-27T00:00:00.000000000Z",
+              "asset": "doge",
+              "AdrActCnt": 38143.0,
+              "TxCnt": 23562.0
+            },
+            {
+              "time": "2026-04-28T00:00:00.000000000Z",
+              "asset": "doge",
+              "AdrActCnt": 36251.0,
+              "TxCnt": 40789.0
+            },
+            {
+              "time": "2026-04-29T00:00:00.000000000Z",
+              "asset": "doge",
+              "AdrActCnt": 39534.0,
+              "TxCnt": 30699.0
+            },
+            {
+              "time": "2026-04-30T00:00:00.000000000Z",
+              "asset": "doge",
+              "AdrActCnt": 41805.0,
+              "TxCnt": 28594.0
+            },
+            {
+              "time": "2026-05-01T00:00:00.000000000Z",
+              "asset": "doge",
+              "AdrActCnt": 39736.0,
+              "TxCnt": 27837.0
+            },
+            {
+              "time": "2026-05-02T00:00:00.000000000Z",
+              "asset": "doge",
+              "AdrActCnt": 35603.0,
+              "TxCnt": 24604.0
+            }
+          ]
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": null,
+        "chain_tvl_reason": "not_a_defi_chain",
+        "dex_volume": null,
+        "dex_volume_reason": "not_a_defi_chain",
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "not_a_defi_chain"
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "DOGE/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.00001114,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "DOGE/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 3483663630.0,
+          "open_interest_value": 376663849.1367633
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "DOGE/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 2.0166
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": {
+          "score": 0.941,
+          "sample_count": 2,
+          "sample_posts": [
+            {
+              "title": "In 2012 I asked the smartest kid in high school what to invest in. He told me about this thing called “bitcoin”.",
+              "permalink": "https://reddit.com/r/Bitcoin/comments/1t2c67o/in_2012_i_asked_the_smartest_kid_in_high_school/",
+              "score": 40,
+              "num_comments": 26,
+              "created_utc": "2026-05-03T05:07:41Z"
+            },
+            {
+              "title": "I built a free, anonymous crypto portfolio tracker — no sign-up, no email, no password ever",
+              "permalink": "https://reddit.com/r/CryptoCurrency/comments/1t2btfy/i_built_a_free_anonymous_crypto_portfolio_tracker/",
+              "score": 5,
+              "num_comments": 34,
+              "created_utc": "2026-05-03T04:48:39Z"
+            }
+          ]
+        },
+        "social_sentiment_reason": null
+      }
+    },
+    "APT/USDT": {
+      "ta": {
+        "last": 0.984,
+        "percentage_24h": -1.8,
+        "quote_volume": 6920000.0,
+        "rsi_4h_latest": 46.3,
+        "rsi_1d_latest": 55.6,
+        "rsi_1w_latest": 33.1,
+        "macd_4h_latest": {
+          "macd": 0.000753,
+          "signal": 0.0044,
+          "histogram": -0.00365
+        },
+        "macd_1d_latest": {
+          "macd": 0.0204,
+          "signal": 0.0163,
+          "histogram": 0.00412
+        },
+        "macd_1w_latest": {
+          "macd": -0.592,
+          "signal": -0.714,
+          "histogram": 0.122
+        },
+        "ema20_4h_latest": 0.994,
+        "ema50_4h_latest": 0.984,
+        "ema20_1d_latest": 0.961,
+        "ema50_1d_latest": 0.966,
+        "ema20_1w_latest": 1.35,
+        "ema50_1w_latest": 2.79,
+        "sma50_4h_latest": 0.985,
+        "sma200_4h_latest": 0.915,
+        "sma50_1d_latest": 0.94,
+        "sma200_1d_latest": 1.64,
+        "sma50_1w_latest": 2.9,
+        "sma200_1w_latest": null,
+        "bbands_4h_latest": {
+          "lower": 0.974,
+          "middle": 1.0,
+          "upper": 1.03
+        },
+        "bbands_1d_latest": {
+          "lower": 0.883,
+          "middle": 0.96,
+          "upper": 1.04
+        },
+        "bbands_1w_latest": {
+          "lower": 0.424,
+          "middle": 1.17,
+          "upper": 1.92
+        },
+        "atr_4h_latest": 0.0211,
+        "atr_1d_latest": 0.0521,
+        "atr_1w_latest": 0.356
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": {
+          "symbol": "APT/USDT",
+          "chain": "Aptos",
+          "window_days": 7,
+          "current_tvl": 275860114.0,
+          "window_start_tvl": 282563451.0,
+          "pct_change": -2.3723298169939184,
+          "series": [
+            {
+              "date": 1777161600,
+              "tvl": 282563451.0
+            },
+            {
+              "date": 1777248000,
+              "tvl": 284650703.0
+            },
+            {
+              "date": 1777334400,
+              "tvl": 279261012.0
+            },
+            {
+              "date": 1777420800,
+              "tvl": 276781884.0
+            },
+            {
+              "date": 1777507200,
+              "tvl": 273625355.0
+            },
+            {
+              "date": 1777593600,
+              "tvl": 276352120.0
+            },
+            {
+              "date": 1777680000,
+              "tvl": 276744226.0
+            },
+            {
+              "date": 1777766400,
+              "tvl": 275860114.0
+            }
+          ]
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "symbol": "APT/USDT",
+          "chain": "Aptos",
+          "window_days": 7,
+          "total_volume": 198581947.0,
+          "latest_24h": 25594881.0,
+          "window_start_24h": 19105858.0,
+          "pct_change_vs_window_start": 33.963525741686134,
+          "series": [
+            [
+              1777161600,
+              19105858.0
+            ],
+            [
+              1777248000,
+              24720221.0
+            ],
+            [
+              1777334400,
+              20355299.0
+            ],
+            [
+              1777420800,
+              23734295.0
+            ],
+            [
+              1777507200,
+              32710466.0
+            ],
+            [
+              1777593600,
+              26766038.0
+            ],
+            [
+              1777680000,
+              25594889.0
+            ],
+            [
+              1777766400,
+              25594881.0
+            ]
+          ]
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "symbol": "APT/USDT",
+          "chain": "Aptos",
+          "window_days": 7,
+          "current_supply_usd": 1603832504.64,
+          "window_start_supply_usd": 1766400637.0,
+          "net_flow": -162568132.3599999,
+          "pct_change": -9.203355623563438,
+          "series": [
+            {
+              "date": 1777161600,
+              "total_circulating_usd": 1766400637.0
+            },
+            {
+              "date": 1777248000,
+              "total_circulating_usd": 1760040164.0
+            },
+            {
+              "date": 1777334400,
+              "total_circulating_usd": 1750331806.0
+            },
+            {
+              "date": 1777420800,
+              "total_circulating_usd": 1660270124.0
+            },
+            {
+              "date": 1777507200,
+              "total_circulating_usd": 1707915879.0
+            },
+            {
+              "date": 1777593600,
+              "total_circulating_usd": 1708335910.0
+            },
+            {
+              "date": 1777680000,
+              "total_circulating_usd": 1604874181.0
+            },
+            {
+              "date": 1777766400,
+              "total_circulating_usd": 1603832504.64
+            }
+          ]
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "APT/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.0001706,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "APT/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 21084841.6,
+          "open_interest_value": 20698988.99872
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "APT/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 1.4576
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_matching_posts"
+      }
+    },
+    "BCH/USDT": {
+      "ta": {
+        "last": 444.0,
+        "percentage_24h": -0.848,
+        "quote_volume": 2110000.0,
+        "rsi_4h_latest": 43.9,
+        "rsi_1d_latest": 46.8,
+        "rsi_1w_latest": 42.4,
+        "macd_4h_latest": {
+          "macd": -1.02,
+          "signal": -0.794,
+          "histogram": -0.23
+        },
+        "macd_1d_latest": {
+          "macd": -1.11,
+          "signal": -0.941,
+          "histogram": -0.167
+        },
+        "macd_1w_latest": {
+          "macd": -28.1,
+          "signal": -18.8,
+          "histogram": -9.25
+        },
+        "ema20_4h_latest": 447.0,
+        "ema50_4h_latest": 448.0,
+        "ema20_1d_latest": 448.0,
+        "ema50_1d_latest": 457.0,
+        "ema20_1w_latest": 487.0,
+        "ema50_1w_latest": 494.0,
+        "sma50_4h_latest": 449.0,
+        "sma200_4h_latest": 445.0,
+        "sma50_1d_latest": 453.0,
+        "sma200_1d_latest": 520.0,
+        "sma50_1w_latest": 524.0,
+        "sma200_1w_latest": 333.0,
+        "bbands_4h_latest": {
+          "lower": 439.0,
+          "middle": 446.0,
+          "upper": 453.0
+        },
+        "bbands_1d_latest": {
+          "lower": 434.0,
+          "middle": 449.0,
+          "upper": 463.0
+        },
+        "bbands_1w_latest": {
+          "lower": 359.0,
+          "middle": 515.0,
+          "upper": 670.0
+        },
+        "atr_4h_latest": 3.69,
+        "atr_1d_latest": 12.2,
+        "atr_1w_latest": 60.7
+      },
+      "onchain": {
+        "network_metrics": {
+          "symbol": "BCH/USDT",
+          "asset_slug": "bch",
+          "window_days": 7,
+          "daily_active_addresses_latest": 21169.0,
+          "daily_active_addresses_average": 27049.571428571428,
+          "transaction_count_latest": 9563.0,
+          "transaction_count_average": 35270.57142857143,
+          "series": [
+            {
+              "time": "2026-04-26T00:00:00.000000000Z",
+              "asset": "bch",
+              "AdrActCnt": 21364.0,
+              "TxCnt": 31643.0
+            },
+            {
+              "time": "2026-04-27T00:00:00.000000000Z",
+              "asset": "bch",
+              "AdrActCnt": 31350.0,
+              "TxCnt": 37222.0
+            },
+            {
+              "time": "2026-04-28T00:00:00.000000000Z",
+              "asset": "bch",
+              "AdrActCnt": 29123.0,
+              "TxCnt": 44808.0
+            },
+            {
+              "time": "2026-04-29T00:00:00.000000000Z",
+              "asset": "bch",
+              "AdrActCnt": 28898.0,
+              "TxCnt": 22344.0
+            },
+            {
+              "time": "2026-04-30T00:00:00.000000000Z",
+              "asset": "bch",
+              "AdrActCnt": 29423.0,
+              "TxCnt": 64069.0
+            },
+            {
+              "time": "2026-05-01T00:00:00.000000000Z",
+              "asset": "bch",
+              "AdrActCnt": 28020.0,
+              "TxCnt": 37245.0
+            },
+            {
+              "time": "2026-05-02T00:00:00.000000000Z",
+              "asset": "bch",
+              "AdrActCnt": 21169.0,
+              "TxCnt": 9563.0
+            }
+          ]
+        },
+        "network_metrics_reason": null,
+        "chain_tvl": null,
+        "chain_tvl_reason": "not_a_defi_chain",
+        "dex_volume": null,
+        "dex_volume_reason": "not_a_defi_chain",
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "not_a_defi_chain"
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "BCH/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.00001633,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "BCH/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 398123.949,
+          "open_interest_value": 176775980.40346837
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "BCH/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 0.9802
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_matching_posts"
+      }
+    },
+    "HBAR/USDT": {
+      "ta": {
+        "last": 0.0879,
+        "percentage_24h": -0.125,
+        "quote_volume": 2770000.0,
+        "rsi_4h_latest": 43.3,
+        "rsi_1d_latest": 44.9,
+        "rsi_1w_latest": 35.1,
+        "macd_4h_latest": {
+          "macd": -0.000318,
+          "signal": -0.000397,
+          "histogram": 0.0000791
+        },
+        "macd_1d_latest": {
+          "macd": -0.000428,
+          "signal": -0.000275,
+          "histogram": -0.000153
+        },
+        "macd_1w_latest": {
+          "macd": -0.0194,
+          "signal": -0.0221,
+          "histogram": 0.00275
+        },
+        "ema20_4h_latest": 0.0883,
+        "ema50_4h_latest": 0.0889,
+        "ema20_1d_latest": 0.0892,
+        "ema50_1d_latest": 0.0909,
+        "ema20_1w_latest": 0.105,
+        "ema50_1w_latest": 0.135,
+        "sma50_4h_latest": 0.0894,
+        "sma200_4h_latest": 0.0888,
+        "sma50_1d_latest": 0.0901,
+        "sma200_1d_latest": 0.117,
+        "sma50_1w_latest": 0.157,
+        "sma200_1w_latest": 0.11,
+        "bbands_4h_latest": {
+          "lower": 0.0873,
+          "middle": 0.088,
+          "upper": 0.0887
+        },
+        "bbands_1d_latest": {
+          "lower": 0.0857,
+          "middle": 0.0893,
+          "upper": 0.0928
+        },
+        "bbands_1w_latest": {
+          "lower": 0.0746,
+          "middle": 0.0984,
+          "upper": 0.122
+        },
+        "atr_4h_latest": 0.000771,
+        "atr_1d_latest": 0.00281,
+        "atr_1w_latest": 0.0184
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": null,
+        "chain_tvl_reason": "not_a_defi_chain",
+        "dex_volume": null,
+        "dex_volume_reason": "not_a_defi_chain",
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "not_a_defi_chain"
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "HBAR/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.00004503,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "HBAR/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 292466655.0,
+          "open_interest_value": 25702267.9573881
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "HBAR/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 0.9257
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_matching_posts"
+      }
+    },
+    "SUI/USDT": {
+      "ta": {
+        "last": 0.92,
+        "percentage_24h": 0.109,
+        "quote_volume": 11100000.0,
+        "rsi_4h_latest": 49.1,
+        "rsi_1d_latest": 46.9,
+        "rsi_1w_latest": 34.9,
+        "macd_4h_latest": {
+          "macd": -0.000526,
+          "signal": -0.00141,
+          "histogram": 0.000882
+        },
+        "macd_1d_latest": {
+          "macd": -0.00388,
+          "signal": -0.00057,
+          "histogram": -0.00331
+        },
+        "macd_1w_latest": {
+          "macd": -0.364,
+          "signal": -0.422,
+          "histogram": 0.0579
+        },
+        "ema20_4h_latest": 0.92,
+        "ema50_4h_latest": 0.925,
+        "ema20_1d_latest": 0.93,
+        "ema50_1d_latest": 0.949,
+        "ema20_1w_latest": 1.21,
+        "ema50_1w_latest": 1.81,
+        "sma50_4h_latest": 0.925,
+        "sma200_4h_latest": 0.925,
+        "sma50_1d_latest": 0.932,
+        "sma200_1d_latest": 1.39,
+        "sma50_1w_latest": 2.23,
+        "sma200_1w_latest": null,
+        "bbands_4h_latest": {
+          "lower": 0.904,
+          "middle": 0.917,
+          "upper": 0.931
+        },
+        "bbands_1d_latest": {
+          "lower": 0.892,
+          "middle": 0.941,
+          "upper": 0.99
+        },
+        "bbands_1w_latest": {
+          "lower": 0.487,
+          "middle": 1.13,
+          "upper": 1.77
+        },
+        "atr_4h_latest": 0.0101,
+        "atr_1d_latest": 0.0375,
+        "atr_1w_latest": 0.282
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": {
+          "symbol": "SUI/USDT",
+          "chain": "Sui",
+          "window_days": 7,
+          "current_tvl": 544857920.0,
+          "window_start_tvl": 554337276.0,
+          "pct_change": -1.710034019072533,
+          "series": [
+            {
+              "date": 1777161600,
+              "tvl": 554337276.0
+            },
+            {
+              "date": 1777248000,
+              "tvl": 568219099.0
+            },
+            {
+              "date": 1777334400,
+              "tvl": 560573082.0
+            },
+            {
+              "date": 1777420800,
+              "tvl": 555429699.0
+            },
+            {
+              "date": 1777507200,
+              "tvl": 536144373.0
+            },
+            {
+              "date": 1777593600,
+              "tvl": 541895551.0
+            },
+            {
+              "date": 1777680000,
+              "tvl": 547286829.0
+            },
+            {
+              "date": 1777766400,
+              "tvl": 544857920.0
+            }
+          ]
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "symbol": "SUI/USDT",
+          "chain": "Sui",
+          "window_days": 7,
+          "total_volume": 273514062.0,
+          "latest_24h": 22138340.0,
+          "window_start_24h": 24894360.0,
+          "pct_change_vs_window_start": -11.070861030369931,
+          "series": [
+            [
+              1777161600,
+              24894360.0
+            ],
+            [
+              1777248000,
+              43094120.0
+            ],
+            [
+              1777334400,
+              46004879.0
+            ],
+            [
+              1777420800,
+              48421206.0
+            ],
+            [
+              1777507200,
+              33360734.0
+            ],
+            [
+              1777593600,
+              31345802.0
+            ],
+            [
+              1777680000,
+              24254621.0
+            ],
+            [
+              1777766400,
+              22138340.0
+            ]
+          ]
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "symbol": "SUI/USDT",
+          "chain": "Sui",
+          "window_days": 7,
+          "current_supply_usd": 563084220.94,
+          "window_start_supply_usd": 530035606.0,
+          "net_flow": 33048614.940000057,
+          "pct_change": 6.235168838827039,
+          "series": [
+            {
+              "date": 1777161600,
+              "total_circulating_usd": 530035606.0
+            },
+            {
+              "date": 1777248000,
+              "total_circulating_usd": 531190845.0
+            },
+            {
+              "date": 1777334400,
+              "total_circulating_usd": 527610801.0
+            },
+            {
+              "date": 1777420800,
+              "total_circulating_usd": 549183364.0
+            },
+            {
+              "date": 1777507200,
+              "total_circulating_usd": 551384987.0
+            },
+            {
+              "date": 1777593600,
+              "total_circulating_usd": 557550647.0
+            },
+            {
+              "date": 1777680000,
+              "total_circulating_usd": 563155242.0
+            },
+            {
+              "date": 1777766400,
+              "total_circulating_usd": 563084220.94
+            }
+          ]
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "SUI/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.00009383,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "SUI/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 87600203.2,
+          "open_interest_value": 80505424.1987426
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "SUI/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 1.5349
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_matching_posts"
+      }
+    },
+    "TON/USDT": {
+      "ta": {
+        "last": 1.34,
+        "percentage_24h": 0.225,
+        "quote_volume": 5870000.0,
+        "rsi_4h_latest": 54.7,
+        "rsi_1d_latest": 51.6,
+        "rsi_1w_latest": 40.1,
+        "macd_4h_latest": {
+          "macd": 0.00516,
+          "signal": 0.00465,
+          "histogram": 0.00051
+        },
+        "macd_1d_latest": {
+          "macd": 0.0026,
+          "signal": 0.00518,
+          "histogram": -0.00258
+        },
+        "macd_1w_latest": {
+          "macd": -0.256,
+          "signal": -0.316,
+          "histogram": 0.0601
+        },
+        "ema20_4h_latest": 1.33,
+        "ema50_4h_latest": 1.33,
+        "ema20_1d_latest": 1.33,
+        "ema50_1d_latest": 1.33,
+        "ema20_1w_latest": 1.49,
+        "ema50_1w_latest": 2.24,
+        "sma50_4h_latest": 1.32,
+        "sma200_4h_latest": 1.32,
+        "sma50_1d_latest": 1.31,
+        "sma200_1d_latest": 1.56,
+        "sma50_1w_latest": 2.19,
+        "sma200_1w_latest": null,
+        "bbands_4h_latest": {
+          "lower": 1.31,
+          "middle": 1.33,
+          "upper": 1.35
+        },
+        "bbands_1d_latest": {
+          "lower": 1.26,
+          "middle": 1.34,
+          "upper": 1.42
+        },
+        "bbands_1w_latest": {
+          "lower": 1.05,
+          "middle": 1.42,
+          "upper": 1.79
+        },
+        "atr_4h_latest": 0.0158,
+        "atr_1d_latest": 0.0495,
+        "atr_1w_latest": 0.241
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": null,
+        "chain_tvl_reason": "not_a_defi_chain",
+        "dex_volume": null,
+        "dex_volume_reason": "not_a_defi_chain",
+        "stablecoin_supply": null,
+        "stablecoin_supply_reason": "not_a_defi_chain"
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "TON/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": 0.00005,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "TON/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 20363044.4,
+          "open_interest_value": 27277366.62637011
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "TON/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 1.3218
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": null,
+        "social_sentiment_reason": "no_matching_posts"
+      }
+    },
+    "ARB/USDT": {
+      "ta": {
+        "last": 0.119,
+        "percentage_24h": -2.61,
+        "quote_volume": 5930000.0,
+        "rsi_4h_latest": 35.4,
+        "rsi_1d_latest": 49.4,
+        "rsi_1w_latest": 37.6,
+        "macd_4h_latest": {
+          "macd": -0.00166,
+          "signal": -0.0012,
+          "histogram": -0.000464
+        },
+        "macd_1d_latest": {
+          "macd": 0.00361,
+          "signal": 0.0053,
+          "histogram": -0.0017
+        },
+        "macd_1w_latest": {
+          "macd": -0.0492,
+          "signal": -0.0604,
+          "histogram": 0.0112
+        },
+        "ema20_4h_latest": 0.123,
+        "ema50_4h_latest": 0.125,
+        "ema20_1d_latest": 0.122,
+        "ema50_1d_latest": 0.117,
+        "ema20_1w_latest": 0.148,
+        "ema50_1w_latest": 0.267,
+        "sma50_4h_latest": 0.126,
+        "sma200_4h_latest": 0.115,
+        "sma50_1d_latest": 0.11,
+        "sma200_1d_latest": 0.173,
+        "sma50_1w_latest": 0.278,
+        "sma200_1w_latest": null,
+        "bbands_4h_latest": {
+          "lower": 0.119,
+          "middle": 0.124,
+          "upper": 0.129
+        },
+        "bbands_1d_latest": {
+          "lower": 0.114,
+          "middle": 0.125,
+          "upper": 0.136
+        },
+        "bbands_1w_latest": {
+          "lower": 0.0467,
+          "middle": 0.135,
+          "upper": 0.222
+        },
+        "atr_4h_latest": 0.0025,
+        "atr_1d_latest": 0.00671,
+        "atr_1w_latest": 0.0376
+      },
+      "onchain": {
+        "network_metrics": null,
+        "network_metrics_reason": "no_coverage",
+        "chain_tvl": {
+          "symbol": "ARB/USDT",
+          "chain": "Arbitrum",
+          "window_days": 7,
+          "current_tvl": 1684929189.0,
+          "window_start_tvl": 1696764712.0,
+          "pct_change": -0.6975347210073284,
+          "series": [
+            {
+              "date": 1777161600,
+              "tvl": 1696764712.0
+            },
+            {
+              "date": 1777248000,
+              "tvl": 1727267862.0
+            },
+            {
+              "date": 1777334400,
+              "tvl": 1688346808.0
+            },
+            {
+              "date": 1777420800,
+              "tvl": 1661010991.0
+            },
+            {
+              "date": 1777507200,
+              "tvl": 1652285048.0
+            },
+            {
+              "date": 1777593600,
+              "tvl": 1664429004.0
+            },
+            {
+              "date": 1777680000,
+              "tvl": 1692250250.0
+            },
+            {
+              "date": 1777766400,
+              "tvl": 1684929189.0
+            }
+          ]
+        },
+        "chain_tvl_reason": null,
+        "dex_volume": {
+          "symbol": "ARB/USDT",
+          "chain": "Arbitrum",
+          "window_days": 7,
+          "total_volume": 1304721032.0,
+          "latest_24h": 61177850.0,
+          "window_start_24h": 147949813.0,
+          "pct_change_vs_window_start": -58.64959288593356,
+          "series": [
+            [
+              1777161600,
+              147949813.0
+            ],
+            [
+              1777248000,
+              215726927.0
+            ],
+            [
+              1777334400,
+              163513527.0
+            ],
+            [
+              1777420800,
+              270415378.0
+            ],
+            [
+              1777507200,
+              199864491.0
+            ],
+            [
+              1777593600,
+              185167578.0
+            ],
+            [
+              1777680000,
+              60905468.0
+            ],
+            [
+              1777766400,
+              61177850.0
+            ]
+          ]
+        },
+        "dex_volume_reason": null,
+        "stablecoin_supply": {
+          "symbol": "ARB/USDT",
+          "chain": "Arbitrum",
+          "window_days": 7,
+          "current_supply_usd": 4065504117.32,
+          "window_start_supply_usd": 4257125673.0,
+          "net_flow": -191621555.67999983,
+          "pct_change": -4.501195651688712,
+          "series": [
+            {
+              "date": 1777161600,
+              "total_circulating_usd": 4257125673.0
+            },
+            {
+              "date": 1777248000,
+              "total_circulating_usd": 4249776489.0
+            },
+            {
+              "date": 1777334400,
+              "total_circulating_usd": 4245720694.0
+            },
+            {
+              "date": 1777420800,
+              "total_circulating_usd": 4215880964.0
+            },
+            {
+              "date": 1777507200,
+              "total_circulating_usd": 4129871059.0
+            },
+            {
+              "date": 1777593600,
+              "total_circulating_usd": 4068104267.0
+            },
+            {
+              "date": 1777680000,
+              "total_circulating_usd": 4073438922.0
+            },
+            {
+              "date": 1777766400,
+              "total_circulating_usd": 4065504117.32
+            }
+          ]
+        },
+        "stablecoin_supply_reason": null
+      },
+      "derivatives": {
+        "funding_rate": {
+          "symbol": "ARB/USDT:USDT",
+          "timestamp_ms": 1777795200003,
+          "funding_rate": -0.0001073,
+          "mark_price": null
+        },
+        "funding_rate_reason": null,
+        "open_interest": {
+          "symbol": "ARB/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "open_interest_amount": 269336220.1,
+          "open_interest_value": 32226043.72125639
+        },
+        "open_interest_reason": null,
+        "long_short_ratio": {
+          "symbol": "ARB/USDT:USDT",
+          "timestamp_ms": 1777802400000,
+          "long_short_ratio": 0.8871
+        },
+        "long_short_ratio_reason": null,
+        "liquidations": null,
+        "liquidations_reason": "binance_historical_liquidations_require_auth"
+      },
+      "news_sentiment": {
+        "recent_news": [],
+        "recent_news_reason": null,
+        "social_sentiment": {
+          "score": 0.052,
+          "sample_count": 1,
+          "sample_posts": [
+            {
+              "title": "Arbitrum's KelpDAO Freeze Hit by US Court Order",
+              "permalink": "https://reddit.com/r/CryptoCurrency/comments/1t26rpe/arbitrums_kelpdao_freeze_hit_by_us_court_order/",
+              "score": 7,
+              "num_comments": 5,
+              "created_utc": "2026-05-03T00:42:06Z"
+            }
+          ]
+        },
+        "social_sentiment_reason": null
+      }
+    }
+  },
+  "signals_generated": [
+    "cc594a08-9109-48d3-8e17-334de41cadaa"
+  ],
+  "run_metadata": {
+    "skill_id": "caimts-analyze",
+    "skill_version": "1.0",
+    "duration_seconds": 70.10731510000005,
+    "token_spend_estimate_pct": null,
+    "mcp_versions": {}
+  },
+  "market_pulse_summary": "F&G=47; Neutral"
+}
