@@ -434,6 +434,59 @@ class TestAssembleSnapshotDict:
         assert result["run_metadata"]["skill_id"] == "caimts-analyze"  # type: ignore[index]
         assert result["per_asset"]["BTC/USDT"]["ta"]["last"] == 76000.0  # type: ignore[index]
 
+    _EMPTY_ASSET = {"ta": {}, "onchain": {}, "derivatives": {}, "news_sentiment": {}}
+
+    def test_signals_generated_defaults_to_empty_list(self) -> None:
+        """When signals_generated is not passed, it defaults to [] (011a compat)."""
+        result = assemble_snapshot_dict(
+            scan_id="a",
+            mode="deep",
+            timestamp="2026-04-29T00:00:00+00:00",
+            duration_seconds=1.0,
+            watchlist=["BTC/USDT"],
+            watchlist_version="v1",
+            prescreen_scores={"BTC/USDT": 0.5},
+            candidates=["BTC/USDT"],
+            per_asset={"BTC/USDT": self._EMPTY_ASSET},
+            market_pulse_summary=None,
+        )
+        assert result["signals_generated"] == []
+
+    def test_signals_generated_populated_by_caller(self) -> None:
+        """STORY-011b callers pass signal IDs from mcp__analyst__write_signal."""
+        signal_ids = ["sig-a1b2", "sig-c3d4"]
+        result = assemble_snapshot_dict(
+            scan_id="a",
+            mode="deep",
+            timestamp="2026-04-29T00:00:00+00:00",
+            duration_seconds=1.0,
+            watchlist=["BTC/USDT"],
+            watchlist_version="v1",
+            prescreen_scores={"BTC/USDT": 0.5},
+            candidates=["BTC/USDT"],
+            per_asset={"BTC/USDT": self._EMPTY_ASSET},
+            market_pulse_summary=None,
+            signals_generated=signal_ids,
+        )
+        assert result["signals_generated"] == ["sig-a1b2", "sig-c3d4"]
+
+    def test_signals_generated_explicit_none(self) -> None:
+        """Passing None explicitly should still yield []."""
+        result = assemble_snapshot_dict(
+            scan_id="a",
+            mode="deep",
+            timestamp="2026-04-29T00:00:00+00:00",
+            duration_seconds=1.0,
+            watchlist=["BTC/USDT"],
+            watchlist_version="v1",
+            prescreen_scores={"BTC/USDT": 0.5},
+            candidates=["BTC/USDT"],
+            per_asset={"BTC/USDT": self._EMPTY_ASSET},
+            market_pulse_summary=None,
+            signals_generated=None,
+        )
+        assert result["signals_generated"] == []
+
     def test_round_trips_through_snapshot_model(self) -> None:
         from caimts.common.models import Snapshot
 
@@ -478,9 +531,11 @@ class TestAssembleSnapshotDict:
                 }
             },
             market_pulse_summary="All quiet.",
+            signals_generated=["sig-abc123"],
         )
 
         snapshot = Snapshot(**result)  # type: ignore[arg-type]
         assert snapshot.scan_id == "a3b1c2d4-1111-2222-3333-444455556666"
         assert snapshot.mode == "deep"  # use_enum_values=True → str, not enum
         assert snapshot.prescreen_scores == {"BTC/USDT": 0.8, "ETH/USDT": 0.6}
+        assert snapshot.signals_generated == ["sig-abc123"]

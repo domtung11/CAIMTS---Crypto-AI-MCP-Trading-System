@@ -347,12 +347,18 @@ def assemble_snapshot_dict(
     candidates: list[str],
     per_asset: dict[str, dict[str, object]],
     market_pulse_summary: str | None,
+    signals_generated: list[str] | None = None,
 ) -> dict[str, object]:
     """Build the top-level ``Snapshot``-ready dict.
 
     All arguments are required keyword-only — no positional drift.
     ``per_asset`` is ``{symbol: {ta, onchain, derivatives, news_sentiment}}``
     as returned by ``assemble_per_asset_responses()``.
+
+    ``signals_generated`` defaults to ``None`` (which becomes ``[]``) for
+    backward-compat with STORY-011a's orchestration-only snapshots.  STORY-011b
+    callers pass the list of ``signal_id`` strings returned by
+    ``mcp__analyst__write_signal``.
     """
     return {
         "schema_version": "1.0",
@@ -365,7 +371,7 @@ def assemble_snapshot_dict(
         "prescreen_scores": prescreen_scores,
         "candidates": candidates,
         "per_asset": per_asset,
-        "signals_generated": [],
+        "signals_generated": signals_generated if signals_generated is not None else [],
         "run_metadata": {
             "skill_id": "caimts-analyze",
             "skill_version": "1.0",
