@@ -12,8 +12,8 @@ On-demand, AI-assisted crypto swing-trading signal generator powered by multi-so
 └───────┬───────┬───────┬───────┬─────────────────────────┘
         │       │       │       │
    ┌────┴───┐ ┌─┴───┐ ┌─┴─────┐ ┌─┴───┐
-   │   TA   │ │Deriv│ │Onchain│ │News │
-   │ 4 tools│ │4    │ │6 tools│ │3    │   ← 5 MCP servers (22 tools)
+    │   TA   │ │Deriv│ │Onchain│ │News │
+    │ 4 tools│ │4    │ │6 tools│ │3    │   ← 5 MCP servers (23 tools)
    └────┬───┘ └──┬──┘ └───┬───┘ └──┬──┘
         │        │        │        │
    Binance   Binance   CoinMet   RSS
@@ -52,7 +52,7 @@ cd caimts
 uv sync
 
 # 3. Configure environment (optional — most features work without API keys)
-cp config/.env.example .env
+cp .env.example .env
 # Edit .env with your keys if you have them
 
 # 4. Verify everything works
@@ -69,7 +69,7 @@ Two slash commands, two modes:
 | Command | Mode | What it does | Token cost |
 |---------|------|-------------|------------|
 | `/caimts-quick` | Cheap | Ranks the watchlist with TA + light enrichment. Produces a natural-language daily briefing and persists a quick-mode snapshot. | Low |
-| `/caimts-analyze` | Deep | Per-candidate fan-out across TA, on-chain, derivatives, and news for the top prescreened assets. Assembles full AssetSnapshots. | High |
+| `/caimts-analyze` | Deep | Per-candidate fan-out across TA, on-chain, derivatives, and news for the top-12 prescreened assets. Reasons across all 4 sources, emits high-conviction swing-trade signals (confidence >= 0.70), validates and journals them, and persists a deep-mode snapshot with signal IDs. | High |
 
 Both commands source watchlist from `config/watchlist.yaml` and prescreen weights from `config/analyst.yaml`.
 
@@ -86,7 +86,7 @@ Both commands source watchlist from `config/watchlist.yaml` and prescreen weight
 ```
 ├── config/          # Watchlist, analyst, news YAML configs
 ├── docs/            # BMAD artifacts: PRD, architecture, stories, sprint plans, snapshots
-├── scripts/         # Utilities (schema generation)
+├── scripts/         # Utilities (schema generation, deep scan orchestrator)
 ├── src/caimts/
 │   ├── common/      # Shared models, config, rate limiting, atomic I/O
 │   ├── journal/     # Signal journal writer/reader (JSONL, atomic writes)
@@ -96,24 +96,24 @@ Both commands source watchlist from `config/watchlist.yaml` and prescreen weight
 │   ├── outcomes/    # Outcome capture (future)
 │   └── validation/  # Signal validation
 └── tests/
-    ├── unit/        # 35+ unit tests
+    ├── unit/        # 36 unit tests
     ├── integration/ # Network integration tests
     └── fixtures/    # Sample RSS, Reddit, OHLCV data
 ```
 
 ## Status / Roadmap
 
-**16/25 stories done. 1 in-progress. 8 remaining.**
+**18/25 stories done. 0 in-progress. 7 remaining.**
 
 ```
-EPIC-001  Data Foundation        ████████████████████  8/8 done
-EPIC-002  Signal Engine          ██████████████░░░░░░  6/7 (STORY-011a in-progress)
+EPIC-001  Data Foundation        ████████████████████  9/9 done
+EPIC-002  Signal Engine          ████████████████████  4/4 done
 EPIC-003  Persistence Layer      ██████████████░░░░░░  2/3
 EPIC-004  Review Interfaces      ░░░░░░░░░░░░░░░░░░░░  0/4
 EPIC-005  Validation & Monitor   ░░░░░░░░░░░░░░░░░░░░  0/2
 ```
 
-Next up: STORY-011b (deep-mode synthesis + signal emission), then Streamlit dashboard and forward-testing gates.
+Next up: STORY-015 (outcome capture), then Streamlit dashboard and forward-testing gates.
 
 Full story-level tracking: `docs/sprint-status.yaml`
 
@@ -137,9 +137,13 @@ Full story-level tracking: `docs/sprint-status.yaml`
 ### Sprint 5 — Cheap Mode
 - `/caimts-quick` skill — full end-to-end daily pulse: prescreen ranking, TA scan, light enrichment (funding rate, on-chain pulse), natural-language briefing, snapshot persistence
 
-### Sprint 6 — Deep Mode (in-progress, STORY-011a)
-- `/caimts-analyze` skill — per-candidate multi-source fan-out, full AssetSnapshot assembly, deep-mode snapshot persistence
-- STORY-011b (not started) — synthesis layer with signal emission
+### Sprint 6 — Deep Mode (done)
+- `/caimts-analyze` skill — per-candidate multi-source fan-out, multi-source synthesis, high-conviction signal emission (confidence >= 0.70), signal validation + journal write, deep-mode snapshot persistence with signal IDs
+
+### Sprint 7 — Deep-Mode Synthesis (done)
+- STORY-011b complete — skill upgraded from orchestration-only v1 to full synthesis v2 with signal pipeline
+- AI-driven multi-source reasoning per candidate across all 4 data sources (TA, on-chain, derivatives, news)
+- Structured signal markdown output in chat per FR-009, zero-signal "noteworthy mentions" fallback
 
 ## Development
 
